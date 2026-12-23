@@ -71,8 +71,9 @@ targets:
         AppIdentifierPrefix: $(AppIdentifierPrefix)
         # What the simulator sends instead of an App Attest assertion (AppConfig.appAttestDevSecret). Empty in Release.
         AppAttestDevSecret: $(APP_ATTEST_DEV_SECRET)
-        # CloudKit's silent pushes tell a local library about another device's changes (D28).
-        UIBackgroundModes: [remote-notification]
+        # TODO: parked with iCloud sync (AppConfig.iCloudSync). CloudKit's silent pushes tell a local library about
+        # another device's changes (D28).
+        # UIBackgroundModes: [remote-notification]
     entitlements:
       path: AnyLink/AnyLink.entitlements
       properties:
@@ -84,15 +85,16 @@ targets:
         com.apple.developer.associated-domains: ["applinks:www.anylink.space"]
         # App Attest for installs without an account: development in Debug, production in Release (settings below).
         com.apple.developer.devicecheck.appattest-environment: $(APP_ATTEST_ENVIRONMENT)
+        # TODO: parked with iCloud sync (AppConfig.iCloudSync).
         # The local library: SwiftData mirrors it to the user's private CloudKit database (D28). The App Store export
         # switches aps-environment to production, as it does for any push entitlement.
-        com.apple.developer.icloud-container-identifiers: [iCloud.com.shaggspeare.anylink]
-        com.apple.developer.icloud-services: [CloudKit]
-        aps-environment: development
+        # com.apple.developer.icloud-container-identifiers: [iCloud.com.shaggspeare.anylink]
+        # com.apple.developer.icloud-services: [CloudKit]
+        # aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shaggspeare.anylink
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Debug:
@@ -139,7 +141,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shaggspeare.anylink.share
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
 
   AnyLinkWidgets:
     type: app-extension
@@ -166,7 +168,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shaggspeare.anylink.widgets
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
 
   # The Memes keyboard: a grid of saved images, a tap copies one. Full Access is what lets a keyboard read the
   # App Group and write the clipboard.
@@ -198,7 +200,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shaggspeare.anylink.keyboard
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
 
   # Unit tests that need the app around them: ProStore under a StoreKitTest session.
   AnyLinkTests:

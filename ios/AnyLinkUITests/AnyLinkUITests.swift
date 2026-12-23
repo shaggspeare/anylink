@@ -308,7 +308,7 @@ final class AnyLinkUITests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.staticTexts["Saved to Unsorted"].waitForExistence(timeout: 3))
         app.tabBars.buttons["Profile"].tap()
-        XCTAssertTrue(app.staticTexts["iCloud sync"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Stored on this iPhone"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["Delete account…"].exists, "signed out, there's no account to delete")
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Sign in")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Paste anything.\nWe read the rest."].waitForExistence(timeout: 3))
@@ -326,7 +326,7 @@ final class AnyLinkUITests: XCTestCase {
         let app = launch(["-free", "-pro-gating"])
         XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Profile"].tap()
-        XCTAssertTrue(app.staticTexts["iCloud sync"].waitForExistence(timeout: 3), "a free account's library is on this iPhone")
+        XCTAssertTrue(app.staticTexts["Stored on this iPhone"].waitForExistence(timeout: 3), "a free account's library is on this iPhone")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AnyLink Pro'")).firstMatch.tap()
         let buy = app.buttons["Continue"]
         XCTAssertTrue(buy.waitForExistence(timeout: 3))
@@ -335,7 +335,7 @@ final class AnyLinkUITests: XCTestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "tile-nasa").count, 1, "uploading the sample library again adds nothing")
         app.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(app.buttons["Manage Subscription"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.staticTexts["iCloud sync"].exists, "the server library now")
+        XCTAssertFalse(app.staticTexts["Stored on this iPhone"].exists, "the server library now")
     }
 
     /// Pro ends (S20): the next refresh copies the server library onto this iPhone and switches to it, still signed in,
@@ -352,7 +352,7 @@ final class AnyLinkUITests: XCTestCase {
         notice.buttons["OK"].tap()
         XCTAssertTrue(nasa.waitForExistence(timeout: 3), "the library stays on this iPhone")
         app.tabBars.buttons["Profile"].tap()
-        XCTAssertTrue(app.staticTexts["iCloud sync"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Stored on this iPhone"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AnyLink Pro'")).firstMatch.label.contains("Free"))
         app.swipeUp()
         app.swipeUp()
@@ -367,7 +367,7 @@ final class AnyLinkUITests: XCTestCase {
         let app = launch(["-free"])
         XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Profile"].tap()
-        XCTAssertTrue(app.staticTexts["iCloud sync"].waitForExistence(timeout: 3), "a local library")
+        XCTAssertTrue(app.staticTexts["Stored on this iPhone"].waitForExistence(timeout: 3), "a local library")
         app.swipeUp()
         app.swipeUp()
         let delete = app.buttons["Delete account…"]
@@ -580,7 +580,7 @@ final class AnyLinkUITests: XCTestCase {
 
         let local = launch(["-signed-out"])
         local.tabBars.buttons["Profile"].tap()
-        XCTAssertTrue(local.staticTexts["iCloud sync"].waitForExistence(timeout: 3))
+        XCTAssertTrue(local.staticTexts["Stored on this iPhone"].waitForExistence(timeout: 3))
         audit(local, "Profile (local)")
         local.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Sign in")).firstMatch.tap()
         XCTAssertTrue(local.buttons["Continue with Apple"].waitForExistence(timeout: 3))

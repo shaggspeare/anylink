@@ -64,7 +64,7 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section { account }
-            if mode == .local { iCloudSync }
+            if mode == .local { if AppConfig.iCloudSync { iCloudSync } else { onThisIPhone } }
             if !AppConfig.proForEveryone {
                 Section {
                     proRow("AnyLink Pro", value: pro ? "Pro" : "Free", systemImage: "sparkles")
@@ -206,6 +206,16 @@ struct SettingsView: View {
             Spacer(minLength: 0)
         }
         .padding(.vertical, 4)
+    }
+
+    /// While iCloud sync is parked, a local library is on this iPhone alone: say so, and what signing in adds.
+    private var onThisIPhone: some View {
+        Section {
+            Label("Stored on this iPhone", systemImage: "iphone")
+        } footer: {
+            Text("Deleting AnyLink deletes this library. Sign in to keep it in your account and sync it with the web.")
+                .foregroundStyle(AL.ink.opacity(AL.Ink.a60))
+        }
     }
 
     /// A local library syncs through the user's iCloud, when there is one (S18).

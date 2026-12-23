@@ -10,7 +10,8 @@ export const metadata = {
 
 // Pro is parked (PRO_FOR_EVERYONE in src/lib/plan.ts): every account has its features, and nothing is sold. When Pro
 // comes back, restore the "AnyLink Pro" and "Purchases" text from the November 1, 2026 version in git history.
-const UPDATED = "November 15, 2026";
+// TODO: when iCloud sync comes back, restore the iCloud text from the November 15, 2026 version in git history.
+const UPDATED = "December 23, 2026";
 const CONTACT = "privacy@anylink.space";
 
 /** Plain, specific and true to the code: Google's OAuth review and the App Store both read it. */
@@ -37,8 +38,8 @@ export default function PrivacyPolicyPage() {
           <P>
             The short version: we collect what you need to sign in and what you choose to save. We use it only to run
             AnyLink for you. We don&apos;t sell it, we don&apos;t show ads, and we don&apos;t use analytics or tracking
-            tools. On iPhone you don&apos;t need an account at all: without one, your library stays on your devices
-            and in your own iCloud, not on our servers.
+            tools. On iPhone you don&apos;t need an account at all: without one, your library stays on your
+            iPhone, not on our servers.
           </P>
         </header>
 
@@ -79,7 +80,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>price alert thresholds you set on product links.</li>
           </Ul>
-          <P>On iPhone without an account, your library stays on your devices and in your iCloud instead (section 2).</P>
+          <P>On iPhone without an account, your library stays on your iPhone instead (section 2).</P>
 
           <H3>Information we fetch about the links you save</H3>
           <P>
@@ -128,10 +129,9 @@ export default function PrivacyPolicyPage() {
           <H3>On iPhone: your local library</H3>
           <P>
             On iPhone you don&apos;t need an account. Without one, your library (links, collections, notes and images)
-            is kept on your device and, if iCloud is on, in your own iCloud account, so it syncs between your Apple
-            devices. That copy lives in the app&apos;s private iCloud database (CloudKit), which only your Apple Account
-            can read: Apple stores it under its own privacy policy, and we can&apos;t see it. Our servers never store a
-            local library.
+            is kept on your iPhone. It doesn&apos;t sync to your other devices, and our servers never store a local library.
+            If you back up your iPhone, for example with iCloud Backup, the backup can include it: Apple stores that
+            backup under its own privacy policy, and we can&apos;t see it.
           </P>
           <P>A few features still use our servers. Each sends only what it needs, and we keep none of it:</P>
           <Ul>
@@ -171,7 +171,7 @@ export default function PrivacyPolicyPage() {
             <li>
               <b>One library:</b> when you sign in on iPhone, the app uploads your local library to your AnyLink account
               and merges it with anything already there. From then on, it&apos;s stored like any library on our servers
-              (section 1). The copy on your device and in iCloud isn&apos;t deleted.
+              (section 1). The copy on your device isn&apos;t deleted.
             </li>
             <li>
               <b>AI summaries and tags:</b> when you save a link, the text of the page goes to Anthropic, which writes a
@@ -312,7 +312,7 @@ export default function PrivacyPolicyPage() {
               Shortcuts can find them. This index stays on the device.
             </li>
             <li>
-              <b>Local library:</b> without an account, your library lives on the device and in your iCloud (section 2).
+              <b>Local library:</b> without an account, your library lives on the device (section 2).
             </li>
             <li>
               <b>Offline copy:</b> when you&apos;re signed in, a copy of your library and your images is kept on the
@@ -351,8 +351,8 @@ export default function PrivacyPolicyPage() {
             server logs and our database backups expire within 30 days.
           </P>
           <P>
-            A local library stays on your devices and in your iCloud until you delete it. Deleting the app removes it
-            from that device; you can remove the iCloud copy in your device&apos;s iCloud storage settings. App Attest
+            A local library stays on your iPhone until you delete it. Deleting the app deletes the library too, except for
+            any copy in your own iPhone backups. App Attest
             records (section 2) aren&apos;t linked to you; we keep them so that later requests from the same app can be
             checked.
           </P>

@@ -21,19 +21,21 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
    `iCloud.com.shaggspeare.anylink`) and Push Notifications. Automatic signing may add them on the first device build.
 4. [x] **App Store Connect: create the app record** for `com.shaggspeare.anylink`. A free app with no purchases needs
    no Paid Apps agreement, tax or banking.
-5. [ ] **CloudKit: deploy the schema to Production** before the first TestFlight build. The steps are in
-   `docs/pro-qa.md` § Launch hardening checklist → Before the TestFlight run.
-6. [ ] **Rewrite the privacy policy for parked Pro** *(Claude drafted it, 2026-11-15; you approve, then deploy)*.
+5. [x] **CloudKit: parked** (decided 2026-12-23). 1.0 has no iCloud sync, so there's no schema to deploy. § Parked says
+   how to bring it back.
+6. [ ] **Rewrite the privacy policy for parked Pro and parked iCloud** *(Claude: the Pro version is live; the version
+   without iCloud, 2026-12-23, still has to be deployed)*.
    - What signing in adds is now described as "with an account", not "with Pro", and the purchases text is gone.
    - It has to be deployed before App Review reads it.
    - Its Chrome extension section stays, marked TODO: it's accurate for anyone who loads the extension.
-7. [ ] **Upload a new build from `main`, and attach it to version 1.0** *(Claude can attach it)*.
-   - Every build in App Store Connect (3–7) is from Oct 11–14. None of them has the local library, iCloud sync,
-     Pro parked or the translations, so the earlier TestFlight round tested an older app.
-   - Build 5 is attached now. The new listing describes the current app, so submitting build 5 would be refused.
-   - Run § TestFlight QA on the new build.
-8. [ ] **Refuse development App Attest keys in production** *(Claude did the code, 2026-11-15; live with the next
-   deploy)*.
+7. [x] **Upload a new build from `main`, and attach it to version 1.0** *(Claude did it, 2026-11-15)*.
+   - Build 8 is from `main` at `b2d46b4` (parked Pro, the translations, memes and the keyboard). It's attached to 1.0.
+   - It was uploaded with `xcodebuild` using the Apple account signed in to Xcode. The App Store Connect API key
+     fails with an authentication error when it signs or provisions builds.
+   - [ ] **Upload one more build: iPhone only, without iCloud sync** (decided 2026-12-23). Build 8 has both. Attach the new
+     build to 1.0 in its place *(Claude)*.
+   - [ ] Run § TestFlight QA on the new build.
+8. [x] **Refuse development App Attest keys in production** *(Claude did it; live since 2026-11-15)*.
    - Production now answers 403 `development-key` at registration and on every call from a development key. That
      includes keys registered earlier.
    - After the deploy, a Debug build on a real iPhone can't use production without an account. TestFlight builds
@@ -44,15 +46,18 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
    - the privacy policy, support and marketing URLs;
    - price Free, and the review notes.
 
-   Already set by you: the age rating (17+) and the categories. Left for you:
-   - [ ] **App Privacy** answers, from § App Privacy. There's no API for them, so enter them on the website.
-   - [ ] **Copyright**, e.g. "2026 <your name>".
+   Already set by you: the categories. Done on 2026-12-23:
+   - [x] **App Privacy** answers, from § App Privacy: published.
+   - [x] **Copyright** and the App Review contact.
+   - [x] **Age rating:** 16+ (17+ before iOS 26). Location sharing, dating and social media are answered no.
+   - [x] **Availability:** 174 countries, all but China mainland.
+
+   Left for you:
    - [ ] **The content rights declaration.** AnyLink shows titles, images and text from the pages people save.
-   - [ ] **Availability:** which countries. China mainland needs an ICP filing, so most apps leave it out.
-   - [ ] **iPad**, see § Before you submit. If the new build supports iPad, it needs iPad screenshots.
+   - [x] **iPad:** 1.0 is iPhone only, so no iPad screenshots.
    - [ ] **Screenshots:** 9 iPhone 6.7" ones are uploaded in English, and the other languages reuse them. Check they
      match the new build.
-10. [ ] **Create the demo account** for App Review on production. Enter it, with your contact details, in App Store
+10. [ ] **Create the demo account** for App Review on production. Enter it in App Store
     Connect → App Review Information. The notes are already there.
 11. [ ] **Submit.**
 12. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
@@ -64,7 +69,7 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
 On a real iPhone, with the TestFlight build:
 - [ ] A fresh install has no sign-in wall, and Profile has no AnyLink Pro section.
 - [ ] Save three links from Safari's share sheet. Each gets a title, an image and a reading time.
-- [ ] A second device on the same Apple Account shows the same links (Profile → iCloud sync is On).
+- [ ] Without an account, Profile says "Stored on this iPhone", and links saved before the update are still there.
 - [ ] Import Safari bookmarks. The links are grouped into collections, and dead ones are flagged.
 - [ ] Without an account, try to share a collection. Sign in should open.
 - [ ] Sign in with Apple:
@@ -99,6 +104,13 @@ To bring Pro back:
 3. Put back the Pro parts of this doc: the description, What's New, the Purchases privacy row, the review notes and
    the in-app purchases. Update the privacy policy to match.
 4. Then follow the App Store Connect and test steps in `docs/pro-progress.md` § Waiting on you.
+
+**iCloud sync.** A library without an account stays on its iPhone. To bring sync back:
+- Make `AppConfig.iCloudSync` `true`, and uncomment the iCloud lines in `ios/project.yml`.
+- Deploy the CloudKit schema to Production first: `docs/pro-qa.md` § Before the TestFlight run. As of 2026-12-23, neither
+  Development nor Production has the app's record types.
+- Put iCloud back in the privacy policy, the listing (14 languages) and the review notes.
+- The hidden pricing section on the landing page still says "synced with iCloud".
 
 **Chrome extension.** It's marked TODO in `extension/README.md`. To ship it:
 - Add the Supabase redirect URLs.
@@ -152,7 +164,7 @@ READ
 • Layouts for articles, videos, recipes and products
 
 FREE, WITH NO ACCOUNT
-Your library lives on your iPhone and syncs to your other Apple devices through your own iCloud. It isn't stored on our servers.
+Your library lives on your iPhone. It isn't stored on our servers.
 
 SIGN IN FOR MORE, STILL FREE
 Sign in, and your library is one library on your iPhone and the web, with:
@@ -183,7 +195,7 @@ later,reader,collection,organizer,article,recipe,price,tracker,wishlist,notes,hi
 ```
 The first App Store release of AnyLink.
 • Save links from any app, with their title, image and reading time
-• A free library on your iPhone, synced through iCloud, with no account
+• A free library on your iPhone, with no account
 • Sign in, free, for one library on your iPhone and the web, with AI summaries, price alerts, share links and export
 ```
 
@@ -216,8 +228,7 @@ Judgment calls, so you can decide differently:
 - **Emails or Text Messages** is the cautious reading of chat imports. If you'd rather count them as Other User
   Content, drop that row.
 - **Browsing History** is left out: AnyLink stores links people choose to save, not pages they visit.
-- **A local library isn't collected.** It stays in the user's own private CloudKit database, which AnyLink can't
-  read. Calls from local libraries (previews, link checks, grouping) store nothing, but the same data types are
+- **A local library isn't collected.** It stays on the user's iPhone. Calls from local libraries (previews, link checks, grouping) store nothing, but the same data types are
   collected from accounts, so they're declared once, as linked.
 
 ## App Review notes
@@ -226,7 +237,7 @@ Fill in the demo account before submitting. Create it on production as a normal 
 every account has everything.
 
 ```
-AnyLink works without an account: add a link with the + button, or share one to AnyLink from Safari. That library stays on the iPhone and in the user's iCloud.
+AnyLink works without an account: add a link with the + button, or share one to AnyLink from Safari. That library stays on the iPhone.
 
 Signing in is optional and free. It moves the library into the user's AnyLink account, so the same library is on the web at https://www.anylink.space. It also adds AI summaries and tags, price alerts, share links and export. Sign in from the Profile tab, with Sign in with Apple or the demo account below. Without an account, sharing a collection asks you to sign in.
 
@@ -258,9 +269,9 @@ review screenshot: a screenshot of the paywall (S19) does for all three.
   ends with the contact email, so `https://www.anylink.space/privacy-policy` works until there is one.
 - **Privacy Policy URL:** `https://www.anylink.space/privacy-policy`.
 - **Category:** Productivity, with Lifestyle as the secondary (set).
-- **iPad:** `ios/project.yml` builds for iPhone and iPad (`TARGETED_DEVICE_FAMILY: "1,2"`), so App Store Connect will
-  ask for iPad screenshots too. Make it `"1"` for 1.0 if iPad should wait for its own phase.
-- **Age rating:** set to 17+. Unrestricted web access, user-generated content and social media are answered yes.
+- **iPad:** 1.0 is iPhone only (`TARGETED_DEVICE_FAMILY: "1"` in `ios/project.yml`). iPads can still run it as an iPhone
+  app. To add iPad, set it back to `"1,2"` and upload iPad screenshots.
+- **Age rating:** set to 17+. Unrestricted web access and user-generated content are answered yes.
 - **App preview:** `design/app-store/anylink-promo-9x16.mp4` is 1080 × 1920, 20 s, H.264 at 30 fps. That size only
   fits the 5.5" iPhone slot; current iPhones take 886 × 1920, so it needs re-cutting. Apple also wants previews to be
   screen captures of the app, and this one is a designed animation, so it may be refused. Screenshots alone are fine.

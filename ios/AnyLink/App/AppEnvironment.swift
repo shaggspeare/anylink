@@ -86,7 +86,7 @@ struct AppEnvironment {
         return AppEnvironment(api: LiveAPI(base: base) { await AuthService.accessToken() }, cache: cache, shared: cache, isLive: true)
     }
 
-    /// A free library on this device (ADR 0002): `LocalAPI` over `Local.store`, synced through the user's iCloud.
+    /// A free library on this device (ADR 0002): `LocalAPI` over `Local.store`.
     /// Pages are read by the server's crawler and imports checked and grouped there, signed with App Attest. Without a
     /// backend, and under -ui-testing (in memory), MockAPI's recorded streams read them.
     static func local() -> AppEnvironment {
@@ -127,7 +127,7 @@ struct AppEnvironment {
     // ponytail: a store that won't open (damaged, disk full) runs in memory, so that launch's saves don't last; tell
     // the user if it ever shows up.
     static let localStore: LocalStore? = {
-        guard AppConfig.isUITesting else { return LocalStore.appGroup() ?? (try? LocalStore()) }
+        guard AppConfig.isUITesting else { return LocalStore.appGroup(iCloud: AppConfig.iCloudSync) ?? (try? LocalStore()) }
         let store = try? LocalStore()
         if AppConfig.isFree {
             store?.save(Fixtures.collections.filter { $0.isInbox != true })

@@ -55,11 +55,11 @@ public final class LocalStore {
         historyToken = try? context.fetchHistory(newest).first?.token
     }
 
-    /// `Local.store` in the App Group container, synced through iCloud.
-    public static func appGroup(_ group: String = LocalImages.group) -> LocalStore? {
+    /// `Local.store` in the App Group container. `iCloud` mirrors it to CloudKit, which needs the app's entitlement.
+    public static func appGroup(_ group: String = LocalImages.group, iCloud: Bool) -> LocalStore? {
         let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) ?? .applicationSupportDirectory
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-        return try? LocalStore(url: base.appending(path: "Local.store"), cloudKit: cloudKitContainer)
+        return try? LocalStore(url: base.appending(path: "Local.store"), cloudKit: iCloud ? cloudKitContainer : nil)
     }
 
     /// The same store, opened to read by a process that mustn't mirror it (the keyboard, an intent run outside the

@@ -29,6 +29,10 @@ enum AppConfig {
     static var proForEveryone: Bool {
         !(isUITesting && CommandLine.arguments.contains("-pro-gating"))
     }
+    /// iCloud sync of a local library is parked for the first release: a library without an account stays on this
+    /// iPhone, and signing in syncs it with the web. To bring it back: make this `true`, uncomment the iCloud lines in
+    /// project.yml, and deploy the CloudKit schema to Production first (docs/app-store-listing.md § Parked).
+    static let iCloudSync = false
     /// UI tests and screenshots: the sample library as a free account, kept on this device.
     static var isFree: Bool {
         CommandLine.arguments.contains("-free")
