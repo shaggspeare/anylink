@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useLibrary } from "@/lib/store";
 import { signOut } from "@/lib/supabase/client";
 import { deleteAccount } from "@/lib/db/actions";
@@ -44,6 +44,7 @@ export default function SettingsPage() {
   const defaultCollectionId = useDefaultCollection();
   const folders = collections.filter((c) => !c.isSmart);
   const live = links.filter((l) => !l.archived).length;
+  const [deleting, setDeleting] = useState(false);
   const t = useT();
 
   return (
@@ -93,19 +94,24 @@ export default function SettingsPage() {
                 </label>
                 <button
                   type="button"
-                  onClick={signOut}
+                  onClick={() => signOut()}
                   className="self-start text-body font-semibold text-ink underline-offset-2 hover:underline"
                 >
                   {t("Sign out")}
                 </button>
                 <button
                   type="button"
+                  disabled={deleting}
                   onClick={async () => {
                     if (!confirm(PRO_FOR_EVERYONE ? t("Delete your account and everything in it? This can't be undone.") : t("Delete your account and everything in it? This can't be undone. A Pro subscription bought in the iOS app keeps billing until you cancel it in the App Store."))) return;
-                    await deleteAccount();
+                    setDeleting(true);
+                    await deleteAccount().catch((err) => {
+                      setDeleting(false);
+                      throw err;
+                    });
                     await signOut();
                   }}
-                  className="self-start text-body font-semibold text-[var(--signal-orange)] underline-offset-2 hover:underline"
+                  className="self-start text-body font-semibold text-[var(--signal-orange)] underline-offset-2 hover:underline disabled:opacity-50"
                 >
                   {t("Delete account…")}
                 </button>

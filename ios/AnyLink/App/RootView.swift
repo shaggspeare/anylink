@@ -18,6 +18,9 @@ struct RootView: View {
     /// done, which switches the library.
     @AppStorage("plan") private var plan = ""
     @AppStorage("onboarded") private var onboarded = false
+    /// They signed out or deleted the account: the sign-in page opens over the library that leaves them with. A session
+    /// that ended by itself doesn't ask.
+    @AppStorage("signInNext") private var signInNext = false
     /// Pro ended: the notice shows until it's been seen (S20).
     @AppStorage("lapseNotice") private var lapseNotice = false
     /// A password-reset link signed them in; ask for the new password.
@@ -60,6 +63,12 @@ struct RootView: View {
                 plan = ""
                 WidgetSummary.clear()
                 WidgetCenter.shared.reloadAllTimelines()
+                guard signInNext else { return }
+                signInNext = false
+                // The mode's own handler may not have switched library yet, and the page belongs to the new one.
+                let next = env.mode == mode ? env : .make(mode)
+                next.router.sheet = .signIn
+                env = next
             }
             .task(id: signedIn) { await checkPlan() }
             // A purchase the server has confirmed (ProStore).

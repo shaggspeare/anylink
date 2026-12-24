@@ -25,7 +25,7 @@ No account is needed for the main features:
 - Find: use Search.
 - Optional: AnyLink also has widgets, Shortcuts actions, and a keyboard for copying saved images, which needs Full Access.
 Signing in is optional and free. Open Profile and tap the card at the top. Use Sign in with Apple, Google or email. A demo account is in the sign-in fields of App Review Information. An account syncs the library with https://www.anylink.space and adds AI summaries and tags, price alerts, share links and export.
-Account deletion: Profile > Delete account, when signed in. It deletes the account and its library and images, and ends the Sign in with Apple grant.
+Account deletion: Profile > Delete account, when signed in. It deletes the account and its library and images.
 No sample files are needed. Any public web address works.
 
 4. EXTERNAL SERVICES
@@ -53,7 +53,7 @@ None. Version 1.0 is free, with no purchases or subscriptions.
 
 ## The recording
 
-Record build 10 or later, not build 9: the AI question and the new delete dialog are only there. Use your iPhone on the
+Record build 12 or later: before it, deleting an account opened Apple's sign-in again. Use your iPhone on the
 latest iOS, with the build that's attached to the submission. Turn on Do Not Disturb, and use a
 library you don't mind Apple seeing. Start from the Home Screen with AnyLink deleted and reinstalled, so the first
 launch shows.
@@ -71,4 +71,4 @@ throwaway needs a real mailbox, because email sign-up sends a confirmation.
 7. Save one more link, and show its AI summary and tags.
 8. Open the collection, turn on its share link, and open that link in Safari. Then turn sharing off.
 9. In Profile, sign out and sign in again.
-10. In Profile, tap Delete account…, confirm, and show that you're signed out. Stop the recording.
+10. In Profile, tap Delete account…, confirm, and show the sign-in page that opens. Stop the recording.

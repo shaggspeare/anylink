@@ -44,6 +44,9 @@ export const users = pgTable("users", {
   displayName: text("display_name"),
   /** Whether their saves may go to Anthropic. Null = not asked yet, which counts as no (`crawlOptions`, current-user.ts). */
   aiConsent: boolean("ai_consent"),
+  /** Apple's refresh token from signing in on iPhone. Only for ending that grant when the account goes (`deleteAccount`,
+   * actions.ts); useless without our Sign in with Apple key. */
+  appleRefreshToken: text("apple_refresh_token"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }).enableRLS();
 

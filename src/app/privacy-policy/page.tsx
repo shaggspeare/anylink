@@ -59,7 +59,8 @@ export default function PrivacyPolicyPage() {
             <li>
               <b>Sign in with Apple:</b> Apple&apos;s identifier for your account and your email address. If you choose
               &ldquo;Hide My Email&rdquo;, that is a private relay address. Apple may share your name the first time
-              you sign in.
+              you sign in. When you sign in on iPhone, we also keep a token from Apple, and use it only to end
+              AnyLink&apos;s access to your Apple Account if you delete your AnyLink account.
             </li>
           </Ul>
           <P>We also store when your account was created and when you last signed in.</P>
@@ -350,8 +351,8 @@ export default function PrivacyPolicyPage() {
           <P>
             We keep your account and library for as long as you have an account. Items you delete go to Trash, where
             they stay until you empty it or delete them permanently. When you delete your account, your account, your
-            entire library and your stored images are permanently deleted straight away. If you sign in
-            with Apple and delete your account in the iOS app, we also ask Apple to end AnyLink&apos;s access to your Apple
+            entire library and your stored images are permanently deleted straight away. If you signed in
+            with Apple in the iOS app, we also ask Apple to end AnyLink&apos;s access to your Apple
             Account. Our hosting provider&apos;s
             server logs and our database backups expire within 30 days.
           </P>

@@ -5068,7 +5068,7 @@
       }
     },
     "AnyLink": {
-      "comment" : "App name, not translated",
+      "comment": "App name, not translated",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -45269,89 +45269,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sua conta"
-          }
-        }
-      }
-    },
-    "Your account wasn't deleted.": {
-      "comment": "Toast after closing Apple's sheet while deleting the account",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يُحذف حسابك."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Konto wurde nicht gelöscht."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu cuenta no se ha eliminado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton compte n’a pas été supprimé."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Akunmu tidak dihapus."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo account non è stato eliminato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アカウントは削除されませんでした。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "계정이 삭제되지 않았습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Twoje konto nie zostało usunięte."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sua conta não foi excluída."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аккаунт не удалён."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Обліковий запис не видалено."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的账户未被删除。"
           }
         }
       }

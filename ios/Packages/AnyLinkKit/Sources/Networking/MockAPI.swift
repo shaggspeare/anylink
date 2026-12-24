@@ -369,7 +369,7 @@ public actor MockAPI: AnyLinkAPI {
 
     public nonisolated func logSignal(_ signal: Signal) async {}
 
-    public func deleteAccount(appleCode: String?) async throws {
+    public func deleteAccount() async throws {
         try maybeThrow()
         links = []; trashed = []; collections = []
     }

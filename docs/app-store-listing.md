@@ -61,14 +61,18 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
 11. [x] **Submit.** Version 1.0 (build 9) went to App Review on 2026-12-23. It's released automatically once approved.
 12. [ ] **Answer App Review's request of 2026-12-24 (Guideline 2.1)**, in this order. The text and the recording script
     are in `docs/app-review-reply.md`.
-    - [ ] Run `supabase/migrations/20261224000000_ai_consent.sql` on production. The new server code fails without it.
-    - [ ] Vercel → Production: set `APPLE_SIGN_IN_KEY` and `APPLE_SIGN_IN_KEY_ID` (`docs/auth-setup.md` § 7).
-    - [ ] Deploy *(Claude)*. It brings the AI question, the corrected privacy policy and complete account deletion.
-    - [ ] Upload build 10 and attach it to 1.0 in place of build 9 *(Claude)*.
-    - [ ] On a real iPhone: sign in with Apple, delete the account, and check AnyLink is gone from Settings → Apple
-      Account → Sign in with Apple.
-    - [ ] Sign in to the demo account and allow AI, so App Review sees summaries.
-    - [ ] Record the video on build 10, then send the reply.
+    - [x] Run `supabase/migrations/20261224000000_ai_consent.sql` on production. The new server code fails without it.
+    - [x] Deploy *(Claude)*. It brings the AI question, the corrected privacy policy and complete account deletion.
+    - [x] Run `supabase/migrations/20261224010000_apple_refresh_token.sql` on production, then deploy *(Claude)*. Signing
+      in with Apple fills that column, and deleting an account uses it.
+    - [ ] Upload build 12 and attach it to 1.0 *(Claude)*. Build 11, attached now, asks people to sign in with Apple again
+      to delete their account, and then doesn't open the sign-in page.
+    - [x] Vercel → Production: set `APPLE_SIGN_IN_KEY` and `APPLE_SIGN_IN_KEY_ID` (`docs/auth-setup.md` § 7), then
+      redeploy. The first try, on 2026-12-24, used an App Store Connect API key, and Apple refused it.
+    - [ ] On a real iPhone, with build 12: sign in with Apple, delete the account, and check that the sign-in page opens
+      and AnyLink is gone from Settings → Apple Account → Sign in with Apple.
+    - [ ] Sign in to the demo account, and save an article, a recipe and a product. AI is already allowed there.
+    - [ ] Record the video on build 12 or later, then send the reply.
 13. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
     `https://apps.apple.com/app/id6821579363`, and deploy *(Claude)*. "Get the iPhone app"
     on the landing page then goes to the App Store. The pricing section stays hidden while Pro is parked.

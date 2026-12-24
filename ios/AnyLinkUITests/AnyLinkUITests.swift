@@ -404,14 +404,69 @@ final class AnyLinkUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "The library on this iPhone stays.")).firstMatch
             .waitForExistence(timeout: 3))
         app.buttons["Delete account"].tap()
-        XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5), "the library on this iPhone stays")
-        app.tabBars.buttons["Library"].tap()   // scrolling Settings collapsed the tab bar; this opens it again
-        app.tabBars.buttons["Profile"].tap()
+        let notNow = app.buttons["Not now"]
+        XCTAssertTrue(notNow.waitForExistence(timeout: 5), "the sign-in page")
+        notNow.tap()
         // Profile kept its place near the bottom; the account card is at the top.
         app.swipeDown()
         app.swipeDown()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Sign in")).firstMatch.waitForExistence(timeout: 3),
                       "signed out")
+        app.tabBars.buttons["Library"].tap()
+        XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5), "the library on this iPhone stays")
+    }
+
+    /// Deleting the account takes one confirmation, then opens the sign-in page, like signing out.
+    @MainActor
+    func testDeletingTheAccountOpensTheSignInPage() throws {
+        let app = launch()
+        app.tabBars.buttons["Profile"].tap()
+        let delete = app.buttons["Delete account…"]
+        for _ in 0..<6 where !delete.isHittable { app.swipeUp() }
+        delete.tap()
+        app.buttons["Delete account"].tap()
+        XCTAssertTrue(app.buttons["Continue with Apple"].waitForExistence(timeout: 5))
+        app.buttons["Not now"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["Bring your links"].exists, "not the first launch again")
+        XCTAssertFalse(app.buttons["tile-nasa"].exists, "the account's library left with it")
+    }
+
+    /// Signing out opens the sign-in page, all of it on one screen; Not now leaves the library on this iPhone.
+    @MainActor
+    func testSignOutOpensTheSignInPage() throws {
+        let app = launch()
+        app.tabBars.buttons["Profile"].tap()
+        let signOut = app.buttons["Sign out"]
+        for _ in 0..<6 where !signOut.isHittable { app.swipeUp() }
+        signOut.tap()
+        XCTAssertTrue(app.buttons["Continue with Apple"].waitForExistence(timeout: 5))
+        let notNow = app.buttons["Not now"]
+        XCTAssertTrue(notNow.isHittable, "no scrolling")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "sign-in-page"
+        shot.lifetime = .keepAlways
+        add(shot)
+        notNow.tap()
+        XCTAssertTrue(app.tabBars.buttons["Library"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["tile-nasa"].exists, "the account's library left with it")
+    }
+
+    /// The sign-in page's longest translations fit one iPhone 17 screen, down to Not now. Accessibility sizes scroll.
+    @MainActor
+    func testSignInPageFitsInTheLongestLanguages() throws {
+        func overflow(_ arguments: [String]) -> CGFloat {
+            let app = launch(["-signed-out"] + arguments)
+            app.tabBars.buttons.element(boundBy: 3).tap()
+            app.cells.firstMatch.buttons.firstMatch.tap()
+            let notNow = app.buttons["sign-in-not-now"]
+            XCTAssertTrue(notNow.waitForExistence(timeout: 5))
+            return notNow.frame.maxY - (app.frame.maxY - 34)   // the home indicator's strip
+        }
+        for language in ["es", "fr", "pt-BR", "ru"] {
+            XCTAssertLessThanOrEqual(overflow(["-AppleLanguages", "(\(language))"]), 0, language)
+        }
+        XCTAssertGreaterThan(overflow(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]), 0)
     }
 
     @MainActor

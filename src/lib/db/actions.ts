@@ -11,7 +11,7 @@ import { isPro, PRO_REQUIRED } from "../plan";
 import { reuploadHeroImage, deleteHeroImage, deleteStoredImages, uploadImage, copyStoredImage, downloadPreview } from "../storage/upload-hero-image";
 import { describeImage, type ImageDescription } from "../describe-image";
 import { supabaseAdmin } from "../storage/client";
-import { revokeApple } from "../apple-revoke";
+import { appleRefreshToken, revokeApple } from "../apple-revoke";
 import { noteTitle } from "../linkify";
 import { cleanUrl, domainFromUrl, titleFromUrl } from "../crawler/url";
 import { crawlUrl, enrichWithLLM, type CrawlOptions, type CrawlResult } from "../crawler";
@@ -1213,24 +1213,30 @@ export async function logSignal(
   );
 }
 
-/** App Store 5.1.1(v): an account made in the app can be deleted from it. Every library
- * table cascades from users; the stored images, the
- * Sign in with Apple grant and the auth user go explicitly. `appleCode` is a fresh authorization code from the iOS app. */
-export async function deleteAccount(appleCode?: string) {
+/** Signing in with Apple on iPhone sends the one-time code it got, so `deleteAccount` can end that grant without asking
+ * them to sign in again. Best effort: without it the account still deletes, and only the grant stays. */
+export async function keepAppleGrant(code: string) {
+  const uid = await currentUserId();
+  let token: string;
+  try {
+    token = await appleRefreshToken(String(code));
+  } catch (err) {
+    console.error("Apple token not kept:", err);
+    return;
+  }
+  await db.update(schema.users).set({ appleRefreshToken: token }).where(eq(schema.users.id, uid));
+}
+
+/** App Store 5.1.1(v): an account made in the app can be deleted from it. Every library table cascades from users; the
+ * stored images, the Sign in with Apple grant and the auth user go explicitly. */
+export async function deleteAccount() {
   const uid = await currentUserId();
   const rows = await db.select({ id: schema.links.id }).from(schema.links).where(eq(schema.links.userId, uid));
-  await db.delete(schema.users).where(eq(schema.users.id, uid));
+  const [user] = await db.delete(schema.users).where(eq(schema.users.id, uid)).returning({ appleToken: schema.users.appleRefreshToken });
   await deleteStoredImages(rows.map((r) => r.id));
-  if (typeof appleCode === "string" && appleCode) {
-    // Best effort: Apple being down mustn't keep someone's account.
-    try {
-      const { data } = await supabaseAdmin.auth.admin.getUserById(uid);
-      const appleId = data.user?.identities?.find((i) => i.provider === "apple")?.identity_data?.sub;
-      if (appleId) await revokeApple(appleCode, appleId);
-    } catch (err) {
-      console.error("Apple grant not revoked:", err);
-    }
-  }
+  const appleToken = user?.appleToken;
+  // After the answer: Apple being slow or down mustn't hold up a deletion, or keep someone's account.
+  if (appleToken) after(() => revokeApple(appleToken).catch((err) => console.error("Apple grant not revoked:", err)));
   const { error } = await supabaseAdmin.auth.admin.deleteUser(uid);
   if (error) throw new Error(error.message);
 }

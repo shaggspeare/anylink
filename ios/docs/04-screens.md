@@ -31,10 +31,11 @@ iPhone and in the user's iCloud.
 
 ## S1 · Welcome / Sign in
 
-Opened from Settings → **Sign in** as a sheet (`SheetRoute.signIn`), only when nobody is signed in. It's no longer
-the first screen (S0).
+Opened from Settings → **Sign in** as a sheet (`SheetRoute.signIn`), only when nobody is signed in, and by itself after
+**Sign out** and **Delete account…** (S18). It's no longer the first screen (S0).
 
-**Layout:**
+**Layout:** one iPhone 17 screen in every language, **Not now** included. The headline and the demo's title shrink to two
+lines, and the demo's photo takes whatever height is left (56–120). Smaller screens and larger text scroll.
 - `Orbs(.addLink)`.
 - Logo (chain mark 30) + "AnyLink" (17/600, −0.6).
 - Demo: a URL capsule "nasa.gov/missions/artemis/suit-cost" (mono 12), the eyebrow "↓ AnyLink reads it", and a
@@ -57,6 +58,8 @@ the first screen (S0).
   - **Free**: the local library stays, with the toast `toast.signedInFree` "Signed in. On Free, your iPhone and web
     libraries stay separate."
   - No answer (offline): the local library stays, and the app asks again the next time it becomes active.
+- Signing in with Apple also sends the server Apple's one-time code, so deleting the account can end that grant (S18).
+  Nobody waits for it, and a failure shows nothing.
 - Email → a sheet with an email field and "Send link", then "Check your inbox — the link signs you in on this iPhone."
 
 **Done when:** works with the Supabase Apple provider. MockAPI auth succeeds instantly under `-ui-testing`.
@@ -543,10 +546,16 @@ Free accounts see the generic layout (S15) instead.
   - Pro only. On a free account the footer reads "Export is a Pro feature."; tapping it, or picking a format, opens
     the paywall (S19). On web the buttons and the footer open the Pro dialog.
   - Offline shows `error.exportOffline`; anything else, `error.generic`.
-- Sign out · **Delete account…**: confirmation "Delete your account?" / "Your library, collections and notes are
+- Sign out: opens S1. A session that ends by itself doesn't.
+- **Delete account…**: confirmation "Delete your account?" / "Your library, collections and notes are
   deleted from every device. This can't be undone. Deleting your account doesn't stop App Store billing: cancel a Pro
   subscription in Settings → Apple Account → Subscriptions." Required by the App Store (guideline 5.1.1(v)), so it
   shows whenever someone is signed in, on a local library too (below).
+  - One confirmation, and nothing else to answer: an account that signs in with Apple isn't asked to do it again.
+  - While it's deleted, the row has a spinner, and neither it nor Sign out can be tapped. Then S1 opens.
+  - The server ends the Sign in with Apple grant with what it kept from S1. Without that (they signed in before 1.0
+    build 12, or on the web), the account is still deleted, and AnyLink stays listed in Settings → Apple Account → Sign
+    in with Apple.
 - Footer: version and build.
 
 **Local library** (signed out, or signed in on Free: `LibraryMode.local`, ADR 0002):
@@ -561,8 +570,8 @@ Free accounts see the generic layout (S15) instead.
     saves stay on this iPhone. Sign in to iCloud in the Settings app to sync your other devices."
 - Hidden: Name on shared collections. Your library (Export, with its Pro footer), Sign out and **Delete account…**
   show only when signed in.
-- **Delete account…** on a local library deletes the account and its web library on the server, then signs out and
-  stays on this library: it belongs to the device, not the account. Its confirmation: "Delete your account?" / "Your
+- **Delete account…** on a local library deletes the account and its web library on the server, then signs out, opens S1
+  and stays on this library: it belongs to the device, not the account. Its confirmation: "Delete your account?" / "Your
   AnyLink account and its web library are deleted. The library on this iPhone stays. Deleting your account doesn't
   stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions."
 - After Pro ends (S20) the app is on this local library again, still signed in: the card shows the email, and Sign out

@@ -32,11 +32,6 @@ enum AuthService {
         try? await client?.session.accessToken
     }
 
-    /// Whether the account signs in with Apple, alone or beside another way in.
-    static var usesApple: Bool {
-        client?.currentUser?.identities?.contains { $0.provider == "apple" } ?? false
-    }
-
     static func isCallback(_ url: URL) -> Bool { url.scheme == redirect.scheme && url.host() == redirect.host() }
 
     /// Why the last email link didn't sign in, for the sign-in screens (UserDefaults, so every one of them sees it).

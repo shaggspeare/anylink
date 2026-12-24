@@ -366,7 +366,7 @@ export function Sidebar() {
             {t("Sign in")}
           </button>
         ) : (
-          <button type="button" onClick={signOut} className={`${QUIET_ROW} w-full`}>
+          <button type="button" onClick={() => signOut()} className={`${QUIET_ROW} w-full`}>
             <RowIcon name="logout" />
             {t("Sign out")}
           </button>

@@ -695,8 +695,11 @@ import Fixtures
     }
 
     @Test func deleteAccountClearsLibrary() async {
-        #expect(await store.deleteAccount())
-        #expect(store.live.isEmpty && store.collections.isEmpty)
+        // A second tap while the first is under way does nothing.
+        async let first = store.deleteAccount()
+        async let second = store.deleteAccount()
+        #expect(await [first, second].filter { $0 }.count == 1)
+        #expect(store.live.isEmpty && store.collections.isEmpty && !store.isDeletingAccount)
     }
 }
 
@@ -821,7 +824,7 @@ actor SignalSpy: AnyLinkAPI {
     func setPriceAlert(_ id: LinkItem.ID, threshold: Double, currency: String) async throws { try await inner.setPriceAlert(id, threshold: threshold, currency: currency) }
     func importLinks(_ items: [ImportItem]) async throws -> ImportResult { try await inner.importLinks(items) }
     func groupInbox(_ p: GroupingPriorities) async throws -> [GroupedResult] { try await inner.groupInbox(p) }
-    func deleteAccount(appleCode: String?) async throws { try await inner.deleteAccount(appleCode: appleCode) }
+    func deleteAccount() async throws { try await inner.deleteAccount() }
 }
 
 @MainActor

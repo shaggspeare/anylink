@@ -3,8 +3,6 @@ import DesignSystem
 import Models
 import QueryLanguage
 import Store
-import Auth
-import AuthenticationServices
 
 // Placeholder destinations; each is replaced by its feature phase (see docs/08-build-plan.md).
 
@@ -246,11 +244,16 @@ private struct ConfirmDialogs: ViewModifier {
         case .dissolve: String(localized: "Dissolving moves its links back to Unsorted and deletes the collection.")
         case .emptyTrash(let n): String(localized: "\(n.linkCount) will be deleted for good.")
         case .deleteForever: String(localized: "This link and its saved image are removed for good.")
-        case .deleteAccount(let local) where AppConfig.proForEveryone:
-            local ? String(localized: "Your AnyLink account and its web library are deleted. The library on this iPhone stays.")
-                : String(localized: "Your library, collections and notes are deleted from every device. This can't be undone.")
-        case .deleteAccount(localLibrary: false): String(localized: "Your library, collections and notes are deleted from every device. This can't be undone. Deleting your account doesn't stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions.")
-        case .deleteAccount(localLibrary: true): String(localized: "Your AnyLink account and its web library are deleted. The library on this iPhone stays. Deleting your account doesn't stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions.")
+        case .deleteAccount(let local): whatGoes(local)
+        }
+    }
+
+    private func whatGoes(_ localLibrary: Bool) -> String {
+        switch (localLibrary, AppConfig.proForEveryone) {
+        case (true, true): String(localized: "Your AnyLink account and its web library are deleted. The library on this iPhone stays.")
+        case (false, true): String(localized: "Your library, collections and notes are deleted from every device. This can't be undone.")
+        case (false, false): String(localized: "Your library, collections and notes are deleted from every device. This can't be undone. Deleting your account doesn't stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions.")
+        case (true, false): String(localized: "Your AnyLink account and its web library are deleted. The library on this iPhone stays. Deleting your account doesn't stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions.")
         }
     }
 
@@ -280,19 +283,8 @@ private struct ConfirmDialogs: ViewModifier {
             Task {
                 // A local library is the device's, not the account's: the account goes through the server, and the
                 // app stays on this library once signed out.
-                var appleCode: String?
-                if AuthService.usesApple {
-                    do { appleCode = try await AppleReauth.code() } catch let e as ASAuthorizationError where e.code == .canceled {
-                        store.toasts.show(String(localized: "Your account wasn't deleted."))
-                        return
-                    } catch {}   // Apple can't answer: the account still goes, and its grant stays in their Apple Account.
-                }
-                guard await store.deleteAccount(on: localLibrary ? AppEnvironment.server : nil, appleCode: appleCode) else { return }
-                try? await AuthService.client?.signOut(scope: .local)
-                router.setPath(router.tab, [])
-                router.tab = .library
-                if !localLibrary { UserDefaults.standard.set(false, forKey: "onboarded") }
-                UserDefaults.standard.set(false, forKey: "signedIn")
+                guard await store.deleteAccount(on: localLibrary ? AppEnvironment.server : nil) else { return }
+                signOut(store, mode: localLibrary ? .local : .server)
             }
         }
     }

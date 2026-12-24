@@ -27,8 +27,10 @@ public protocol AnyLinkAPI: Sendable {
     func importLinks(_ items: [ImportItem]) async throws -> ImportResult
     func groupInbox(_ priorities: GroupingPriorities) async throws -> [GroupedResult]
     func logSignal(_ signal: Signal) async
-    /// `appleCode`: a fresh Sign in with Apple code, which ends that grant with the account.
-    func deleteAccount(appleCode: String?) async throws
+    /// The one-time code from signing in with Apple. The server keeps what it buys, and `deleteAccount` ends that grant
+    /// with it, so deleting never has to open Apple's sheet.
+    func keepAppleGrant(_ code: String) async throws
+    func deleteAccount() async throws
     /// Sharing on returns the share token (kept if already shared); off returns nil and kills the old link.
     func setShared(_ id: LinkCollection.ID, _ shared: Bool) async throws -> String?
     /// Blank clears it. Returns what was stored.
@@ -50,6 +52,7 @@ public protocol AnyLinkAPI: Sendable {
 
 public extension AnyLinkAPI {
     // Defaults so test doubles that only care about links don't have to stub these.
+    func keepAppleGrant(_ code: String) async throws { throw AppError.server(501) }
     func createNote(_ text: String, collectionId: LinkCollection.ID?) async throws -> LinkItem { throw AppError.server(501) }
     func createImage(_ data: Data, collectionId: LinkCollection.ID?, caption: String?, text: String?) async throws -> LinkItem { throw AppError.server(501) }
     func setNoteText(_ id: LinkItem.ID, _ text: String) async throws { throw AppError.server(501) }

@@ -262,8 +262,12 @@ public struct LiveAPI: AnyLinkAPI {
         _ = try? await action("logSignal", [s.action, SignalBody(linkId: s.linkId, linkIds: s.linkIds, collectionId: s.collectionId, payload: s.payload)])
     }
 
-    public func deleteAccount(appleCode: String?) async throws {
-        _ = try await action("deleteAccount", [appleCode])
+    public func keepAppleGrant(_ code: String) async throws {
+        _ = try await action("keepAppleGrant", [code])
+    }
+
+    public func deleteAccount() async throws {
+        _ = try await action("deleteAccount", [])
     }
 
     // MARK: - Upgrade

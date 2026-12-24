@@ -30,11 +30,16 @@ enum Appearance: String, CaseIterable, Identifiable {
 }
 
 /// Ends the Supabase session. A server library's copy leaves the device with it, queued calls included; a local
-/// library belongs to the device, not the account, and stays. RootView sees the flag and switches library.
+/// library belongs to the device, not the account, and stays. RootView sees the flags, switches library and opens the
+/// sign-in page.
 @MainActor
-func signOut(_ store: LibraryStore, mode: LibraryMode) async {
-    try? await AuthService.client?.signOut()
+func signOut(_ store: LibraryStore, mode: LibraryMode) {
+    // The session leaves this iPhone first, then the server is told. Nobody waits for that call: until it answered,
+    // Settings stayed up without a session, and a request from there skipped the sign-in page.
+    // ponytail: if it's stuck while the same account signs in again, it ends that session too; scope .local wouldn't.
+    Task { try? await AuthService.client?.signOut() }
     if mode == .server { store.reset() }
+    UserDefaults.standard.set(true, forKey: "signInNext")
     UserDefaults.standard.set(false, forKey: "signedIn")
 }
 
@@ -155,10 +160,17 @@ struct SettingsView: View {
             }
             if signedIn {
                 Section {
-                    Button("Sign out") { Task { await signOut(store, mode: mode) } }
+                    Button("Sign out") { signOut(store, mode: mode) }
                     // App Store 5.1.1(v): whoever is signed in can delete the account, on a local library too (S18).
-                    Button("Delete account…", role: .destructive) { router.confirm = .deleteAccount(localLibrary: mode == .local) }
+                    Button(role: .destructive) { router.confirm = .deleteAccount(localLibrary: mode == .local) } label: {
+                        HStack {
+                            Text("Delete account…")
+                            Spacer()
+                            if store.isDeletingAccount { ProgressView() }
+                        }
+                    }
                 }
+                .disabled(store.isDeletingAccount)
             }
             Section {
                 Link(destination: URL(string: "https://www.anylink.space/privacy-policy")!) {

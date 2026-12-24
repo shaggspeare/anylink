@@ -261,7 +261,7 @@ public final class LocalAPI: AnyLinkAPI {
     public func setShared(_ id: LinkCollection.ID, _ shared: Bool) async throws -> String? { throw AppError.proRequired }
     public func setPriceAlert(_ id: LinkItem.ID, threshold: Double, currency: String) async throws { throw AppError.proRequired }
     /// Settings hides Delete account without an account.
-    public func deleteAccount(appleCode: String?) async throws { throw AppError.server(501) }
+    public func deleteAccount() async throws { throw AppError.server(501) }
 
     // MARK: - Reading pages in the background
 

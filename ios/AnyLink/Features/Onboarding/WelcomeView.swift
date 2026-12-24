@@ -5,63 +5,78 @@ import Auth
 import DesignSystem
 import Store
 
-/// S1. Sign in, as a sheet from Settings: a new install opens its local library with no sign-in (S0).
+/// S1. Sign in, as a sheet from Settings and after signing out or deleting the account: a new install opens its local
+/// library with no sign-in (S0). One screen on an iPhone 17 in every language: long titles shrink to two lines, and the photo takes whatever
+/// height is left. Smaller screens and larger text scroll.
 struct WelcomeView: View {
     let onSignedIn: () -> Void
     var onClose: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var floating = false
 
+    private var titleLines: Int? { typeSize.isAccessibilitySize ? nil : 2 }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                HStack(spacing: 8) {
-                    Image(decorative: "Logo").resizable().scaledToFit().frame(width: 28, height: 28)
-                    Text("AnyLink").font(AL.Font.brand(17, .semibold, relativeTo: .headline)).tracking(-0.6)
-                }
-                .accessibilityElement(children: .combine)
-                demo
-                Text("Paste anything.\nWe read the rest.")
-                    .font(AL.Font.hero).tracking(-1.6)
-                    .foregroundStyle(AL.ink)
-                    .accessibilityAddTraits(.isHeader)
-                HStack(alignment: .top, spacing: 12) {
-                    pillar("Save", "from any app's share sheet")
-                    pillar("Organise", "collections build themselves")
-                    pillar("Find", "even inside the article text")
-                }
-                Group {
-                    if AppConfig.proForEveryone {
-                        Text("Have an account? Sign in to see the same library here and on the web.")
-                    } else {
-                        Text("Have Pro? Sign in to see the same library here and on the web.")
-                    }
-                }
-                .font(AL.Font.lead)
-                .foregroundStyle(AL.ink.opacity(AL.Ink.a75))
-                .fixedSize(horizontal: false, vertical: true)
-                VStack(spacing: 12) {
-                    SignInButtons(onSignedIn: onSignedIn)
-                    if let onClose {
-                        Button(action: onClose) {
-                            Text("Not now")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AL.ink.opacity(AL.Ink.a60))
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                    }
-                }
-                .padding(.top, 6)
-            }
-            .padding(24)
+        // Not ViewThatFits: its two copies of the page would each keep their own sign-in error.
+        GeometryReader { screen in
+            ScrollView { page.frame(minHeight: screen.size.height, alignment: .top) }
+                .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .background { ZStack { AL.canvas; Orbs(.addLink) }.ignoresSafeArea() }
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 2.4).repeatForever()) { floating = true }
         }
+    }
+
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(decorative: "Logo").resizable().scaledToFit().frame(width: 28, height: 28)
+                Text("AnyLink").font(AL.Font.brand(17, .semibold, relativeTo: .headline)).tracking(-0.6)
+            }
+            .accessibilityElement(children: .combine)
+            demo
+            Text("Paste anything.\nWe read the rest.")
+                .font(AL.Font.hero).tracking(-1.6)
+                .foregroundStyle(AL.ink)
+                .lineLimit(titleLines).minimumScaleFactor(0.5)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .top, spacing: 12) {
+                pillar("Save", "from any app's share sheet")
+                pillar("Organise", "collections build themselves")
+                pillar("Find", "even inside the article text")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Group {
+                if AppConfig.proForEveryone {
+                    Text("Have an account? Sign in to see the same library here and on the web.")
+                } else {
+                    Text("Have Pro? Sign in to see the same library here and on the web.")
+                }
+            }
+            .font(AL.Font.lead)
+            .foregroundStyle(AL.ink.opacity(AL.Ink.a75))
+            .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 4) {
+                SignInButtons(onSignedIn: onSignedIn)
+                if let onClose {
+                    Button(action: onClose) {
+                        Text("Not now")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AL.ink.opacity(AL.Ink.a60))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("sign-in-not-now")
+                }
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+        .padding(.bottom, onClose == nil ? 24 : 4)
     }
 
     private var demo: some View {
@@ -70,13 +85,13 @@ struct WelcomeView: View {
                 .font(.caption.monospaced())
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(AL.ink.opacity(AL.Ink.a75))
-                .padding(.horizontal, 12).frame(height: 30)
+                .padding(.horizontal, 12).padding(.vertical, 6).frame(minHeight: 30)
                 .background(AL.ink.opacity(AL.Ink.a06), in: Capsule())
             Text("↓ AnyLink reads it").font(AL.Font.eyebrow).tracking(1.47).textCase(.uppercase)
                 .foregroundStyle(AL.ink.opacity(AL.Ink.a50))
             VStack(alignment: .leading, spacing: 8) {
-                Color.clear.frame(height: 120)
-                    .overlay { Image("OnboardingAstronaut").resizable().scaledToFill() }
+                Color.clear.frame(minHeight: 56, idealHeight: 56, maxHeight: 120)
+                    .overlay(alignment: .top) { Image("OnboardingAstronaut").resizable().scaledToFill() }
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 HStack(spacing: 6) {
                     InitialBadge(initial: "N", tint: Color(hex: 0x17181B), stripe: AL.lime, size: 14)
@@ -84,6 +99,7 @@ struct WelcomeView: View {
                 }
                 Text("A full NASA space suit costs $12 million")
                     .font(AL.Font.cardTitleL).foregroundStyle(AL.ink)
+                    .lineLimit(titleLines).minimumScaleFactor(0.5)
             }
             .padding(8).padding(.bottom, 6)
             .frame(width: 290)
@@ -99,7 +115,8 @@ struct WelcomeView: View {
 
     private func pillar(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(AL.Font.rowTitle).foregroundStyle(AL.ink)
+            // One long word in some languages, which would otherwise break in the middle.
+            Text(title).font(AL.Font.rowTitle).foregroundStyle(AL.ink).lineLimit(1).minimumScaleFactor(0.5)
             Text(detail).font(AL.Font.meta).foregroundStyle(AL.ink.opacity(AL.Ink.a55))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -159,7 +176,7 @@ struct SignInButtons: View {
             Label { Text(title) } icon: { icon.resizable().scaledToFit().frame(width: iconSize, height: iconSize) }
                 .font(.body.weight(.semibold))
                 .frame(maxWidth: .infinity)
-                .frame(height: AL.Control.lg - 14)
+                .frame(minHeight: AL.Control.lg - 14)
         }
         .buttonStyle(.glass)
     }
@@ -169,9 +186,18 @@ struct SignInButtons: View {
         case .failure(let e):
             if (e as? ASAuthorizationError)?.code != .canceled { error = String(localized: "Sign in with Apple didn't work. Try again.") }
         case .success(let auth):
-            guard let token = (auth.credential as? ASAuthorizationAppleIDCredential)?.identityToken.flatMap({ String(data: $0, encoding: .utf8) })
+            let credential = auth.credential as? ASAuthorizationAppleIDCredential
+            guard let token = credential?.identityToken.flatMap({ String(data: $0, encoding: .utf8) })
             else { error = String(localized: "Sign in with Apple didn't work. Try again."); return }
-            await run { try await AuthService.client?.signInWithIdToken(credentials: .init(provider: .apple, idToken: token, nonce: nonce)) }
+            await run {
+                let session = try await AuthService.client?.signInWithIdToken(credentials: .init(provider: .apple, idToken: token, nonce: nonce))
+                // For deleting the account one day (App Store 5.1.1(v)). Nobody waits for it: if it fails, deleting still
+                // works, and AnyLink only stays listed in their Apple Account.
+                if let code = credential?.authorizationCode.flatMap({ String(data: $0, encoding: .utf8) }) {
+                    Task { try? await AppEnvironment.server.keepAppleGrant(code) }
+                }
+                return session
+            }
         }
     }
 

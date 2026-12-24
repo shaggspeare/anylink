@@ -678,11 +678,17 @@ public final class LibraryStore {
         }
     }
 
+    /// The server takes a few seconds, and Settings says so.
+    public private(set) var isDeletingAccount = false
+
     /// Deletes the account on the server (`deleteAccount`), and this library with it. A local library isn't the
     /// account's: pass the account's `server` library, which goes, and this one stays on screen (S18).
-    public func deleteAccount(on server: (any AnyLinkAPI)? = nil, appleCode: String? = nil) async -> Bool {
+    public func deleteAccount(on server: (any AnyLinkAPI)? = nil) async -> Bool {
+        guard !isDeletingAccount else { return false }
+        isDeletingAccount = true
+        defer { isDeletingAccount = false }
         do {
-            try await (server ?? api).deleteAccount(appleCode: appleCode)
+            try await (server ?? api).deleteAccount()
             if server == nil { reset() }
             return true
         } catch {
