@@ -120,9 +120,10 @@ export function isProRefusal(result: unknown): boolean {
 /** `api` with every function wrapped: one answering `PRO_REQUIRED` also calls `onRefusal`. The web store wraps its
  * actions in it, so each Pro refusal opens the Pro dialog, including from actions added later. */
 export function proAware<T extends object>(api: T, onRefusal: () => void): T {
-  return new Proxy(api, {
-    get: (target, key) => {
-      const value: unknown = Reflect.get(target, key);
+  // Over an empty object, not `api`: a bundled module's exports are locked, and a Proxy may not wrap a locked property.
+  return new Proxy({} as T, {
+    get: (_, key) => {
+      const value: unknown = Reflect.get(api, key);
       if (typeof value !== "function") return value;
       return async (...args: unknown[]) => {
         const result = await (value as (...a: unknown[]) => unknown)(...args);

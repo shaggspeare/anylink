@@ -42,6 +42,7 @@ export function AddLinkFlow() {
     addLink,
     collections,
     tags: libraryTags,
+    showToast,
   } = useLibrary();
 
   // What was pasted or shared picks the mode; the switcher overrides it.
@@ -235,8 +236,10 @@ export function AddLinkFlow() {
       size,
       product: crawled?.product,
       templateData: crawled?.templateData,
+    }).then(handleClose, () => {
+      showToast(t("Couldn't save. Try again."));
+      setSaving(false);
     });
-    handleClose();
   };
 
   const wide = mode === "link" && phase === "ready";

@@ -65,11 +65,11 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
     - [x] Deploy *(Claude)*. It brings the AI question, the corrected privacy policy and complete account deletion.
     - [x] Run `supabase/migrations/20261224010000_apple_refresh_token.sql` on production, then deploy *(Claude)*. Signing
       in with Apple fills that column, and deleting an account uses it.
-    - [ ] Upload build 12 and attach it to 1.0 *(Claude)*. Build 11, attached now, asks people to sign in with Apple again
-      to delete their account, and then doesn't open the sign-in page.
+    - [x] Upload build 12 and attach it to 1.0 *(Claude)*. Build 11 asked people to sign in with Apple again to delete
+      their account, and then didn't open the sign-in page.
     - [x] Vercel → Production: set `APPLE_SIGN_IN_KEY` and `APPLE_SIGN_IN_KEY_ID` (`docs/auth-setup.md` § 7), then
       redeploy. The first try, on 2026-12-24, used an App Store Connect API key, and Apple refused it.
-    - [ ] On a real iPhone, with build 12: sign in with Apple, delete the account, and check that the sign-in page opens
+    - [x] On a real iPhone, with build 12: sign in with Apple, delete the account, and check that the sign-in page opens
       and AnyLink is gone from Settings → Apple Account → Sign in with Apple.
     - [ ] Sign in to the demo account, and save an article, a recipe and a product. AI is already allowed there.
     - [ ] Record the video on build 12 or later, then send the reply.

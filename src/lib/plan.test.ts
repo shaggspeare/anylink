@@ -75,6 +75,16 @@ test("proAware: any action's Pro refusal calls back, and every answer passes thr
   assert.equal(refusals, 2);
 });
 
+test("proAware: wraps a bundled module, whose exports are locked", async () => {
+  // Turbopack defines them read-only and non-configurable, and a Proxy may not answer such a property with a wrapper.
+  const actions = Object.defineProperty({ createLink: async () => "" }, "createLink", {
+    value: async () => "saved",
+    writable: false,
+    configurable: false,
+  });
+  assert.equal(await proAware(actions, () => {}).createLink(), "saved");
+});
+
 test("planAfter: purchases and App Store news, each scenario a run of events", () => {
   const day = (d: number) => new Date(Date.UTC(2026, 10, d));
   type From = PlanEvent["from"];
