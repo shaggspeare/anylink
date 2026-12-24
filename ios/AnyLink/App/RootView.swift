@@ -65,7 +65,11 @@ struct RootView: View {
             // A purchase the server has confirmed (ProStore).
             .task { for await _ in NotificationCenter.default.notifications(named: .proConfirmed).map({ _ in }) { await checkPlan() } }
             // Every refresh of a server library says which plan it has: Free means Pro ended.
-            .onChange(of: env.store.lastSynced) { _, synced in if synced != nil { lapseIfFree() } }
+            .onChange(of: env.store.lastSynced) { _, synced in if synced != nil { lapseIfFree(); askAboutAI() } }
+            .onChange(of: env.store.aiConsent, initial: true) { _, ai in
+                // The share extension says whether a summary is coming.
+                UserDefaults(suiteName: LocalImages.group)?.set(ai == true, forKey: "aiAllowed")
+            }
             .alert("Pro has ended", isPresented: $lapseNotice) {
                 Button("OK", role: .cancel) {}
                 Button("Get Pro again") { env.router.sheet = .paywall }
@@ -94,7 +98,7 @@ struct RootView: View {
         do {
             let answer = try await AppEnvironment.serverPlan()
             if answer == "pro" { return await moveToServer() }
-            if plan.isEmpty { env.store.toasts.show("Signed in. On Free, your iPhone and web libraries stay separate.") }
+            if plan.isEmpty { env.store.toasts.show(String(localized: "Signed in. On Free, your iPhone and web libraries stay separate.")) }
             plan = answer
             upgrade = nil
         } catch AppError.unauthorized {
@@ -120,7 +124,7 @@ struct RootView: View {
             env = .make(.server)
             plan = "pro"
             await env.store.refresh()
-            if moved > 0 { env.store.toasts.show(AppConfig.proForEveryone ? "Your library now syncs with the web" : "Your library is on AnyLink Pro") }
+            if moved > 0 { env.store.toasts.show(AppConfig.proForEveryone ? String(localized: "Your library now syncs with the web") : String(localized: "Your library is on AnyLink Pro")) }
         } catch AppError.unauthorized {
             signedIn = false
         } catch AppError.proRequired {
@@ -130,6 +134,15 @@ struct RootView: View {
             return
         }
         withAnimation(AL.Motion.sheet) { upgrade = nil }
+        askAboutAI()
+    }
+
+    /// An account that hasn't said whether its saves may go to Anthropic is asked, once nothing else is on screen;
+    /// otherwise the next refresh asks. A local library is asked before its first grouping (OnboardingFlow).
+    private func askAboutAI() {
+        guard env.mode == .server, env.store.aiConsent == nil, env.store.lastSynced != nil, upgrade == nil,
+              !choosingPassword, env.router.sheet == nil, !env.router.showsOnboarding else { return }
+        env.router.sheet = .aiConsent
     }
 
     /// The lapse (S20): the server library says Free. It's copied into the local library, which deletes nothing, then

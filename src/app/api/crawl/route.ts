@@ -1,5 +1,5 @@
 import { crawlUrl, type CrawlStep } from "@/lib/crawler";
-import { currentUser, fullCrawls } from "@/lib/db/current-user";
+import { currentUser, crawlOptions } from "@/lib/db/current-user";
 import { claimsAttestation, verifyAssertion } from "@/lib/db/attest-keys";
 import { contentTypesFor } from "@/lib/ios-types";
 
@@ -56,7 +56,8 @@ export async function POST(request: Request) {
   }
 
   // Signed-out visitors, free accounts and lifetime past its fair use get a free crawl: no model pass, no headless browser.
-  const full = await fullCrawls();
+  // An account that hasn't allowed AI gets the browser but not the model.
+  const options = await crawlOptions();
   const encoder = new TextEncoder();
   const types = contentTypesFor(request);
 
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
       try {
         const result = await crawlUrl(
           url,
-          { ai: full, browser: full },
+          options,
           (step: CrawlStep) => send({ type: "step", step }),
           (preview) => send({ type: "preview", result: preview })
         );

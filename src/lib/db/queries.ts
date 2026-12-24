@@ -47,13 +47,15 @@ export async function getLibraryData(): Promise<{
   collections: Collection[];
   /** What they appear as on shared collections; null until they pick one. */
   displayName: string | null;
+  /** Whether their saves may go to Anthropic; null until they answer. */
+  aiConsent: boolean | null;
   /** What this account may use. Both apps learn it here. */
   plan: Plan;
 }> {
   const uid = await currentUserId();
   await ensureInbox();
   const [user] = await db
-    .select({ displayName: schema.users.displayName, plan: schema.users.plan, planExpiresAt: schema.users.planExpiresAt })
+    .select({ aiConsent: schema.users.aiConsent, displayName: schema.users.displayName, plan: schema.users.plan, planExpiresAt: schema.users.planExpiresAt })
     .from(schema.users)
     .where(eq(schema.users.id, uid));
   const displayName = user?.displayName ?? null;
@@ -80,6 +82,7 @@ export async function getLibraryData(): Promise<{
   // Trashed links travel separately so no existing view has to learn to skip them.
   return {
     displayName,
+    aiConsent: user?.aiConsent ?? null,
     plan,
     collections: collectionRows.map(toCollection),
     links: allLinks.filter((l) => !l.deleted),

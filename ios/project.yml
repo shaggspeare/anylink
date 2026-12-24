@@ -109,6 +109,8 @@ targets:
     sources:
       - ShareExtension
       - AnyLink/App/Auth.swift
+      # The app's strings: the sheet's copy, and what the shared packages say.
+      - AnyLink/Resources/Localizable.xcstrings
     dependencies:
       - package: AnyLinkKit
         products: [Models, Networking, Persistence, DesignSystem, QueryLanguage, Store]

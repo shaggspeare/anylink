@@ -66,6 +66,9 @@ type LibraryContextValue = {
   /** What they appear as on shared collections. */
   displayName: string | null;
   setDisplayName: (name: string) => Promise<void>;
+  /** Whether their saves may go to Anthropic; null until they answer. */
+  aiConsent: boolean | null;
+  setAiConsent: (allowed: boolean) => Promise<void>;
   /** From the server; guests are free. */
   plan: Plan;
   /** The Pro dialog: for Pro controls on a free account. A Pro refusal from any action opens it on its own. */
@@ -188,6 +191,7 @@ export function LibraryProvider({
   guest = false,
   email = null,
   displayName: initialDisplayName = null,
+  aiConsent: initialAiConsent = null,
   plan: serverPlan = "free",
 }: {
   children: ReactNode;
@@ -195,6 +199,7 @@ export function LibraryProvider({
   initialTrashed: LinkItem[];
   initialCollections: Collection[];
   displayName?: string | null;
+  aiConsent?: boolean | null;
   plan?: Plan;
   /** Landing-page demo: state changes stay local, nothing reaches the server. */
   demo?: boolean;
@@ -211,6 +216,7 @@ export function LibraryProvider({
   const [trashed, setTrashed] = useState<LinkItem[]>(initialTrashed);
   const [collections, setCollections] = useState<Collection[]>(initialCollections);
   const [displayName, setDisplayName] = useState(initialDisplayName);
+  const [aiConsent, setAiConsent] = useState(initialAiConsent);
   const [addLinkOpen, setAddLinkOpen] = useState(false);
   const [addLinkPrefill, setAddLinkPrefill] = useState<string | File | undefined>(undefined);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -539,7 +545,7 @@ export function LibraryProvider({
           .catch(console.error);
       },
       enrichLink: (id) => {
-        if (demo || guest || !isPro(plan) || enriched.current.has(id)) return;
+        if (demo || guest || !isPro(plan) || !aiConsent || enriched.current.has(id)) return;
         enriched.current.add(id);
         // Not through `api`: a refusal here means the plan changed, which isn't worth a dialog over a link opening.
         startTransition(async () => {
@@ -577,6 +583,12 @@ export function LibraryProvider({
       setDisplayName: async (name) => {
         setDisplayName(await api.setDisplayName(name));
       },
+      aiConsent,
+      setAiConsent: async (allowed) => {
+        setAiConsent(await actions.setAiConsent(allowed));
+        // Links opened before they said yes get their turn.
+        enriched.current.clear();
+      },
       plan,
       openPro: () => setProOpen(true),
       saveFromShare: async (token, linkIds) => {
@@ -612,7 +624,7 @@ export function LibraryProvider({
     }),
     // guestFull is derived from links/trashed; guestLimitHit only sets state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [links, trashed, collections, addLinkOpen, addLinkPrefill, paletteOpen, menuOpen, api, demo, guest, email, displayName, plan, t]
+    [links, trashed, collections, addLinkOpen, addLinkPrefill, paletteOpen, menuOpen, api, demo, guest, email, displayName, aiConsent, plan, t]
   );
   function guestLimitHit() {
     setSignUpOpen(true);

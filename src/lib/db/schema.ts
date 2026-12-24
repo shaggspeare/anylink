@@ -42,6 +42,8 @@ export const users = pgTable("users", {
   planRevoked: text("plan_revoked").array().notNull().default(sql`'{}'::text[]`),
   /** Shown on their shared collections. Null = no owner line. */
   displayName: text("display_name"),
+  /** Whether their saves may go to Anthropic. Null = not asked yet, which counts as no (`crawlOptions`, current-user.ts). */
+  aiConsent: boolean("ai_consent"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }).enableRLS();
 

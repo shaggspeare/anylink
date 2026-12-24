@@ -41,6 +41,10 @@ enum AppConfig {
     static var proEnds: Bool {
         CommandLine.arguments.contains("-pro-ends")
     }
+    /// UI tests: the mock account hasn't answered about AI yet. Otherwise it has allowed it.
+    static var aiUnanswered: Bool {
+        CommandLine.arguments.contains("-onboarding") || CommandLine.arguments.contains("-ask-ai")
+    }
     static var showGallery: Bool {
         CommandLine.arguments.contains("-gallery")
     }

@@ -40,23 +40,23 @@ public struct KeepBinSegment: View {
 
     public var body: some View {
         HStack(spacing: 0) {
-            segment("Keep", selected: isKeep) { isKeep = true }
-            segment("Bin", selected: !isKeep) { isKeep = false }
+            segment("Keep", selected: isKeep, fill: AL.lime, on: AL.onAccent) { isKeep = true }
+            segment("Bin", selected: !isKeep, fill: AL.ink, on: AL.onInk) { isKeep = false }
         }
         .padding(3)
         .background(AL.ink.opacity(AL.Ink.a06), in: Capsule())
         .sensoryFeedback(.selection, trigger: isKeep)
     }
 
-    private func segment(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+    private func segment(_ title: LocalizedStringKey, selected: Bool, fill: Color, on: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(AL.Font.brand(13, .semibold, relativeTo: .footnote))
-                .foregroundStyle(selected && title == "Keep" ? AL.onAccent : (selected ? AL.onInk : AL.ink))
+                .foregroundStyle(selected ? on : AL.ink)
                 .frame(maxWidth: .infinity)
                 .frame(height: 34)
                 .background(
-                    selected ? AnyShapeStyle(title == "Keep" ? AL.lime : AL.ink) : AnyShapeStyle(Color.clear),
+                    selected ? AnyShapeStyle(fill) : AnyShapeStyle(Color.clear),
                     in: Capsule()
                 )
         }
@@ -133,12 +133,12 @@ public struct PasteAccessory: View {
     }
 
     private var title: String {
-        if let collectionName { return "Paste into \(collectionName)" }
-        return hasURL ? "Link on your clipboard" : "Paste a link"
+        if let collectionName { return String(localized: "Paste into \(collectionName)") }
+        return hasURL ? String(localized: "Link on your clipboard") : String(localized: "Paste a link")
     }
     private var subtitle: String? {
-        if collectionName != nil { return "Saves straight to this collection" }
-        return hasURL ? "Paste to save it" : nil
+        if collectionName != nil { return String(localized: "Saves straight to this collection") }
+        return hasURL ? String(localized: "Paste to save it") : nil
     }
 
     public nonisolated static func firstWebURL(in text: String) -> URL? {

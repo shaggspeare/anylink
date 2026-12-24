@@ -13,6 +13,7 @@ struct OnboardingFlow: View {
     @State private var model: OnboardingModel
     /// The source whose steps are open in a sheet.
     @State private var open: OnboardingModel.Source?
+    @State private var asksAI = false
 
     init(store: LibraryStore, onFinish: @escaping () -> Void) {
         _model = State(initialValue: OnboardingModel(store: store))
@@ -32,7 +33,10 @@ struct OnboardingFlow: View {
                     text: $model.focus, avoid: false, button: "Next") { model.step = .avoid }
                 case .avoid: question(
                     "Anything you'd rather never see again?",
-                    text: $model.avoid, avoid: true, button: "Build my collections") { Task { await model.buildCollections() } }
+                    text: $model.avoid, avoid: true, button: "Build my collections") {
+                        // The grouping is AI's, so it needs their answer first. A no still groups, by folder and site.
+                        if store.aiConsent == nil { asksAI = true } else { build() }
+                    }
                 case .grouping: grouping
                 case .result: resultStep
                 }
@@ -41,8 +45,11 @@ struct OnboardingFlow: View {
             .animation(AL.Motion.sheet, value: model.step)
         }
         .background { ZStack { AL.canvas; Orbs(.addLink) }.ignoresSafeArea() }
+        .sheet(isPresented: $asksAI) { AIConsentSheet(onAnswer: build) }
         .sheet(item: $open) { SourceSheet(info: ImportSource.info($0), model: model) }
     }
+
+    private func build() { Task { await model.buildCollections() } }
 
     // MARK: Header
 
@@ -64,7 +71,7 @@ struct OnboardingFlow: View {
         .frame(height: 44)
     }
 
-    private func title(_ t: String, lead: String? = nil) -> some View {
+    private func title(_ t: LocalizedStringKey, lead: LocalizedStringKey? = nil) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(t).font(AL.Font.largeTitle).tracking(-1.65).foregroundStyle(AL.ink).accessibilityAddTraits(.isHeader)
             if let lead { Text(lead).font(AL.Font.lead).foregroundStyle(AL.ink.opacity(AL.Ink.a60)) }
@@ -111,7 +118,7 @@ struct OnboardingFlow: View {
         }
     }
 
-    private func section(_ title: String, _ sources: [ImportSource]) -> some View {
+    private func section(_ title: LocalizedStringKey, _ sources: [ImportSource]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(AL.Font.eyebrow).tracking(1.47).textCase(.uppercase)
                 .foregroundStyle(AL.ink.opacity(AL.Ink.a50))
@@ -160,7 +167,7 @@ struct OnboardingFlow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(chosen.map { "\(info.name), \($0.items.count.linkCount) chosen" } ?? info.name)
+        .accessibilityLabel(chosen.map { String(localized: "\(info.name), \($0.items.count.linkCount) chosen") } ?? info.name)
         .accessibilityHint("Shows how to export, and lets you choose the file")
     }
 
@@ -223,7 +230,7 @@ struct OnboardingFlow: View {
         .task { if !model.checkDone { await model.runCheck() } }
     }
 
-    private func deadRow(_ g: OnboardingModel.DeadGroup, _ name: String, _ detail: String) -> some View {
+    private func deadRow(_ g: OnboardingModel.DeadGroup, _ name: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         let on = model.selectedGroups.contains(g)
         return Button {
             if on { model.selectedGroups.remove(g) } else { model.selectedGroups.insert(g) }
@@ -254,7 +261,7 @@ struct OnboardingFlow: View {
                 .padding(.horizontal, 20)
             SwipeCardStack(
                 items: Array(model.remainingSample.prefix(2)),
-                rightStamp: { _ in "Keep" }, leftStamp: "Bin", showsButtons: false,
+                rightStamp: { _ in String(localized: "Keep") }, leftStamp: String(localized: "Bin"), showsButtons: false,
                 onCommit: { link, dir in dir == .right ? model.keep(link) : model.bin(link) },
                 card: { SampleCard(link: $0) }
             )
@@ -273,7 +280,7 @@ struct OnboardingFlow: View {
         .onAppear { if model.sample.isEmpty { model.prepareSample(); if model.sample.isEmpty { model.step = .focus } } }
     }
 
-    private func bigButton(_ label: String, system: String, fill: Color, fg: Color, action: @escaping () -> Void) -> some View {
+    private func bigButton(_ label: LocalizedStringKey, system: String, fill: Color, fg: Color, action: @escaping () -> Void) -> some View {
         VStack(spacing: 6) {
             Button(action: action) {
                 Image(systemName: system).font(.title.weight(.bold)).foregroundStyle(fg)
@@ -286,7 +293,7 @@ struct OnboardingFlow: View {
 
     // MARK: Questions
 
-    private func question(_ q: String, text: Binding<String>, avoid: Bool, button: String, next: @escaping () -> Void) -> some View {
+    private func question(_ q: LocalizedStringKey, text: Binding<String>, avoid: Bool, button: LocalizedStringKey, next: @escaping () -> Void) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 title(q)
@@ -356,7 +363,7 @@ struct OnboardingFlow: View {
                 Spacer()
                 Text("\(r.linkIds.count)").font(AL.Font.meta).foregroundStyle(AL.ink.opacity(AL.Ink.a50))
             }
-            Text(binned ? "Binned — its \(r.linkIds.count.linkCount) go back to Unsorted." : r.reasoning)
+            Text(binned ? String(localized: "Binned — its \(r.linkIds.count.linkCount) go back to Unsorted.") : r.reasoning)
                 .font(AL.Font.chip).foregroundStyle(AL.ink.opacity(AL.Ink.a55))
             ForEach(samples) { l in
                 HStack(spacing: 8) {
@@ -430,27 +437,27 @@ struct ImportSource: Identifiable {
     static func info(_ source: OnboardingModel.Source) -> ImportSource { all.first { $0.source == source } ?? all[0] }
 
     static let all: [ImportSource] = [
-        ImportSource(source: .safari, icon: "safari", name: "Safari", blurb: "Bookmarks and folders",
-                     subtitle: "Folders come along and help build your collections",
-                     steps: ["Settings → Apps → Safari → Export", "Tick Bookmarks only → Save to Downloads", "Choose file below → Downloads → the “Safari Export” zip"],
-                     note: "Needs iOS 18.2 or later. Pick the zip as it is — there's nothing to unzip.", onPhone: true),
-        ImportSource(source: .whatsapp, icon: "bubble.left.and.bubble.right", name: "WhatsApp", blurb: "Links from a chat",
-                     subtitle: "“Message yourself”, or any chat full of links",
-                     steps: ["Open the chat → tap its name at the top", "Export Chat → Without Media", "Save to Files, then choose the zip below"],
-                     note: "The message around each link is kept as context. In a group chat, links other people sent come in too.", onPhone: true),
-        ImportSource(source: .text, icon: "text.alignleft", name: "Text with links", blurb: "Paste from anywhere",
-                     subtitle: "Notes, an email, a list — every link gets picked out",
-                     steps: ["Copy the text in Notes, Mail or anywhere else", "Tap Paste below"],
-                     note: "Only links starting with http or www are picked out. The line each one is on is kept as context.", onPhone: true),
-        ImportSource(source: .bookmarks, icon: "book", name: "Chrome, Firefox, Edge", blurb: "HTML bookmarks file",
-                     subtitle: "Any browser's HTML bookmarks export",
-                     steps: ["Open the bookmark manager", "Export bookmarks → HTML file", "AirDrop it to this iPhone, or save it to iCloud Drive"],
-                     note: "Their iPhone apps can't export bookmarks — it has to be the computer.", onPhone: false),
-        ImportSource(source: .telegram, icon: "paperplane", name: "Telegram", blurb: "Saved Messages",
-                     subtitle: "Saved Messages, with the message text kept as context",
-                     steps: ["Install Telegram Desktop from desktop.telegram.org", "Saved Messages → ⋮ → Export chat history",
-                             "Untick photos and files, format: Machine-readable JSON", "AirDrop result.json to this iPhone"],
-                     note: "Telegram for iPhone can't export, and neither can the Mac App Store “Telegram” — only Telegram Desktop. A new desktop login waits 24 hours before it can export, unless you approve the request on your phone. Only Saved Messages is read.",
+        ImportSource(source: .safari, icon: "safari", name: "Safari", blurb: String(localized: "Bookmarks and folders"),
+                     subtitle: String(localized: "Folders come along and help build your collections"),
+                     steps: [String(localized: "Settings → Apps → Safari → Export"), String(localized: "Tick Bookmarks only → Save to Downloads"), String(localized: "Choose file below → Downloads → the “Safari Export” zip")],
+                     note: String(localized: "Needs iOS 18.2 or later. Pick the zip as it is — there's nothing to unzip."), onPhone: true),
+        ImportSource(source: .whatsapp, icon: "bubble.left.and.bubble.right", name: "WhatsApp", blurb: String(localized: "Links from a chat"),
+                     subtitle: String(localized: "“Message yourself”, or any chat full of links"),
+                     steps: [String(localized: "Open the chat → tap its name at the top"), String(localized: "Export Chat → Without Media"), String(localized: "Save to Files, then choose the zip below")],
+                     note: String(localized: "The message around each link is kept as context. In a group chat, links other people sent come in too."), onPhone: true),
+        ImportSource(source: .text, icon: "text.alignleft", name: String(localized: "Text with links"), blurb: String(localized: "Paste from anywhere"),
+                     subtitle: String(localized: "Notes, an email, a list — every link gets picked out"),
+                     steps: [String(localized: "Copy the text in Notes, Mail or anywhere else"), String(localized: "Tap Paste below")],
+                     note: String(localized: "Only links starting with http or www are picked out. The line each one is on is kept as context."), onPhone: true),
+        ImportSource(source: .bookmarks, icon: "book", name: "Chrome, Firefox, Edge", blurb: String(localized: "HTML bookmarks file"),
+                     subtitle: String(localized: "Any browser's HTML bookmarks export"),
+                     steps: [String(localized: "Open the bookmark manager"), String(localized: "Export bookmarks → HTML file"), String(localized: "AirDrop it to this iPhone, or save it to iCloud Drive")],
+                     note: String(localized: "Their iPhone apps can't export bookmarks — it has to be the computer."), onPhone: false),
+        ImportSource(source: .telegram, icon: "paperplane", name: "Telegram", blurb: String(localized: "Saved Messages"),
+                     subtitle: String(localized: "Saved Messages, with the message text kept as context"),
+                     steps: [String(localized: "Install Telegram Desktop from desktop.telegram.org"), String(localized: "Saved Messages → ⋮ → Export chat history"),
+                             String(localized: "Untick photos and files, format: Machine-readable JSON"), String(localized: "AirDrop result.json to this iPhone")],
+                     note: String(localized: "Telegram for iPhone can't export, and neither can the Mac App Store “Telegram” — only Telegram Desktop. A new desktop login waits 24 hours before it can export, unless you approve the request on your phone. Only Saved Messages is read."),
                      onPhone: false),
     ]
 }

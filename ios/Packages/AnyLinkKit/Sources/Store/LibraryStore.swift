@@ -16,6 +16,8 @@ public final class LibraryStore {
     public private(set) var collections: [LinkCollection] = [] { didSet { scheduleSave() } }
     /// What they appear as on shared collections; nil until they pick one.
     public private(set) var displayName: String? { didSet { scheduleSave() } }
+    /// Whether their saves may go to Anthropic; nil until they answer, which counts as no.
+    public private(set) var aiConsent: Bool? { didSet { scheduleSave() } }
     /// "pro" or "free", from the server's last library. Nil reads as free.
     public private(set) var plan: String? { didSet { scheduleSave() } }
     /// Set by the app while Pro is parked: Pro's layouts and controls for everyone, a local library too. What needs an
@@ -88,7 +90,7 @@ public final class LibraryStore {
 
     public func link(_ id: LinkItem.ID) -> LinkItem? { links[id] }
     public func collection(_ id: LinkCollection.ID) -> LinkCollection? { collections.first { $0.id == id } }
-    public func name(of id: LinkCollection.ID) -> String { collection(id)?.name ?? "Unsorted" }
+    public func name(of id: LinkCollection.ID) -> String { collection(id)?.name ?? String(localized: "Unsorted") }
 
     public func links(matching query: Query) -> [LinkItem] {
         let idx = index
@@ -132,11 +134,11 @@ public final class LibraryStore {
     // MARK: - Sync plumbing
 
     public static func message(for error: Error) -> String {
-        if (error as? AppError) == .pinLimit { return "You can pin up to 2 links. Unpin one first." }
-        if (error as? AppError) == .proRequired { return "That's a Pro feature." }
+        if (error as? AppError) == .pinLimit { return String(localized: "You can pin up to 2 links. Unpin one first.") }
+        if (error as? AppError) == .proRequired { return String(localized: "That's a Pro feature.") }
         return (error as? AppError) == .offline
-            ? "You're offline. Changes are saved and will sync when you're back."
-            : "That didn't go through. Try again."
+            ? String(localized: "You're offline. Changes are saved and will sync when you're back.")
+            : String(localized: "That didn't go through. Try again.")
     }
 
     /// Where a failed call reaches the user: a Pro refusal opens the paywall (`onProRequired`), anything else is a
@@ -264,7 +266,8 @@ public final class LibraryStore {
     }
 
     public var snapshot: LibrarySnapshot {
-        LibrarySnapshot(links: ordered.filter { $0.deleted != true }, trashed: trash, collections: collections, displayName: displayName, plan: plan)
+        LibrarySnapshot(links: ordered.filter { $0.deleted != true }, trashed: trash, collections: collections, displayName: displayName, plan: plan,
+                        aiConsent: aiConsent)
     }
 
     @discardableResult
@@ -304,6 +307,7 @@ public final class LibraryStore {
         collections = snapshot.collections
         displayName = snapshot.displayName
         plan = snapshot.plan
+        aiConsent = snapshot.aiConsent
     }
 
     /// Full fetch, then merge: the server wins, except while local changes are still queued — then local stays.
@@ -355,11 +359,11 @@ public final class LibraryStore {
             status: cr == nil ? .crawling : .ready, createdAt: Date().formatted(.iso8601),
             source: "ios", note: draft.note, product: cr?.product, templateData: cr?.templateData
         )
-        return await insert(temp, suffix: stillReading ? " — still reading the page" : "") { try await self.api.createLink(draft) }
+        return await insert(temp, stillReading: stillReading) { try await self.api.createLink(draft) }
     }
 
     /// Shows `temp` at once, swaps in the server's copy, or takes it back out and says why.
-    private func insert(_ temp: LinkItem, suffix: String = "", create: @escaping @MainActor () async throws -> LinkItem) async -> LinkItem? {
+    private func insert(_ temp: LinkItem, stillReading: Bool = false, create: @escaping @MainActor () async throws -> LinkItem) async -> LinkItem? {
         links[temp.id] = temp
         order.insert(temp.id, at: 0)
         let attempt = Task { @MainActor in try await create() }
@@ -375,7 +379,8 @@ public final class LibraryStore {
             links[saved.id] = saved
             // A refresh while it saved rebuilt the order without the temporary card, and maybe with the saved one.
             if let i = order.firstIndex(of: temp.id) { order[i] = saved.id } else if !order.contains(saved.id) { order.insert(saved.id, at: 0) }
-            undo.register("Saved to \(name(of: saved.collectionId))" + suffix) { [weak self] in self?.trash([saved.id], announce: false) }
+            let name = name(of: saved.collectionId)
+            undo.register(stillReading ? String(localized: "Saved to \(name) — still reading the page") : String(localized: "Saved to \(name)")) { [weak self] in self?.trash([saved.id], announce: false) }
             return saved
         } catch {
             links[temp.id] = nil
@@ -405,7 +410,7 @@ public final class LibraryStore {
     @discardableResult
     public func saveImage(_ raw: Data, caption: String? = nil, collectionId: LinkCollection.ID? = nil) async -> LinkItem? {
         guard let jpeg = LocalImages.prepare(raw) else {
-            toasts.show("That image couldn't be read.")
+            toasts.show(String(localized: "That image couldn't be read."))
             return nil
         }
         let tempID = "local-\(UUID().uuidString)"
@@ -437,7 +442,7 @@ public final class LibraryStore {
         let before = change(ids) { $0.collectionId = target }
         sync(.move(ids, to: target)) { [weak self] in self?.put(before) }
         signals.log("move", linkIds: ids, collectionId: target)
-        undo.register("Moved to \(name(of: target))") { [weak self] in self?.revertCollections(before) }
+        undo.register(String(localized: "Moved to \(name(of: target))")) { [weak self] in self?.revertCollections(before) }
     }
 
     private func revertCollections(_ before: [LinkItem]) {
@@ -460,25 +465,25 @@ public final class LibraryStore {
             // Restore only this field; other edits may have happened while syncing.
             if self?.links[id]?.pinned == pinned { self?.links[id]?.pinned = link.pinned }
         }
-        toasts.show(pinned ? "Pinned to top" : "Unpinned")
+        toasts.show(pinned ? String(localized: "Pinned to top") : String(localized: "Unpinned"))
     }
 
     public func setFavorite(_ id: LinkItem.ID, _ on: Bool) {
         let before = change([id]) { $0.favorite = on }
         sync(.patch(id, note: nil, favorite: on)) { [weak self] in self?.put(before) }
-        toasts.show(on ? "Added to favorites" : "Removed from favorites")
+        toasts.show(on ? String(localized: "Added to favorites") : String(localized: "Removed from favorites"))
     }
 
     public func setNote(_ id: LinkItem.ID, _ text: String) {
         let before = change([id]) { $0.note = text.isEmpty ? nil : text }
         sync(.patch(id, note: text, favorite: nil)) { [weak self] in self?.put(before) }
-        toasts.show("Note saved")
+        toasts.show(String(localized: "Note saved"))
     }
 
     public func addHighlight(_ id: LinkItem.ID, quote: String) {
         let before = change([id]) { $0.highlights = ($0.highlights ?? []) + [Highlight(id: "local-\(UUID().uuidString)", quote: quote)] }
         sync(.highlight(id, quote: quote)) { [weak self] in self?.put(before) }
-        toasts.show("Highlighted")
+        toasts.show(String(localized: "Highlighted"))
     }
 
     public func tag(_ ids: Set<LinkItem.ID>, _ tag: String) {
@@ -487,14 +492,14 @@ public final class LibraryStore {
         let ids = Array(ids)
         let before = change(ids) { if !$0.tags.contains(tag) { $0.tags.append(tag) } }
         sync(.tag(ids, tag)) { [weak self] in self?.put(before) }
-        toasts.show("Tagged \(ids.count.linkCount) #\(tag)")
+        toasts.show(String(localized: "Tagged \(ids.count.linkCount) #\(tag)"))
     }
 
     public func archive(_ ids: Set<LinkItem.ID>) {
         let ids = Array(ids)
         let before = change(ids) { $0.archived = true; if $0.pinned == true { $0.pinned = false } }
         sync(.archive(ids)) { [weak self] in self?.put(before) }
-        undo.register("Archived \(ids.count.linkCount)") { [weak self] in
+        undo.register(String(localized: "Archived \(ids.count.linkCount)")) { [weak self] in
             // BACKEND: no unarchive endpoint (10-decisions open question 4); Undo is local until one exists.
             self?.put(before.map { var link = $0; if link.pinned == true { link.pinned = false }; return link })
         }
@@ -507,7 +512,7 @@ public final class LibraryStore {
         for id in ids { trashedAt[id] = now }
         sync(.trash(ids)) { [weak self] in self?.put(before) }
         guard announce else { return }
-        undo.register(ids.count == 1 ? "Moved to Trash" : "\(ids.count) links moved to Trash") { [weak self] in
+        undo.register(ids.count == 1 ? String(localized: "Moved to Trash") : String(localized: "\(ids.count) links moved to Trash")) { [weak self] in
             self?.restore(Set(ids), announce: false)
         }
     }
@@ -516,7 +521,7 @@ public final class LibraryStore {
         let ids = Array(ids)
         let before = change(ids) { $0.deleted = false }
         sync(.restore(ids)) { [weak self] in self?.put(before) }
-        if announce, let first = before.first { toasts.show("Restored to \(name(of: first.collectionId))") }
+        if announce, let first = before.first { toasts.show(String(localized: "Restored to \(name(of: first.collectionId))")) }
     }
 
     /// Final. The caller has already confirmed.
@@ -531,7 +536,7 @@ public final class LibraryStore {
 
     public func emptyTrash() {
         purge(Set(trash.map(\.id)))
-        toasts.show("Trash emptied")
+        toasts.show(String(localized: "Trash emptied"))
     }
 
     func syncPriceAlert(id: LinkItem.ID, threshold: Double, currency: String, before: [LinkItem]) {
@@ -541,7 +546,7 @@ public final class LibraryStore {
     /// Opening a link saved without its AI step, on Pro: the server runs it (`enrichLink`) and the link shows the
     /// summary, type and tags. One try per link per launch, and nothing to say if it fails. Edits made meanwhile stay.
     public func enrichIfPending(_ id: LinkItem.ID) async {
-        guard isPro, links[id]?.aiPending == true, enriching.insert(id).inserted else { return }
+        guard isPro, aiConsent == true, links[id]?.aiPending == true, enriching.insert(id).inserted else { return }
         guard let done = try? await api.enrichLink(id), var link = links[id] else { return }
         link.excerpt = done.excerpt
         link.contentType = done.contentType
@@ -568,7 +573,7 @@ public final class LibraryStore {
         do {
             let c = try await api.createFilter(name: name, query: query)
             collections.append(c)
-            toasts.show("Saved as a filter in Collections")
+            toasts.show(String(localized: "Saved as a filter in Collections"))
             return c
         } catch {
             report(error)
@@ -596,7 +601,7 @@ public final class LibraryStore {
         let before = change(memberIDs) { $0.collectionId = inbox }
         collections.remove(at: i)
         sync(.dissolve(id, members: memberIDs, inbox: inbox)) { [weak self] in self?.collections.insert(c, at: i); self?.put(before) }
-        undo.register("\(c.name) dissolved — \(memberIDs.count.linkCount) back in Unsorted") { [weak self] in
+        undo.register(String(localized: "\(c.name) dissolved — \(memberIDs.count.linkCount) back in Unsorted")) { [weak self] in
             self?.undissolve(c, at: i, before: before)
         }
     }
@@ -649,6 +654,14 @@ public final class LibraryStore {
         do { displayName = try await api.setDisplayName(name) } catch { report(error) }
     }
 
+    /// Their answer about AI. Links opened before they said yes get their AI step the next time they're opened.
+    public func setAIConsent(_ allowed: Bool) async {
+        do {
+            aiConsent = try await api.setAIConsent(allowed)
+            enriching = []
+        } catch { report(error) }
+    }
+
     /// A viewer's Save from a shared collection: `linkIds` land in the inbox; nil saves all of it as a new collection.
     @discardableResult
     public func saveFromShare(token: String, linkIds: [LinkItem.ID]?) async -> SavedFromShare? {
@@ -657,7 +670,7 @@ public final class LibraryStore {
             if let c = saved.collection { collections.append(c) }
             for l in saved.links { links[l.id] = l }
             order.insert(contentsOf: saved.links.map(\.id), at: 0)
-            toasts.show(saved.collection.map { "Saved “\($0.name)” — \(saved.links.count.linkCount)" } ?? "Saved to \(name(of: inboxID))")
+            toasts.show(saved.collection.map { String(localized: "Saved “\($0.name)” — \(saved.links.count.linkCount)") } ?? String(localized: "Saved to \(name(of: inboxID))"))
             return saved
         } catch {
             report(error)
@@ -667,9 +680,9 @@ public final class LibraryStore {
 
     /// Deletes the account on the server (`deleteAccount`), and this library with it. A local library isn't the
     /// account's: pass the account's `server` library, which goes, and this one stays on screen (S18).
-    public func deleteAccount(on server: (any AnyLinkAPI)? = nil) async -> Bool {
+    public func deleteAccount(on server: (any AnyLinkAPI)? = nil, appleCode: String? = nil) async -> Bool {
         do {
-            try await (server ?? api).deleteAccount()
+            try await (server ?? api).deleteAccount(appleCode: appleCode)
             if server == nil { reset() }
             return true
         } catch {
@@ -682,7 +695,7 @@ public final class LibraryStore {
         do {
             let ids = try await api.deleteEmptyCollections()
             collections.removeAll { ids.contains($0.id) }
-            toasts.show("Removed \(ids.count) empty collections")
+            toasts.show(String(localized: "Removed \(ids.count) empty collections"))
         } catch {
             report(error)
         }

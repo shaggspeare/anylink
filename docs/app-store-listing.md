@@ -23,18 +23,16 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
    no Paid Apps agreement, tax or banking.
 5. [x] **CloudKit: parked** (decided 2026-12-23). 1.0 has no iCloud sync, so there's no schema to deploy. § Parked says
    how to bring it back.
-6. [ ] **Rewrite the privacy policy for parked Pro and parked iCloud** *(Claude: the Pro version is live; the version
-   without iCloud, 2026-12-23, still has to be deployed)*.
+6. [x] **Rewrite the privacy policy for parked Pro and parked iCloud** *(Claude; live since 2026-12-23)*.
    - What signing in adds is now described as "with an account", not "with Pro", and the purchases text is gone.
-   - It has to be deployed before App Review reads it.
    - Its Chrome extension section stays, marked TODO: it's accurate for anyone who loads the extension.
-7. [x] **Upload a new build from `main`, and attach it to version 1.0** *(Claude did it, 2026-11-15)*.
-   - Build 8 is from `main` at `b2d46b4` (parked Pro, the translations, memes and the keyboard). It's attached to 1.0.
+7. [x] **Upload a new build from `main`, and attach it to version 1.0** *(Claude did it, 2026-12-23)*.
+   - Build 9 is attached to 1.0: iPhone only, without iCloud sync. It's `main` at `5874850`. It replaced build 8.
    - It was uploaded with `xcodebuild` using the Apple account signed in to Xcode. The App Store Connect API key
      fails with an authentication error when it signs or provisions builds.
-   - [ ] **Upload one more build: iPhone only, without iCloud sync** (decided 2026-12-23). Build 8 has both. Attach the new
-     build to 1.0 in its place *(Claude)*.
-   - [ ] Run § TestFlight QA on the new build.
+   - The project always builds as build 1. Set `manageAppVersionAndBuildNumber` to true in ExportOptions.plist, and
+     the upload takes the next free number.
+   - [ ] Run § TestFlight QA on build 9. You tried it on your iPhone and it works; the list itself isn't ticked off.
 8. [x] **Refuse development App Attest keys in production** *(Claude did it; live since 2026-11-15)*.
    - Production now answers 403 `development-key` at registration and on every call from a development key. That
      includes keys registered earlier.
@@ -53,14 +51,25 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
    - [x] **Availability:** 174 countries, all but China mainland.
 
    Left for you:
-   - [ ] **The content rights declaration.** AnyLink shows titles, images and text from the pages people save.
+   - [x] **The content rights declaration:** "No third-party content" (your choice). AnyLink shows titles, images and
+     text from the pages people save, so if App Review objects, change it under App Information.
    - [x] **iPad:** 1.0 is iPhone only, so no iPad screenshots.
    - [ ] **Screenshots:** 9 iPhone 6.7" ones are uploaded in English, and the other languages reuse them. Check they
-     match the new build.
-10. [ ] **Create the demo account** for App Review on production. Enter it in App Store
-    Connect → App Review Information. The notes are already there.
-11. [ ] **Submit.**
-12. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
+     match build 9. They went in with the submission unchecked.
+10. [x] **Create the demo account** for App Review on production, and enter it in App Store
+    Connect → App Review Information. Its address can't receive mail, so its password can't be reset by email.
+11. [x] **Submit.** Version 1.0 (build 9) went to App Review on 2026-12-23. It's released automatically once approved.
+12. [ ] **Answer App Review's request of 2026-12-24 (Guideline 2.1)**, in this order. The text and the recording script
+    are in `docs/app-review-reply.md`.
+    - [ ] Run `supabase/migrations/20261224000000_ai_consent.sql` on production. The new server code fails without it.
+    - [ ] Vercel → Production: set `APPLE_SIGN_IN_KEY` and `APPLE_SIGN_IN_KEY_ID` (`docs/auth-setup.md` § 7).
+    - [ ] Deploy *(Claude)*. It brings the AI question, the corrected privacy policy and complete account deletion.
+    - [ ] Upload build 10 and attach it to 1.0 in place of build 9 *(Claude)*.
+    - [ ] On a real iPhone: sign in with Apple, delete the account, and check AnyLink is gone from Settings → Apple
+      Account → Sign in with Apple.
+    - [ ] Sign in to the demo account and allow AI, so App Review sees summaries.
+    - [ ] Record the video on build 10, then send the reply.
+13. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
     `https://apps.apple.com/app/id6821579363`, and deploy *(Claude)*. "Get the iPhone app"
     on the landing page then goes to the App Store. The pricing section stays hidden while Pro is parked.
 

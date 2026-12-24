@@ -26,8 +26,8 @@ struct TriageView: View {
                 suggestionPill(link)
                 SwipeCardStack(
                     items: Array(model.remaining.prefix(2)),
-                    rightStamp: { model.suggestion(for: $0)?.name ?? "Choose" },
-                    leftStamp: "Trash",
+                    rightStamp: { model.suggestion(for: $0)?.name ?? String(localized: "Choose") },
+                    leftStamp: String(localized: "Trash"),
                     showsButtons: false,
                     onCommit: { item, dir in commit(item, dir) },
                     card: { TriageCard(link: $0) }
@@ -176,7 +176,7 @@ private struct TriageCard: View {
 
     /// Only imports say where they came from; "saved from Manual" or "from Ios" is noise.
     private static func importedFrom(_ source: String) -> String? {
-        ["manual", "ios", "web", "share"].contains(source.lowercased()) ? nil : "saved from \(source.capitalized)"
+        ["manual", "ios", "web", "share"].contains(source.lowercased()) ? nil : String(localized: "saved from \(source.capitalized)")
     }
 }
 

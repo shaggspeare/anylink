@@ -113,9 +113,9 @@ public final class SearchModel {
         public let text: String
         public var label: String {
             switch location {
-            case .summary: "In the summary"
-            case .note: "In the note"
-            case .article: "In the article"
+            case .summary: String(localized: "In the summary")
+            case .note: String(localized: "In the note")
+            case .article: String(localized: "In the article")
             default: ""
             }
         }

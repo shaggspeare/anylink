@@ -744,5 +744,16 @@
   "Image copied. Paste it anywhere.": "Image copiée. Collez-la où vous voulez.",
   "Couldn't copy the image": "Impossible de copier l'image",
   "Copy image": "Copier l'image",
-  "Text read from the image": "Texte lu dans l'image"
+  "Text read from the image": "Texte lu dans l'image",
+  "Delete your account and everything in it? This can't be undone.": "Supprimer ton compte et tout ce qu’il contient ? C’est irréversible.",
+  "Let AI read your saves?": "Laisser l’IA lire ce que tu enregistres ?",
+  "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink utilise Claude, un service d’IA d’Anthropic, pour écrire des résumés, suggérer des tags et regrouper les liens en collections.",
+  "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "Si tu l’autorises, nous envoyons à Anthropic le texte des pages et les images que tu enregistres. Quand tu regroupes des liens importés, nous envoyons aussi leurs titres, sites, dossiers et textes de discussion, ainsi que tes réponses à nos questions. Tes notes et les informations de ton compte ne sont pas envoyées. Anthropic n’entraîne pas ses modèles avec ces données.",
+  "AnyLink works without it, and you can change this in Settings.": "AnyLink fonctionne aussi sans, et tu peux changer d’avis dans les Réglages.",
+  "Allow": "Autoriser",
+  "Don't allow": "Ne pas autoriser",
+  "Couldn't save that. Try again.": "Impossible d’enregistrer. Réessaie.",
+  "AI": "IA",
+  "Summaries, tags and grouping": "Résumés, tags et regroupement",
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Quand c’est activé, AnyLink envoie ce que tu enregistres à Anthropic, comme décrit dans la Politique de confidentialité. Quand c’est désactivé, rien n’est envoyé à Anthropic."
 }

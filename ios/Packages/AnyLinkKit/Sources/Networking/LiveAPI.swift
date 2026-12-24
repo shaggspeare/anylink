@@ -203,6 +203,10 @@ public struct LiveAPI: AnyLinkAPI {
         try await action("setDisplayName", [name], as: String?.self)
     }
 
+    public func setAIConsent(_ allowed: Bool) async throws -> Bool {
+        try await action("setAiConsent", [allowed], as: Bool.self)
+    }
+
     public func sharedCollection(token: String) async throws -> SharedCollection {
         let data = try await send(await request("api/v1/shared/\(token)", method: "GET"))
         do { return try JSONDecoder().decode(SharedCollection.self, from: data) } catch { throw AppError.decoding }
@@ -258,8 +262,8 @@ public struct LiveAPI: AnyLinkAPI {
         _ = try? await action("logSignal", [s.action, SignalBody(linkId: s.linkId, linkIds: s.linkIds, collectionId: s.collectionId, payload: s.payload)])
     }
 
-    public func deleteAccount() async throws {
-        _ = try await action("deleteAccount", [])
+    public func deleteAccount(appleCode: String?) async throws {
+        _ = try await action("deleteAccount", [appleCode])
     }
 
     // MARK: - Upgrade

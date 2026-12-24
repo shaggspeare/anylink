@@ -75,9 +75,8 @@ struct ReaderView: View {
 
     private var eyebrow: String {
         let kind: String? = switch link.contentType {
-        case .video: "Video"
-        case .recipe: "Recipe"
-        default: link.readingTimeMinutes.map { "\($0) min read" }
+        case .video, .recipe: link.contentType.label
+        default: link.readingTimeMinutes.map { String(localized: "\($0) min read") }
         }
         return [link.domain, kind].compactMap { $0 }.joined(separator: " · ")
     }
@@ -182,7 +181,7 @@ struct ReaderView: View {
                 if !link.excerpt.isEmpty { lead(link.excerpt) }
                 // Only an article is missing something without its text; a product or recipe page never had prose to give.
                 if link.contentType == .article {
-                    Notice("The site wouldn't give up the full page, so this is the summary only. Open the original to read the rest.")
+                    Notice(String(localized: "The site wouldn't give up the full page, so this is the summary only. Open the original to read the rest."))
                 }
             }
         }
@@ -238,7 +237,7 @@ struct ReaderView: View {
         }
         if !link.excerpt.isEmpty { lead(link.excerpt) }
         if embed == nil {
-            Notice("Video — open the original to watch. AnyLink stores the description and thumbnail only.")
+            Notice(String(localized: "Video — open the original to watch. AnyLink stores the description and thumbnail only."))
         }
     }
 
@@ -246,10 +245,10 @@ struct ReaderView: View {
     private var upsell: String? {
         guard !store.isPro else { return nil }
         return switch link.contentType {
-        case .article: "Pro adds the summary, the author and the date here."
-        case .video: "Pro plays the video right here."
-        case .recipe: "Pro turns this into a recipe: ingredients to tick off, numbered steps and the times."
-        case .product: "Pro tracks this price for you and charts its history."
+        case .article: String(localized: "Pro adds the summary, the author and the date here.")
+        case .video: String(localized: "Pro plays the video right here.")
+        case .recipe: String(localized: "Pro turns this into a recipe: ingredients to tick off, numbered steps and the times.")
+        case .product: String(localized: "Pro tracks this price for you and charts its history.")
         case .note, .image: nil
         }
     }

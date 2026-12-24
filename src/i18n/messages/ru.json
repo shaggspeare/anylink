@@ -767,5 +767,16 @@
  "Image copied. Paste it anywhere.": "Изображение скопировано. Вставьте куда угодно.",
  "Couldn't copy the image": "Не удалось скопировать изображение",
  "Copy image": "Копировать изображение",
- "Text read from the image": "Текст, считанный с изображения"
+ "Text read from the image": "Текст, считанный с изображения",
+ "Delete your account and everything in it? This can't be undone.": "Удалить аккаунт и всё, что в нём? Это нельзя отменить.",
+ "Let AI read your saves?": "Разрешить ИИ читать сохранённое?",
+ "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink использует Claude — сервис ИИ от Anthropic, — чтобы писать краткие пересказы, предлагать теги и группировать ссылки в коллекции.",
+ "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "Если вы разрешите, мы будем отправлять Anthropic текст страниц и изображения, которые вы сохраняете. Когда вы группируете импортированные ссылки, мы также отправляем их названия, сайты, папки и текст из чатов, а также ваши ответы на наши вопросы. Ваши заметки и данные аккаунта не отправляются. Anthropic не обучает свои модели на этих данных.",
+ "AnyLink works without it, and you can change this in Settings.": "AnyLink работает и без этого, а изменить выбор можно в Настройках.",
+ "Allow": "Разрешить",
+ "Don't allow": "Не разрешать",
+ "Couldn't save that. Try again.": "Не удалось сохранить. Попробуйте ещё раз.",
+ "AI": "ИИ",
+ "Summaries, tags and grouping": "Пересказы, теги и группировка",
+ "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Когда это включено, AnyLink отправляет сохранённое в Anthropic, как описано в Политике конфиденциальности. Когда выключено, Anthropic не получает ничего."
 }

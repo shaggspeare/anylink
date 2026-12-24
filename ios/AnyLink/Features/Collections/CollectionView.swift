@@ -112,7 +112,7 @@ struct CollectionView: View {
             if !tags.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        Button { tag = nil } label: { ScopeChip("All", isSelected: tag == nil) }
+                        Button { tag = nil } label: { ScopeChip(String(localized: "All"), isSelected: tag == nil) }
                         ForEach(tags, id: \.self) { t in
                             Button { tag = t } label: { ScopeChip("#\(t)", isSelected: tag == t) }
                         }
@@ -128,8 +128,8 @@ struct CollectionView: View {
 
     private var subtitle: String {
         let n = all.count.linkCount
-        if isInbox { return "\(n) · new links land here" }
-        if collection?.createdBy == "system" { return "\(n) · made during import" }
+        if isInbox { return String(localized: "\(n) · new links land here") }
+        if collection?.createdBy == "system" { return String(localized: "\(n) · made during import") }
         return n
     }
 }
@@ -242,7 +242,7 @@ struct TrashView: View {
     }
 
     private func meta(_ link: LinkItem) -> String {
-        let from = "from \(store.name(of: link.collectionId))"
+        let from = String(localized: "from \(store.name(of: link.collectionId))")
         guard let at = store.trashedAt[link.id] else { return from }
         return "\(from) · \(at.formatted(.relative(presentation: .named)))"
     }

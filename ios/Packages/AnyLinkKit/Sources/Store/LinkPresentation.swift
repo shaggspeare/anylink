@@ -37,7 +37,7 @@ public extension TemplateData {
     /// "By Mark Garcia · Sep 29, 2026", either part alone.
     var byline: String? {
         let date = publishedAt.flatMap(DateSections.date).map { $0.formatted(date: .abbreviated, time: .omitted) }
-        return Self.joined([author.map { "By \($0)" }, date])
+        return Self.joined([author.map { String(localized: "By \($0)") }, date])
     }
 
     /// Enough for the recipe card: some ingredients or steps.
@@ -45,14 +45,14 @@ public extension TemplateData {
 
     /// "Prep 15 min", "Cook 45 min", "Total 1 h", "Makes 2 bowls": only what the page gave.
     var recipeTimes: [String] {
-        [prepMinutes.map { "Prep \(Self.minutes($0))" }, cookMinutes.map { "Cook \(Self.minutes($0))" },
-         totalMinutes.map { "Total \(Self.minutes($0))" }, yield.map { "Makes \($0)" }].compactMap { $0 }
+        [prepMinutes.map { String(localized: "Prep \(Self.minutes($0))") }, cookMinutes.map { String(localized: "Cook \(Self.minutes($0))") },
+         totalMinutes.map { String(localized: "Total \(Self.minutes($0))") }, yield.map { String(localized: "Makes \($0)") }].compactMap { $0 }
     }
 
     /// 45 → "45 min", 60 → "1 h", 75 → "1 h 15 min". Same as the web's `minutesLabel`.
     static func minutes(_ total: Int) -> String {
         let h = total / 60, m = total % 60
-        return h == 0 ? "\(m) min" : m == 0 ? "\(h) h" : "\(h) h \(m) min"
+        return h == 0 ? String(localized: "\(m) min") : m == 0 ? String(localized: "\(h) h") : String(localized: "\(h) h \(m) min")
     }
 
     private static func joined(_ parts: [String?]) -> String? {
@@ -64,6 +64,13 @@ public extension TemplateData {
 public enum PriceRange: String, CaseIterable, Identifiable, Sendable {
     case month = "1M", quarter = "3M", all = "All"
     public var id: Self { self }
+    public var title: String {
+        switch self {
+        case .month: String(localized: "1M")
+        case .quarter: String(localized: "3M")
+        case .all: String(localized: "All")
+        }
+    }
     var months: Int? { switch self { case .month: 1; case .quarter: 3; case .all: nil } }
 }
 

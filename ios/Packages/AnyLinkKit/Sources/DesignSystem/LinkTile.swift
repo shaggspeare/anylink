@@ -32,7 +32,7 @@ public struct LinkTile: View {
         .overlay { selectOutline }
         // One element with the full text: the visible title and domain truncate by design.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(link.title), \(link.sourceLabel)\(link.favorite == true ? ", favourite" : "")\(link.pinned == true ? ", pinned" : "")")
+        .accessibilityLabel("\(link.title), \(link.sourceLabel)\(link.favorite == true ? ", " + String(localized: "favourite") : "")\(link.pinned == true ? ", " + String(localized: "pinned") : "")")
         .accessibilityValue(link.readingMeta ?? "")
         .accessibilityAddTraits(.isButton)
     }

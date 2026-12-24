@@ -18,7 +18,7 @@ struct UnsortedView: View {
     let entry: LibraryEntry
 
     private var count: Int { entry.summary?.unsorted ?? 0 }
-    private var spoken: String { count > 0 ? "\(count.linkCount) in Unsorted" : "All sorted" }
+    private var spoken: String { count > 0 ? String(localized: "\(count.linkCount) in Unsorted") : String(localized: "All sorted") }
 
     var body: some View {
         content
@@ -41,7 +41,7 @@ struct UnsortedView: View {
         case .accessoryRectangular:
             VStack(alignment: .leading) {
                 Label("Unsorted", systemImage: "tray.full").font(.headline).widgetAccentable()
-                Text(count > 0 ? count.linkCount : "All sorted")
+                Text(count > 0 ? count.linkCount : String(localized: "All sorted"))
                 if count > 0 { Text("Tap to sort").foregroundStyle(.secondary) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

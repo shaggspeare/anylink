@@ -319,6 +319,34 @@ final class AnyLinkUITests: XCTestCase {
                       "the link saved on this iPhone moved too")
     }
 
+    /// An account that hasn't answered is asked about AI after signing in; the answer shows in Profile, and can change.
+    @MainActor
+    func testAIQuestionAfterSigningIn() throws {
+        let app = launch(["-signed-out", "-ask-ai"])
+        app.tabBars.buttons["Profile"].tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Sign in")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Continue with Apple"].waitForExistence(timeout: 3))
+        app.buttons["Continue with Apple"].tap()
+        XCTAssertTrue(app.staticTexts["Let AI read your saves?"].waitForExistence(timeout: 10))
+        audit(app, "AI question")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "ai-question"
+        shot.lifetime = .keepAlways
+        add(shot)
+        app.buttons["Don't allow"].tap()
+        app.tabBars.buttons["Profile"].tap()
+        let toggle = app.switches["Summaries, tags and grouping"]
+        for _ in 0..<3 where !toggle.isHittable { app.swipeUp() }
+        XCTAssertEqual(toggle.value as? String, "0")
+        toggle.switches.firstMatch.tap()
+        let turnedOn = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)
+        wait(for: [turnedOn], timeout: 3)
+        let on = XCTAttachment(screenshot: app.screenshot())
+        on.name = "ai-toggle"
+        on.lifetime = .keepAlways
+        add(on)
+    }
+
     /// A free account buys Pro (S19): its local library moves to the server library (S20), nothing doubled, and
     /// Settings shows Pro. Under -ui-testing the purchase skips the App Store.
     @MainActor
@@ -409,6 +437,9 @@ final class AnyLinkUITests: XCTestCase {
         app.buttons["Next"].tap()
         XCTAssertTrue(app.staticTexts["Anything you'd rather never see again?"].waitForExistence(timeout: 3))
         app.buttons["Build my collections"].tap()
+        let allow = app.buttons["Allow"]
+        XCTAssertTrue(allow.waitForExistence(timeout: 5), "grouping asks about AI first")
+        allow.tap()
 
         let made = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "We made")).firstMatch
         XCTAssertTrue(made.waitForExistence(timeout: 10))
@@ -588,7 +619,8 @@ final class AnyLinkUITests: XCTestCase {
     }
 
     /// Labels the audit calls "partially unsupported" although they grow (system Toggle/Picker labels, eyebrows).
-    static let verifiedScaling: Set<String> = ["Clipboard suggestions", "New links go to", "NASA.GOV · 6 MIN READ", "SUMMARY", AnyLinkUITests.shareFooter]
+    static let verifiedScaling: Set<String> = ["Clipboard suggestions", "New links go to", "NASA.GOV · 6 MIN READ", "SUMMARY", AnyLinkUITests.shareFooter, "Summaries, tags and grouping", AnyLinkUITests.aiFooter]
+    static let aiFooter = "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic."
     static let shareFooter = "To save from Safari, tap Share, scroll the app row, tap More and pin AnyLink."
 
     @MainActor
@@ -603,8 +635,8 @@ final class AnyLinkUITests: XCTestCase {
             out["SUMMARY"] = app.staticTexts["SUMMARY"].frame.height
             app.navigationBars.buttons.firstMatch.tap()
             app.tabBars.buttons["Profile"].tap()
-            for l in ["Clipboard suggestions", "New links go to", Self.shareFooter] {
-                let t = app.staticTexts[l]
+            for l in ["Clipboard suggestions", "New links go to", Self.shareFooter, "Summaries, tags and grouping", Self.aiFooter] {
+                let t = app.staticTexts.matching(NSPredicate(format: "label == %@", l)).firstMatch   // subscripts stop at 128 characters
                 if !t.exists { app.swipeUp() }
                 out[l] = t.frame.height
             }

@@ -97,7 +97,7 @@ struct WelcomeView: View {
         .accessibilityIdentifier("tile-welcome-demo")
     }
 
-    private func pillar(_ title: String, _ detail: String) -> some View {
+    private func pillar(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(AL.Font.rowTitle).foregroundStyle(AL.ink)
             Text(detail).font(AL.Font.meta).foregroundStyle(AL.ink.opacity(AL.Ink.a55))
@@ -167,10 +167,10 @@ struct SignInButtons: View {
     private func apple(_ result: Result<ASAuthorization, Error>) async {
         switch result {
         case .failure(let e):
-            if (e as? ASAuthorizationError)?.code != .canceled { error = "Sign in with Apple didn't work. Try again." }
+            if (e as? ASAuthorizationError)?.code != .canceled { error = String(localized: "Sign in with Apple didn't work. Try again.") }
         case .success(let auth):
             guard let token = (auth.credential as? ASAuthorizationAppleIDCredential)?.identityToken.flatMap({ String(data: $0, encoding: .utf8) })
-            else { error = "Sign in with Apple didn't work. Try again."; return }
+            else { error = String(localized: "Sign in with Apple didn't work. Try again."); return }
             await run { try await AuthService.client?.signInWithIdToken(credentials: .init(provider: .apple, idToken: token, nonce: nonce)) }
         }
     }
@@ -190,7 +190,7 @@ struct SignInButtons: View {
         } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
             // Closed the browser sheet: nothing to say.
         } catch {
-            self.error = "Couldn't sign in. Check your connection and try again."
+            self.error = String(localized: "Couldn't sign in. Check your connection and try again.")
         }
     }
 }
@@ -229,7 +229,7 @@ private struct EmailSignIn: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 if mode != .forgot {
-                    ALField(mode == .signUp ? "Password (8+ characters)" : "Password", text: $password, isSecure: true)
+                    ALField(mode == .signUp ? String(localized: "Password (8+ characters)") : String(localized: "Password"), text: $password, isSecure: true)
                         .textContentType(mode == .signUp ? .newPassword : .password)
                 }
                 Button(mode == .signIn ? "Sign in" : mode == .signUp ? "Create account" : "Send reset link") {
@@ -286,12 +286,12 @@ private struct EmailSignIn: View {
                 } else {
                     // Confirm email is on: the account waits for the link.
                     mode = .signIn
-                    notice = "Check \(address) for a link to confirm your account, then sign in."
+                    notice = String(localized: "Check \(address) for a link to confirm your account, then sign in.")
                 }
             case .forgot:
                 try await client.resetPasswordForEmail(address, redirectTo: AuthService.recoveryRedirect)
                 // Same answer whether or not the address has an account.
-                notice = "If \(address) has an account, a link to reset the password is on its way. Open it on this iPhone."
+                notice = String(localized: "If \(address) has an account, a link to reset the password is on its way. Open it on this iPhone.")
             }
         } catch {
             self.error = Self.message(for: error)
@@ -299,13 +299,13 @@ private struct EmailSignIn: View {
     }
 
     static func message(for error: Error) -> String {
-        guard let e = error as? AuthError else { return "Couldn't reach AnyLink. Check your connection and try again." }
+        guard let e = error as? AuthError else { return String(localized: "Couldn't reach AnyLink. Check your connection and try again.") }
         switch e.errorCode {
-        case .invalidCredentials: return "That email and password don't match."
-        case .emailNotConfirmed: return "Confirm your email first — the link is in your inbox."
-        case .userAlreadyExists, .emailExists: return "There's already an account with this email. Sign in instead."
-        case .weakPassword: return "Choose a longer password (8+ characters)."
-        case .overEmailSendRateLimit: return "Too many emails right now. Wait a few minutes, then try again."
+        case .invalidCredentials: return String(localized: "That email and password don't match.")
+        case .emailNotConfirmed: return String(localized: "Confirm your email first — the link is in your inbox.")
+        case .userAlreadyExists, .emailExists: return String(localized: "There's already an account with this email. Sign in instead.")
+        case .weakPassword: return String(localized: "Choose a longer password (8+ characters).")
+        case .overEmailSendRateLimit: return String(localized: "Too many emails right now. Wait a few minutes, then try again.")
         default: return e.message
         }
     }
@@ -321,7 +321,7 @@ struct NewPasswordSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
-                ALField("New password (8+ characters)", text: $password, isSecure: true)
+                ALField(String(localized: "New password (8+ characters)"), text: $password, isSecure: true)
                     .textContentType(.newPassword)
                 Button("Save") { Task { await save() } }
                     .buttonStyle(.alPrimary)

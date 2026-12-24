@@ -113,8 +113,15 @@ export async function downloadPreview(previewUrl: string, linkId: string): Promi
 }
 
 /** Every file a link may have in the bucket: the preview and whichever original was kept. Missing ones are ignored. */
-export async function deleteHeroImage(linkId: string) {
-  await supabaseAdmin.storage.from(HERO_IMAGES_BUCKET).remove(EXTENSIONS.map((ext) => `${linkId}.${ext}`));
+export const deleteHeroImage = (linkId: string) => deleteStoredImages([linkId]);
+
+/** `deleteHeroImage` for many links. Storage takes up to 1,000 paths a call. */
+export async function deleteStoredImages(linkIds: string[]) {
+  const paths = linkIds.flatMap((id) => EXTENSIONS.map((ext) => `${id}.${ext}`));
+  for (let i = 0; i < paths.length; i += 1000) {
+    const { error } = await supabaseAdmin.storage.from(HERO_IMAGES_BUCKET).remove(paths.slice(i, i + 1000));
+    if (error) console.error("stored images not deleted:", error);
+  }
 }
 
 /** A copy of `fromId`'s stored file under `toId`, when `url` is that stored file (any of its

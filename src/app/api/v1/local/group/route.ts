@@ -8,12 +8,13 @@ type Link = { id: string; title: string; domain: string; note?: string };
 const text = (value: unknown, max = 300) => (typeof value === "string" ? value.slice(0, max) : "");
 const texts = (value: unknown) => (Array.isArray(value) ? value.slice(0, 50).map((v) => text(v)) : []);
 
-function parse(raw: string): { links: Link[]; priorities: Priorities } | null {
+function parse(raw: string): { links: Link[]; priorities: Priorities; ai: boolean } | null {
   try {
-    const { links, priorities: p } = JSON.parse(raw) ?? {};
+    const { links, priorities: p, ai } = JSON.parse(raw) ?? {};
     const valid = (l: Link) => typeof l?.id === "string" && typeof l.title === "string" && typeof l.domain === "string";
     if (!Array.isArray(links) || !links.every(valid)) return null;
     return {
+      ai: ai === true,
       links: links.slice(0, GROUP_LIMIT).map((l: Link) => ({
         id: l.id,
         title: text(l.title),
@@ -34,7 +35,8 @@ function parse(raw: string): { links: Link[]; priorities: Priorities } | null {
 }
 
 /** `groupInbox` for an iOS install without an account (docs/adr/0002), signed with App Attest. Body
- * `{ priorities, links: [{ id, title, domain, note? }] }`; the caller leaves dead links out, as groupInbox does. Answers
+ * `{ priorities, links: [{ id, title, domain, note? }], ai }`; `ai` is whether the person allowed it, and without it
+ * folders and domains group. The caller leaves dead links out, as groupInbox does. Answers
  * the same `GroupedResult[]`, with new collection ids for the caller to create. Nothing is stored. */
 export async function POST(request: Request) {
   const raw = await request.text();
@@ -46,10 +48,10 @@ export async function POST(request: Request) {
   const denied = await verifyAssertion(request, raw, "group");
   if (denied) return denied;
 
-  const { links, priorities } = body;
+  const { links, priorities, ai } = body;
   const input = links.map(({ title, domain, note }, i) => ({ i, title, domain, note }));
-  // No model, no key, or a response that didn't survive validation: folders and domains still group.
-  const grouped = (await groupLinks(input, priorities)) ?? groupByMetadata(input);
+  // No permission, no model, no key, or a response that didn't survive validation: folders and domains still group.
+  const grouped = (ai ? await groupLinks(input, priorities) : null) ?? groupByMetadata(input);
 
   return Response.json(
     grouped.map((group, n) => ({

@@ -4,6 +4,7 @@ import Models
 import QueryLanguage
 import Store
 import Auth
+import AuthenticationServices
 
 // Placeholder destinations; each is replaced by its feature phase (see docs/08-build-plan.md).
 
@@ -109,6 +110,8 @@ struct SheetHost: View {
             ShareCollectionSheet(id: id)
         case .paywall:
             PaywallView()
+        case .aiConsent:
+            AIConsentSheet()
         default:
             standard
         }
@@ -173,7 +176,7 @@ struct SheetHost: View {
             }
             .navigationTitle("Tag \(ids.count.linkCount)")
             .navigationBarTitleDisplayMode(.inline)
-        case .newCollection, .rename, .signIn, .share, .paywall:
+        case .newCollection, .rename, .signIn, .share, .paywall, .aiConsent:
             EmptyView()
         }
     }
@@ -228,33 +231,36 @@ private struct ConfirmDialogs: ViewModifier {
 
     private var title: String {
         switch router.confirm {
-        case .trash(let ids): "Delete \(ids.count.linkCount)?"
-        case .dissolve: "Dissolve collection?"
-        case .emptyTrash: "Empty Trash?"
-        case .deleteForever: "Delete forever?"
-        case .deleteAccount: "Delete your account?"
+        case .trash(let ids): String(localized: "Delete \(ids.count.linkCount)?")
+        case .dissolve: String(localized: "Dissolve collection?")
+        case .emptyTrash: String(localized: "Empty Trash?")
+        case .deleteForever: String(localized: "Delete forever?")
+        case .deleteAccount: String(localized: "Delete your account?")
         case nil: ""
         }
     }
 
     private func message(_ c: Confirm) -> String {
         switch c {
-        case .trash: "They move to Trash. You can restore them from there."
-        case .dissolve: "Dissolving moves its links back to Unsorted and deletes the collection."
-        case .emptyTrash(let n): "\(n.linkCount) will be deleted for good."
-        case .deleteForever: "This link and its saved image are removed for good."
-        case .deleteAccount(localLibrary: false): "Your library, collections and notes are deleted from every device. This can't be undone. Deleting your account doesn't stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions."
-        case .deleteAccount(localLibrary: true): "Your AnyLink account and its web library are deleted. The library on this iPhone stays. Deleting your account doesn't stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions."
+        case .trash: String(localized: "They move to Trash. You can restore them from there.")
+        case .dissolve: String(localized: "Dissolving moves its links back to Unsorted and deletes the collection.")
+        case .emptyTrash(let n): String(localized: "\(n.linkCount) will be deleted for good.")
+        case .deleteForever: String(localized: "This link and its saved image are removed for good.")
+        case .deleteAccount(let local) where AppConfig.proForEveryone:
+            local ? String(localized: "Your AnyLink account and its web library are deleted. The library on this iPhone stays.")
+                : String(localized: "Your library, collections and notes are deleted from every device. This can't be undone.")
+        case .deleteAccount(localLibrary: false): String(localized: "Your library, collections and notes are deleted from every device. This can't be undone. Deleting your account doesn't stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions.")
+        case .deleteAccount(localLibrary: true): String(localized: "Your AnyLink account and its web library are deleted. The library on this iPhone stays. Deleting your account doesn't stop App Store billing: cancel a Pro subscription in Settings → Apple Account → Subscriptions.")
         }
     }
 
     private func action(_ c: Confirm) -> String {
         switch c {
-        case .trash: "Move to Trash"
-        case .dissolve: "Dissolve collection"
-        case .emptyTrash: "Empty Trash"
-        case .deleteForever: "Delete forever"
-        case .deleteAccount: "Delete account"
+        case .trash: String(localized: "Move to Trash")
+        case .dissolve: String(localized: "Dissolve collection")
+        case .emptyTrash: String(localized: "Empty Trash")
+        case .deleteForever: String(localized: "Delete forever")
+        case .deleteAccount: String(localized: "Delete account")
         }
     }
 
@@ -274,7 +280,14 @@ private struct ConfirmDialogs: ViewModifier {
             Task {
                 // A local library is the device's, not the account's: the account goes through the server, and the
                 // app stays on this library once signed out.
-                guard await store.deleteAccount(on: localLibrary ? AppEnvironment.server : nil) else { return }
+                var appleCode: String?
+                if AuthService.usesApple {
+                    do { appleCode = try await AppleReauth.code() } catch let e as ASAuthorizationError where e.code == .canceled {
+                        store.toasts.show(String(localized: "Your account wasn't deleted."))
+                        return
+                    } catch {}   // Apple can't answer: the account still goes, and its grant stays in their Apple Account.
+                }
+                guard await store.deleteAccount(on: localLibrary ? AppEnvironment.server : nil, appleCode: appleCode) else { return }
                 try? await AuthService.client?.signOut(scope: .local)
                 router.setPath(router.tab, [])
                 router.tab = .library

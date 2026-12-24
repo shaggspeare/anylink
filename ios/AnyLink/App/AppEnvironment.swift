@@ -60,6 +60,7 @@ struct AppEnvironment {
         let cache = LocalCache.appGroup()
         var library = Fixtures.library
         library.plan = plan
+        library.aiConsent = AppConfig.aiUnanswered ? nil : true
         return AppEnvironment(api: api ?? MockAPI.fixtures(latency: latency), snapshot: library, shared: cache)
     }
 
@@ -67,7 +68,8 @@ struct AppEnvironment {
     /// shows up in the server library it switches to. Free under `-free` until a purchase (`ProStore`), and under
     /// `-pro-ends`.
     static let mockServer = MockAPI.fixtures(latency: !AppConfig.isUITesting,
-                                             plan: AppConfig.isFree || AppConfig.proEnds ? "free" : "pro")
+                                             plan: AppConfig.isFree || AppConfig.proEnds ? "free" : "pro",
+                                             aiConsent: AppConfig.aiUnanswered ? nil : true)
 
     /// Where the upgrade sends a local library: the signed-in account's server library.
     static var server: any AnyLinkAPI {
@@ -104,7 +106,8 @@ struct AppEnvironment {
         let api = LocalAPI(
             store: store, crawler: crawler,
             services: base.flatMap { b in attest.map { LocalServices(base: b, attest: $0) } },
-            shared: base.map { b in LiveAPI(base: b) { nil } }
+            shared: base.map { b in LiveAPI(base: b) { nil } },
+            defaults: testing ? .fresh("ui-testing-local") : .standard
         )
         let env = AppEnvironment(api: api, mode: .local, snapshot: api.snapshot(), shared: LocalCache.appGroup(), local: store, isLive: true)
         // A page read in the background: show what it filled in.
@@ -146,5 +149,14 @@ struct AppEnvironment {
         let path = URL.applicationSupportDirectory.appending(path: "Guest.store").path(percentEncoded: false)
         for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) }
         UserDefaults.standard.removeObject(forKey: "guest")
+    }
+}
+
+private extension UserDefaults {
+    /// Empty every time, so a UI test starts with nothing answered.
+    static func fresh(_ suite: String) -> UserDefaults {
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        return defaults
     }
 }

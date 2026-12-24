@@ -15,6 +15,17 @@ public enum ContentType: String, Codable, CaseIterable, Sendable {
 
     /// Sent as `X-AnyLink-Types`. The server gives builds that don't list a type `article` instead.
     public static let header = allCases.map(\.rawValue).joined(separator: ",")
+
+    public var label: String {
+        switch self {
+        case .article: String(localized: "Article")
+        case .video: String(localized: "Video")
+        case .product: String(localized: "Product")
+        case .note: String(localized: "Note")
+        case .image: String(localized: "Image")
+        case .recipe: String(localized: "Recipe")
+        }
+    }
 }
 public enum LinkStatus: String, Codable, Sendable { case crawling, ready, failed }
 
@@ -163,14 +174,14 @@ public extension LinkItem {
 
     var readingMeta: String? {
         switch contentType {
-        case .video: return "\u{25B6}\u{FE0E} Video"
+        case .video: return "\u{25B6}\u{FE0E} \(contentType.label)"
         case .product:
             guard let p = product, let price = p.price else { return nil }
             return "\(p.currency)\(Int(price.rounded()).formatted(.number.grouping(.automatic)))"
         case .article:
             guard let m = readingTimeMinutes else { return nil }
-            return "\(m) min read"
-        case .recipe: return "Recipe"
+            return String(localized: "\(m) min read")
+        case .recipe: return contentType.label
         case .note, .image: return nil
         }
     }
@@ -181,8 +192,7 @@ public extension LinkItem {
     /// What a row shows where a link shows its domain.
     var sourceLabel: String {
         switch contentType {
-        case .note: "Note"
-        case .image: "Image"
+        case .note, .image: contentType.label
         default: domain
         }
     }
@@ -196,7 +206,12 @@ public extension LinkItem {
 
 public struct LinkCollection: Codable, Identifiable, Hashable, Sendable {
     public let id: String
-    public var name: String
+    /// The inbox is called "Unsorted" everywhere it's stored; here it reads in the app's language.
+    public var name: String {
+        get { isInbox == true ? String(localized: "Unsorted") : storedName }
+        set { storedName = newValue }
+    }
+    private var storedName: String
     public var color: String
     public var isSmart: Bool?
     public var smartQuery: String?
@@ -209,7 +224,11 @@ public struct LinkCollection: Codable, Identifiable, Hashable, Sendable {
     public var shareToken: String?
 
     public init(id: String, name: String, color: String, isSmart: Bool? = nil, smartQuery: String? = nil, isInbox: Bool? = nil, reasoning: String? = nil, createdBy: String? = nil, icon: String? = nil, shareToken: String? = nil) {
-        self.id = id; self.name = name; self.color = color; self.isSmart = isSmart; self.smartQuery = smartQuery; self.isInbox = isInbox; self.reasoning = reasoning; self.createdBy = createdBy; self.icon = icon; self.shareToken = shareToken
+        self.id = id; self.storedName = name; self.color = color; self.isSmart = isSmart; self.smartQuery = smartQuery; self.isInbox = isInbox; self.reasoning = reasoning; self.createdBy = createdBy; self.icon = icon; self.shareToken = shareToken
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, storedName = "name", color, isSmart, smartQuery, isInbox, reasoning, createdBy, icon, shareToken
     }
 
     /// The inbox and filters can't be shared.
@@ -323,9 +342,13 @@ public struct LibrarySnapshot: Sendable, Codable, Equatable {
     public var displayName: String?
     /// "pro" or "free", decided by the server. Missing (an older server or cache) reads as free.
     public var plan: String?
+    /// Whether their saves may go to Anthropic; nil until they answer, which counts as no.
+    public var aiConsent: Bool?
 
-    public init(links: [LinkItem], trashed: [LinkItem], collections: [LinkCollection], displayName: String? = nil, plan: String? = nil) {
+    public init(links: [LinkItem], trashed: [LinkItem], collections: [LinkCollection], displayName: String? = nil, plan: String? = nil,
+                aiConsent: Bool? = nil) {
         self.links = links; self.trashed = trashed; self.collections = collections; self.displayName = displayName; self.plan = plan
+        self.aiConsent = aiConsent
     }
 
     public var isPro: Bool { plan == "pro" }
@@ -468,6 +491,7 @@ public enum AppError: Error, Equatable, Sendable {
 }
 
 public extension Int {
-    /// "1 link", "12 links", "1,284 links". English only, like the rest of the copy for now.
-    var linkCount: String { "\(formatted()) \(self == 1 ? "link" : "links")" }
+    /// "1 link", "12 links", "1,284 links". The plural forms of other languages are in the string catalogs; "1 link"
+    /// is its own key so English is right where there's no catalog (the package's tests).
+    var linkCount: String { self == 1 ? String(localized: "1 link") : String(localized: "\(self) links") }
 }

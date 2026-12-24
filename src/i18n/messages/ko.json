@@ -652,5 +652,16 @@
   "Image copied. Paste it anywhere.": "이미지를 복사했습니다. 어디에든 붙여넣으세요.",
   "Couldn't copy the image": "이미지를 복사할 수 없습니다",
   "Copy image": "이미지 복사",
-  "Text read from the image": "이미지에서 읽은 텍스트"
+  "Text read from the image": "이미지에서 읽은 텍스트",
+  "Delete your account and everything in it? This can't be undone.": "계정과 그 안의 모든 것을 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+  "Let AI read your saves?": "저장한 내용을 AI가 읽도록 할까요?",
+  "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink는 Anthropic의 AI 서비스인 Claude를 사용해 요약을 쓰고, 태그를 제안하고, 링크를 컬렉션으로 묶습니다.",
+  "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "허용하면 저장한 페이지의 텍스트와 저장한 이미지를 Anthropic에 보냅니다. 가져온 링크를 묶을 때는 링크의 제목, 사이트, 폴더, 채팅 텍스트와 질문에 대한 답변도 보냅니다. 메모와 계정 정보는 보내지 않습니다. Anthropic은 이 데이터로 모델을 학습시키지 않습니다.",
+  "AnyLink works without it, and you can change this in Settings.": "허용하지 않아도 AnyLink를 쓸 수 있으며, 설정에서 바꿀 수 있습니다.",
+  "Allow": "허용",
+  "Don't allow": "허용 안 함",
+  "Couldn't save that. Try again.": "저장하지 못했습니다. 다시 시도하세요.",
+  "AI": "AI",
+  "Summaries, tags and grouping": "요약, 태그, 묶기",
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "켜져 있으면 개인정보 처리방침에 설명된 대로 저장한 내용을 Anthropic에 보냅니다. 꺼져 있으면 Anthropic에 아무것도 보내지 않습니다."
 }

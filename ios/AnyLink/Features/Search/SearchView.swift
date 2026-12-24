@@ -157,7 +157,7 @@ struct SearchView: View {
         }
     }
 
-    private func sectionHeader(_ t: String) -> some View {
+    private func sectionHeader(_ t: LocalizedStringKey) -> some View {
         Text(t).font(AL.Font.rowTitle).foregroundStyle(AL.ink).textCase(nil).listRowInsets(.vertical, 4)
     }
 }

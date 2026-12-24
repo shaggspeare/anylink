@@ -79,7 +79,7 @@ public enum LocalImages {
     public static func title(caption: String?, text: String) -> String {
         if let caption = caption?.trimmingCharacters(in: .whitespacesAndNewlines), !caption.isEmpty { return caption }
         let line = text.split(separator: "\n").lazy.map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty } ?? ""
-        if line.isEmpty { return "Image" }
+        if line.isEmpty { return String(localized: "Image") }
         return line.count > 120 ? String(line.prefix(119)).trimmingCharacters(in: .whitespaces) + "…" : line
     }
 }
@@ -91,6 +91,6 @@ public extension String {
 /// A note's title is its first non-empty line — same rule as the web's `noteTitle`.
 public func noteTitle(_ text: String, max: Int = 120) -> String {
     let line = text.split(separator: "\n").lazy.map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty } ?? ""
-    if line.isEmpty { return "Note" }
+    if line.isEmpty { return String(localized: "Note") }
     return line.count > max ? String(line.prefix(max - 1)).trimmingCharacters(in: .whitespaces) + "…" : line
 }

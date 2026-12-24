@@ -767,5 +767,16 @@
  "Image copied. Paste it anywhere.": "Obraz skopiowany. Wklej go gdziekolwiek.",
  "Couldn't copy the image": "Nie udało się skopiować obrazu",
  "Copy image": "Kopiuj obraz",
- "Text read from the image": "Tekst odczytany z obrazu"
+ "Text read from the image": "Tekst odczytany z obrazu",
+ "Delete your account and everything in it? This can't be undone.": "Usunąć konto i wszystko, co w nim jest? Tego nie da się cofnąć.",
+ "Let AI read your saves?": "Pozwolić AI czytać to, co zapisujesz?",
+ "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink używa Claude, usługi AI firmy Anthropic, do pisania podsumowań, proponowania tagów i grupowania linków w kolekcje.",
+ "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "Jeśli się zgodzisz, wysyłamy do Anthropic tekst stron i obrazy, które zapisujesz. Gdy grupujesz zaimportowane linki, wysyłamy też ich tytuły, witryny, foldery i tekst z czatów oraz Twoje odpowiedzi na nasze pytania. Twoje notatki i dane konta nie są wysyłane. Anthropic nie trenuje swoich modeli na tych danych.",
+ "AnyLink works without it, and you can change this in Settings.": "AnyLink działa też bez tego, a wybór możesz zmienić w Ustawieniach.",
+ "Allow": "Zezwól",
+ "Don't allow": "Nie zezwalaj",
+ "Couldn't save that. Try again.": "Nie udało się zapisać. Spróbuj ponownie.",
+ "AI": "AI",
+ "Summaries, tags and grouping": "Podsumowania, tagi i grupowanie",
+ "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Gdy to jest włączone, AnyLink wysyła to, co zapisujesz, do Anthropic, zgodnie z Polityką prywatności. Gdy jest wyłączone, nic nie trafia do Anthropic."
 }

@@ -13,7 +13,13 @@ import StoreKit
 enum Appearance: String, CaseIterable, Identifiable {
     case system, light, dark
     var id: Self { self }
-    var title: String { rawValue.capitalized }
+    var title: LocalizedStringKey {
+        switch self {
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
     var scheme: ColorScheme? {
         switch self {
         case .system: nil
@@ -97,6 +103,17 @@ struct SettingsView: View {
                     .foregroundStyle(AL.ink.opacity(AL.Ink.a60))
             }
             Section {
+                Toggle(isOn: Binding(get: { store.aiConsent == true }, set: { on in Task { await store.setAIConsent(on) } })) {
+                    Text("Summaries, tags and grouping").fixedSize(horizontal: false, vertical: true)
+                }
+                .tint(AL.inStock)
+            } header: {
+                header("AI")
+            } footer: {
+                Text("When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.")
+                    .foregroundStyle(AL.ink.opacity(AL.Ink.a60))
+            }
+            Section {
                 HStack(spacing: 12) {
                     ForEach(Appearance.allCases) { a in
                         Button { appearance = a } label: { AppearanceThumb(appearance: a, selected: appearance == a) }
@@ -121,7 +138,7 @@ struct SettingsView: View {
                 }
                 Button {
                     resetTips = true   // TipKit resets its datastore on next launch (Tips.resetDatastore must run before configure).
-                    store.toasts.show("Tips will show again.")
+                    store.toasts.show(String(localized: "Tips will show again."))
                 } label: {
                     row("Show tips again", systemImage: "lightbulb")
                 }
@@ -191,7 +208,7 @@ struct SettingsView: View {
                 .background(AL.periwinkle, in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 if signedIn {
-                    Text(AuthService.client?.currentSession?.user.email ?? "Your account").font(.headline)
+                    Text(AuthService.client?.currentSession?.user.email ?? String(localized: "Your account")).font(.headline)
                 } else {
                     Text("Your library").font(.headline)
                 }
@@ -252,15 +269,15 @@ struct SettingsView: View {
     }
 
     /// Section headers at the raised secondary alpha: the system grey sits just under 4.5:1 here.
-    private func header(_ t: String) -> some View {
+    private func header(_ t: LocalizedStringKey) -> some View {
         Text(t).foregroundStyle(AL.ink.opacity(AL.Ink.a60))
     }
 
     private var synced: String {
-        store.lastSynced.map { "synced \($0.formatted(.relative(presentation: .named)))" } ?? "not synced yet"
+        store.lastSynced.map { String(localized: "synced \($0.formatted(.relative(presentation: .named)))") } ?? String(localized: "not synced yet")
     }
 
-    private func row(_ title: String, systemImage: String) -> some View {
+    private func row(_ title: LocalizedStringKey, systemImage: String) -> some View {
         Label(title, systemImage: systemImage).foregroundStyle(.primary).frame(maxWidth: .infinity, alignment: .leading)
     }
 

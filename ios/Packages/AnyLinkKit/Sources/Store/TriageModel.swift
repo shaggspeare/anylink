@@ -66,6 +66,6 @@ public final class TriageModel {
     public func skip(_ link: LinkItem) {
         later.insert(link.id)
         store.signals.log("later", linkIds: [link.id])
-        store.undo.register("Skipped for now") { [weak self] in self?.later.remove(link.id) }
+        store.undo.register(String(localized: "Skipped for now")) { [weak self] in self?.later.remove(link.id) }
     }
 }

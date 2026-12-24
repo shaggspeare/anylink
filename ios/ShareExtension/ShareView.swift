@@ -42,7 +42,7 @@ struct ShareView: View {
                 .frame(width: 48, height: 48).background(AL.lime, in: Circle())
                 .opacity(session.mode == .saving ? 0.4 : 1)
             VStack(alignment: .leading, spacing: 2) {
-                Text(session.mode == .saving ? "Saving…" : session.headline)
+                Text(session.mode == .saving ? String(localized: "Saving…") : session.headline)
                     .font(AL.Font.title).tracking(-0.66).foregroundStyle(AL.ink)
                 Text("You can close this — it's already in your library.")
                     .font(AL.Font.meta).foregroundStyle(AL.ink.opacity(AL.Ink.a55))
@@ -86,7 +86,11 @@ struct ShareView: View {
                 default:
                     Circle().fill(AL.signal).frame(width: 7, height: 7).opacity(pulse ? 0.3 : 1)
                         .onAppear { if !reduceMotion { withAnimation(.easeInOut(duration: 0.7).repeatForever()) { pulse = true } } }
-                    Text("Summary and tags are on the way")
+                    if UserDefaults(suiteName: LocalImages.group)?.bool(forKey: "aiAllowed") == true {
+                        Text("Summary and tags are on the way")
+                    } else {
+                        Text("Title and picture are on the way")
+                    }
                 }
             }
             .font(.footnote).foregroundStyle(AL.ink.opacity(AL.Ink.a65))
@@ -114,11 +118,11 @@ struct ShareView: View {
 
         // A note on a note is just more note.
         if session.kind != .note {
-            ALField("Add a note (optional)", text: $note)
+            ALField(String(localized: "Add a note (optional)"), text: $note)
         }
     }
 
-    private func message(_ text: String, system: String) -> some View {
+    private func message(_ text: LocalizedStringKey, system: String) -> some View {
         VStack(spacing: 12) {
             Image(systemName: system).font(.largeTitle).foregroundStyle(AL.ink.opacity(AL.Ink.a50))
             Text(text).font(AL.Font.lead).foregroundStyle(AL.ink).multilineTextAlignment(.center)

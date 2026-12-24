@@ -63,12 +63,12 @@ struct LinkMenuItems: View {
         if link.isNote {
             Button("Copy Text", systemImage: "doc.on.doc") {
                 UIPasteboard.general.string = link.excerpt
-                store.toasts.show("Text copied")
+                store.toasts.show(String(localized: "Text copied"))
             }
         } else if !link.isImage {
             Button("Copy Link", systemImage: "doc.on.doc") {
                 UIPasteboard.general.url = url
-                store.toasts.show(url == nil ? "Couldn't copy the link" : "Link copied")
+                store.toasts.show(url == nil ? String(localized: "Couldn't copy the link") : String(localized: "Link copied"))
             }
         }
         // A saved image, or a page with a picture (a meme in a post on X): the picture is what gets pasted elsewhere.

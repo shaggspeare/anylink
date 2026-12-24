@@ -47,17 +47,17 @@ public final class OnboardingModel {
             files[source] = ChosenFile(name: name, items: try ImportParsers.parse(fileName: name, data: data))
             fileErrors[source] = nil
         } catch ImportParsers.Failure.empty {
-            fileErrors[source] = "No links in that file. Check it's the export the steps above make."
+            fileErrors[source] = String(localized: "No links in that file. Check it's the export the steps above make.")
         } catch {
-            fileErrors[source] = "Couldn't read that file. Pick the export itself — the zip, HTML, result.json or .txt the steps make."
+            fileErrors[source] = String(localized: "Couldn't read that file. Pick the export itself — the zip, HTML, result.json or .txt the steps make.")
         }
     }
 
     /// Text pasted in, links picked out of it. Pasting again replaces it.
     public func loadText(_ text: String) {
         let items = ImportParsers.plainText(text)
-        files[.text] = items.isEmpty ? nil : ChosenFile(name: "Pasted text", items: items)
-        fileErrors[.text] = items.isEmpty ? "No links in that text. Only links starting with http or www are picked out." : nil
+        files[.text] = items.isEmpty ? nil : ChosenFile(name: String(localized: "Pasted text"), items: items)
+        fileErrors[.text] = items.isEmpty ? String(localized: "No links in that text. Only links starting with http or www are picked out.") : nil
     }
 
     public func remove(_ source: Source) { files[source] = nil }
@@ -76,7 +76,7 @@ public final class OnboardingModel {
             await store.refresh()
             step = .clean
         } catch {
-            importError = "The import didn't go through. Nothing was saved — try again."
+            importError = String(localized: "The import didn't go through. Nothing was saved — try again.")
         }
     }
 
@@ -227,7 +227,7 @@ public final class OnboardingModel {
             await store.refresh()
             step = .result
         } catch {
-            groupError = "That didn't go through. Try again."
+            groupError = String(localized: "That didn't go through. Try again.")
             step = .avoid
         }
     }

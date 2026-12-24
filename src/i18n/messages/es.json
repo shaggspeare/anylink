@@ -744,5 +744,16 @@
   "Image copied. Paste it anywhere.": "Imagen copiada. Pégala donde quieras.",
   "Couldn't copy the image": "No se pudo copiar la imagen",
   "Copy image": "Copiar imagen",
-  "Text read from the image": "Texto leído de la imagen"
+  "Text read from the image": "Texto leído de la imagen",
+  "Delete your account and everything in it? This can't be undone.": "¿Eliminar tu cuenta y todo lo que contiene? No se puede deshacer.",
+  "Let AI read your saves?": "¿Dejar que la IA lea lo que guardas?",
+  "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink usa Claude, un servicio de IA de Anthropic, para escribir resúmenes, sugerir etiquetas y agrupar enlaces en colecciones.",
+  "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "Si lo permites, enviamos a Anthropic el texto de las páginas y las imágenes que guardas. Cuando agrupas enlaces importados, también enviamos sus títulos, sitios, carpetas y texto de chats, además de tus respuestas a nuestras preguntas. Tus notas y los datos de tu cuenta no se envían. Anthropic no entrena sus modelos con estos datos.",
+  "AnyLink works without it, and you can change this in Settings.": "AnyLink funciona sin ella y puedes cambiarlo en Ajustes.",
+  "Allow": "Permitir",
+  "Don't allow": "No permitir",
+  "Couldn't save that. Try again.": "No se pudo guardar. Inténtalo de nuevo.",
+  "AI": "IA",
+  "Summaries, tags and grouping": "Resúmenes, etiquetas y agrupación",
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Si está activado, AnyLink envía lo que guardas a Anthropic, como describe la Política de privacidad. Si está desactivado, no se envía nada a Anthropic."
 }

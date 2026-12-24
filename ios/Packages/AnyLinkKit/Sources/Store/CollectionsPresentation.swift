@@ -9,16 +9,16 @@ public enum BuiltInFilter: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .favorites: "Favorites"
-        case .videos: "Videos"
-        case .products: "Products"
-        case .recipes: "Recipes"
-        case .notes: "Notes"
-        case .images: "Images"
-        case .noted: "With a note"
-        case .untagged: "Untagged"
-        case .broken: "Broken"
-        case .duplicates: "Duplicates"
+        case .favorites: String(localized: "Favorites")
+        case .videos: String(localized: "Videos")
+        case .products: String(localized: "Products")
+        case .recipes: String(localized: "Recipes")
+        case .notes: String(localized: "Notes")
+        case .images: String(localized: "Images")
+        case .noted: String(localized: "With a note")
+        case .untagged: String(localized: "Untagged")
+        case .broken: String(localized: "Broken")
+        case .duplicates: String(localized: "Duplicates")
         }
     }
 
@@ -97,17 +97,17 @@ extension LibraryStore {
     public var customFilters: [LinkCollection] { collections.filter { $0.isSmart == true } }
     public var userCollections: [LinkCollection] { collections.filter { $0.isSmart != true && $0.isInbox != true } }
 
-    /// Trash grouped by deletion day: Today · Yesterday · weekday (this week) · date; unknown dates last as "Earlier".
+    /// Trash grouped by deletion day: Today · Yesterday · weekday (this week) · date; unknown dates last as String(localized: "Earlier").
     // BACKEND: the API doesn't return `deletedAt`, so only links trashed on this device in this session are dated.
     public func trashSections(now: Date = .now, calendar: Calendar = .current) -> [TrashSection] {
         let today = calendar.startOfDay(for: now)
         func title(_ d: Date?) -> String {
-            guard let d else { return "Earlier" }
+            guard let d else { return String(localized: "Earlier") }
             let day = calendar.startOfDay(for: d)
             let days = calendar.dateComponents([.day], from: day, to: today).day ?? 0
             switch days {
-            case ...0: return "Today"
-            case 1: return "Yesterday"
+            case ...0: return String(localized: "Today")
+            case 1: return String(localized: "Yesterday")
             case 2..<7: return d.formatted(.dateTime.weekday(.wide))
             default: return d.formatted(date: .abbreviated, time: .omitted)
             }

@@ -36,10 +36,11 @@ public struct LocalServices: Sendable {
     }
 
     /// `POST /api/v1/local/group`: `groupInbox` for links the server has never seen. Dead links stay out, as they do
-    /// there; each result's collection is new, for the caller to create.
+    /// there; each result's collection is new, for the caller to create. The titles go to Anthropic (`ai`), so only call
+    /// this once they've allowed it.
     public func group(_ links: [LinkItem], priorities: GroupingPriorities) async throws -> [GroupedResult] {
         struct Link: Encodable { let id, title, domain: String; let note: String? }
-        struct Body: Encodable { let priorities: GroupingPriorities; let links: [Link] }
+        struct Body: Encodable { let priorities: GroupingPriorities; let links: [Link]; let ai = true }
         let alive = links.filter { !$0.isBroken }.map {
             Link(id: $0.id, title: $0.title, domain: $0.domain, note: $0.importMeta?.folder ?? $0.importMeta?.context)
         }

@@ -27,11 +27,14 @@ public protocol AnyLinkAPI: Sendable {
     func importLinks(_ items: [ImportItem]) async throws -> ImportResult
     func groupInbox(_ priorities: GroupingPriorities) async throws -> [GroupedResult]
     func logSignal(_ signal: Signal) async
-    func deleteAccount() async throws
+    /// `appleCode`: a fresh Sign in with Apple code, which ends that grant with the account.
+    func deleteAccount(appleCode: String?) async throws
     /// Sharing on returns the share token (kept if already shared); off returns nil and kills the old link.
     func setShared(_ id: LinkCollection.ID, _ shared: Bool) async throws -> String?
     /// Blank clears it. Returns what was stored.
     func setDisplayName(_ name: String) async throws -> String?
+    /// Whether their saves may go to Anthropic. Returns what was stored.
+    func setAIConsent(_ allowed: Bool) async throws -> Bool
     /// Public: no account needed. `.notFound` once sharing is off.
     func sharedCollection(token: String) async throws -> SharedCollection
     /// `linkIds` go to the inbox; nil copies the whole collection into a new one.
@@ -51,6 +54,7 @@ public extension AnyLinkAPI {
     func createImage(_ data: Data, collectionId: LinkCollection.ID?, caption: String?, text: String?) async throws -> LinkItem { throw AppError.server(501) }
     func setNoteText(_ id: LinkItem.ID, _ text: String) async throws { throw AppError.server(501) }
     func setShared(_ id: LinkCollection.ID, _ shared: Bool) async throws -> String? { throw AppError.server(501) }
+    func setAIConsent(_ allowed: Bool) async throws -> Bool { throw AppError.server(501) }
     func setDisplayName(_ name: String) async throws -> String? { throw AppError.server(501) }
     func sharedCollection(token: String) async throws -> SharedCollection { throw AppError.server(501) }
     func saveFromShare(token: String, linkIds: [LinkItem.ID]?) async throws -> SavedFromShare { throw AppError.server(501) }

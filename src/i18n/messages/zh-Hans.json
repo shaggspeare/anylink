@@ -652,5 +652,16 @@
   "Image copied. Paste it anywhere.": "图片已复制。可以粘贴到任何地方。",
   "Couldn't copy the image": "无法复制图片",
   "Copy image": "复制图片",
-  "Text read from the image": "从图片中读取的文字"
+  "Text read from the image": "从图片中读取的文字",
+  "Delete your account and everything in it? This can't be undone.": "删除你的账户及其中的所有内容？此操作无法撤销。",
+  "Let AI read your saves?": "允许 AI 读取你保存的内容吗？",
+  "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink 使用 Anthropic 的 AI 服务 Claude 来撰写摘要、推荐标签，并将链接归入合集。",
+  "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "如果你允许，我们会将你保存的网页文字和图片发送给 Anthropic。当你对导入的链接进行分组时，我们还会发送链接的标题、网站、文件夹和聊天文字，以及你对我们问题的回答。你的笔记和账户信息不会发送。Anthropic 不会用这些数据训练模型。",
+  "AnyLink works without it, and you can change this in Settings.": "不允许也能使用 AnyLink，你可以随时在“设置”中更改。",
+  "Allow": "允许",
+  "Don't allow": "不允许",
+  "Couldn't save that. Try again.": "无法保存，请重试。",
+  "AI": "AI",
+  "Summaries, tags and grouping": "摘要、标签和分组",
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "开启时，AnyLink 会按照隐私政策所述，将你保存的内容发送给 Anthropic。关闭时，不会向 Anthropic 发送任何内容。"
 }

@@ -61,7 +61,7 @@ struct LibraryView: View {
             .padding(.horizontal, -16)
         }
         if store.syncState == .offline {
-            Notice("You're offline. Changes are saved and will sync when you're back.")
+            Notice(String(localized: "You're offline. Changes are saved and will sync when you're back."))
         }
         let unsorted = store.scopeCount(.unsorted)
         if scope == .all && unsorted > 0 && !router.isSelecting {
@@ -250,7 +250,7 @@ struct LibraryEmptyState: View {
         }
     }
 
-    private func way(_ n: Int, _ title: String, _ detail: String, action: @escaping () -> Void) -> some View {
+    private func way(_ n: Int, _ title: LocalizedStringKey, _ detail: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Text("\(n)")

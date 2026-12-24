@@ -46,11 +46,11 @@ public final class ShareSession {
     public var isLocal: Bool { api == nil }
 
     public var domain: String? {
-        if kind == .note || kind == .image { return kind == .note ? "Note" : "Image" }
+        if kind == .note || kind == .image { return kind == .note ? String(localized: "Note") : String(localized: "Image") }
         return saved?.domain ?? url?.host().map { $0.hasPrefix("www.") ? String($0.dropFirst(4)) : $0 }
     }
 
-    public var headline: String { "Saved to \(collection?.name ?? "Unsorted")" }
+    public var headline: String { String(localized: "Saved to \(collection?.name ?? String(localized: "Unsorted"))") }
 
     public func start(_ payload: Payload?) async {
         switch payload {
@@ -78,7 +78,7 @@ public final class ShareSession {
     /// pending save points at if the upload can't happen now.
     private func startImage(_ raw: Data) async {
         kind = .image
-        title = "Image"
+        title = String(localized: "Image")
         guard let jpeg = LocalImages.prepare(raw) else { mode = .noLink; return }
         let fileID = "share-\(UUID().uuidString)"
         LocalImages.write(jpeg, id: fileID)

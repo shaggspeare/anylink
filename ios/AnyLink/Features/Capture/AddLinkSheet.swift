@@ -141,7 +141,7 @@ struct AddLinkSheet: View {
 
     /// Not every keeper is a link: a thought, or a screenshot.
     private var otherKinds: some View {
-        let imageTitle = savingImage ? "Saving…" : "Image"
+        let imageTitle = savingImage ? String(localized: "Saving…") : String(localized: "Image")
         return HStack(spacing: 10) {
             Button {
                 withAnimation(AL.Motion.sheet) {
@@ -149,7 +149,7 @@ struct AddLinkSheet: View {
                     detent = .large
                 }
             } label: {
-                KindTile(title: "Note", subtitle: "Plain text", systemImage: "text.alignleft", accent: AL.lime, mark: AL.noteMark)
+                KindTile(title: String(localized: "Note"), subtitle: String(localized: "Plain text"), systemImage: "text.alignleft", accent: AL.lime, mark: AL.noteMark)
             }
             .buttonStyle(TilePressStyle())
             PhotosPicker(selection: $photo, matching: .images, photoLibrary: .shared()) {
@@ -183,17 +183,17 @@ struct AddLinkSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if model.phase == .failed {
                         Notice(model.failure?.reason == "rate-limited"
-                            ? "Too many previews. Sign in to keep going — or save this one with the title guessed from the link."
-                            : "The page wouldn't open (\(model.failure?.reason ?? "unknown")) — the title is guessed from the link. Edit it and save; nothing else is needed.")
+                            ? String(localized: "Too many previews. Sign in to keep going — or save this one with the title guessed from the link.")
+                            : String(localized: "The page wouldn't open (\(model.failure?.reason ?? "unknown")) — the title is guessed from the link. Edit it and save; nothing else is needed."))
                     } else if model.isExcerptOnly {
-                        Notice("The site wouldn't give up the full page — this card is built from its metadata and written up by AI. Worth a glance before you save.")
+                        Notice(String(localized: "The site wouldn't give up the full page — this card is built from its metadata and written up by AI. Worth a glance before you save."))
                     }
                     card
                     if model.phase == .crawling { statusLine }
                     collectionPicker
                     if model.phase != .failed { tagsSection }
                     if model.phase != .crawling {
-                        ALField("Why you saved this, what to do with it…", text: $model.note)
+                        ALField(String(localized: "Why you saved this, what to do with it…"), text: $model.note)
                     }
                 }
                 .padding(20)
@@ -294,8 +294,8 @@ struct AddLinkSheet: View {
 
     private var meta: String? {
         guard let r = model.result else { return nil }
-        let kind = r.contentType.rawValue.capitalized
-        return r.readingTimeMinutes.map { "\(kind) · \($0) min" } ?? kind
+        let kind = r.contentType.label
+        return r.readingTimeMinutes.map { "\(kind) · " + String(localized: "\($0) min") } ?? kind
     }
 
     // MARK: Status line
@@ -313,7 +313,7 @@ struct AddLinkSheet: View {
     }
 
     @ViewBuilder
-    private func stage(_ label: String, index: Int) -> some View {
+    private func stage(_ label: LocalizedStringKey, index: Int) -> some View {
         let done = model.step > index
         let current = model.step == index
         HStack(spacing: 4) {
@@ -348,7 +348,7 @@ struct AddLinkSheet: View {
                         .accessibilityHint(c.id == suggested ? "Suggested" : "")
                     }
                     Button { newCollectionName = ""; namingCollection = true } label: {
-                        ScopeChip("+ New", isSelected: false)
+                        ScopeChip(String(localized: "+ New"), isSelected: false)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("New collection")

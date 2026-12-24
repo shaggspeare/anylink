@@ -6,14 +6,15 @@ import { after } from "next/server";
 import { getT } from "@/i18n/server";
 import { db } from "./client";
 import * as schema from "./schema";
-import { currentPlan, currentUserId, fullCrawls } from "./current-user";
+import { aiAllowed, crawlOptions, currentPlan, currentUserId } from "./current-user";
 import { isPro, PRO_REQUIRED } from "../plan";
-import { reuploadHeroImage, deleteHeroImage, uploadImage, copyStoredImage, downloadPreview } from "../storage/upload-hero-image";
+import { reuploadHeroImage, deleteHeroImage, deleteStoredImages, uploadImage, copyStoredImage, downloadPreview } from "../storage/upload-hero-image";
 import { describeImage, type ImageDescription } from "../describe-image";
-import { HERO_IMAGES_BUCKET, supabaseAdmin } from "../storage/client";
+import { supabaseAdmin } from "../storage/client";
+import { revokeApple } from "../apple-revoke";
 import { noteTitle } from "../linkify";
 import { cleanUrl, domainFromUrl, titleFromUrl } from "../crawler/url";
-import { crawlUrl, enrichWithLLM, type CrawlResult } from "../crawler";
+import { crawlUrl, enrichWithLLM, type CrawlOptions, type CrawlResult } from "../crawler";
 import { IMAGE_IDENTITY, NOTE_IDENTITY, identityForDomain } from "../card-identity";
 import { isDeadStatus } from "../link-health";
 import { GROUP_LIMIT, groupByMetadata, groupLinks, SYSTEM_COLORS, type Priorities } from "../rank/group-links";
@@ -103,8 +104,8 @@ export async function createLink(input: NewLinkInput): Promise<LinkItem> {
   const url = cleanUrl(input.url);
   // Saved before anything read the page: the iOS share sheet, or "Save now" mid-read.
   const unread = !input.excerpt && !input.articleText?.length;
-  // The crawl behind this save ran with this plan, so a free one skipped the AI step: enrichLink adds it later.
-  const full = await fullCrawls();
+  // The crawl behind this save ran with these options, so one without AI skipped that step: enrichLink adds it later.
+  const options = await crawlOptions();
 
   const [row] = await db
     .insert(schema.links)
@@ -128,14 +129,14 @@ export async function createLink(input: NewLinkInput): Promise<LinkItem> {
       templateData: input.templateData ?? null,
       source: input.source || undefined,
       note: input.note?.trim() || null,
-      aiPending: !full,
+      aiPending: !options.ai,
     })
     .returning();
 
   await savePrice(row.id, input.product);
   await addTags(uid, row.id, input.tags);
   // Read now: after() runs outside the request.
-  if (unread) after(() => fillFromPage(uid, row.id, url, input.title, full));
+  if (unread) after(() => fillFromPage(uid, row.id, url, input.title, options));
 
   // Download/resize/upload runs after the response: the card shows the hotlinked
   // image now and picks up the re-hosted copy on the next load.
@@ -166,12 +167,12 @@ export async function createLink(input: NewLinkInput): Promise<LinkItem> {
 
 /** Reads a link saved unread and fills in its card after the response — the same crawl the add-link
  * form runs first. A title the client sent stays, unless it's only the URL or domain. Ends "ready"
- * either way: a page that can't be read keeps what it was saved with. Without `full` (`fullCrawls`) it's a free crawl,
- * which leaves the link `aiPending`; with it, the AI step was the one try it gets. */
-async function fillFromPage(uid: string, id: string, url: string, sentTitle: string, full: boolean) {
+ * either way: a page that can't be read keeps what it was saved with. Without `options.ai` (`crawlOptions`)
+ * the link is left `aiPending`; with it, the AI step was the one try it gets. */
+async function fillFromPage(uid: string, id: string, url: string, sentTitle: string, options: CrawlOptions) {
   let patch: Partial<typeof schema.links.$inferInsert> = {};
   try {
-    const r = await crawlUrl(url, { ai: full, browser: full }, () => {});
+    const r = await crawlUrl(url, options, () => {});
     if ("failed" in r) return;
     const placeholder = !sentTitle || [url, r.domain, domainFromUrl(url)].includes(sentTitle);
     patch = {
@@ -195,7 +196,7 @@ async function fillFromPage(uid: string, id: string, url: string, sentTitle: str
   } finally {
     await db
       .update(schema.links)
-      .set({ ...patch, status: "ready", aiPending: !full, updatedAt: new Date() })
+      .set({ ...patch, status: "ready", aiPending: !options.ai, updatedAt: new Date() })
       .where(and(eq(schema.links.id, id), eq(schema.links.userId, uid)));
   }
 }
@@ -203,7 +204,7 @@ async function fillFromPage(uid: string, id: string, url: string, sentTitle: str
 /** The AI step for a link saved without it (`aiPending`: a free crawl, or an upload), the first time a Pro account opens
  * it. Run on what the link has stored, it answers the link as it is now; a link with nothing stored is read again after
  * the response, as an unread save is, and answers null like a link with nothing to do. Lifetime past its fair use
- * waits for next month. Pro only.
+ * waits for next month, and an account that hasn't allowed AI until it does. Pro only.
  * ponytail: lazy backfill bounds AI cost; backfill in bulk if users ask. */
 export async function enrichLink(id: string): Promise<LinkItem | null | typeof PRO_REQUIRED> {
   const uid = await currentUserId();
@@ -212,7 +213,8 @@ export async function enrichLink(id: string): Promise<LinkItem | null | typeof P
     .select()
     .from(schema.links)
     .where(and(eq(schema.links.id, id), eq(schema.links.userId, uid)));
-  if (!row?.aiPending || !(await fullCrawls())) return null;
+  const options = await crawlOptions();
+  if (!row?.aiPending || !options.ai) return null;
   if (row.contentType === "image") {
     const preview = row.heroImage ? await downloadPreview(row.heroImage, row.id) : null;
     const ai = preview ? await describeImage(preview) : null;
@@ -225,7 +227,7 @@ export async function enrichLink(id: string): Promise<LinkItem | null | typeof P
   }
   if (!row.articleText?.length && !row.excerpt) {
     // Long enough to hold up every other action the web app sends meanwhile: they go one at a time.
-    after(() => fillFromPage(uid, row.id, row.url, row.title, true));
+    after(() => fillFromPage(uid, row.id, row.url, row.title, options));
     return null;
   }
   const result: CrawlResult = {
@@ -368,7 +370,7 @@ export async function createImage(
     const stored = await uploadImage(bytes, row.id);
     // Inline, capped at 20s: the card lands searchable by what's written on it. If the model doesn't answer,
     // the link waits for enrichLink the next time it opens.
-    const ai = (await fullCrawls()) ? await describeImage(stored.previewBytes) : null;
+    const ai = (await crawlOptions()).ai ? await describeImage(stored.previewBytes) : null;
     await db
       .update(schema.links)
       .set({ url: stored.url, heroImage: stored.preview, ...(ai ? describedFields(ai, Boolean(given)) : { aiPending: true }) })
@@ -618,6 +620,14 @@ export async function setDisplayName(name: string): Promise<string | null> {
   const clean = typeof name === "string" ? name.trim().slice(0, 40) || null : null;
   await db.update(schema.users).set({ displayName: clean }).where(eq(schema.users.id, uid));
   return clean;
+}
+
+/** The account's answer to sending its saves to Anthropic. Off stops it from the next request on; what the model
+ * already wrote stays. */
+export async function setAiConsent(allowed: boolean): Promise<boolean> {
+  const uid = await currentUserId();
+  await db.update(schema.users).set({ aiConsent: allowed === true }).where(eq(schema.users.id, uid));
+  return allowed === true;
 }
 
 /** A viewer's Save from a shared collection: `linkIds` go to their inbox; no ids copies the
@@ -1135,9 +1145,9 @@ export async function groupInbox(priorities: Priorities): Promise<GroupedResult[
     return { i, title: row.title, domain: row.domain, note: meta.folder ?? meta.context };
   });
 
-  // No model, no key, or a response that didn't survive validation: the export's own
+  // No permission, no model, no key, or a response that didn't survive validation: the export's own
   // folders and domains still make a usable library, which beats showing nothing.
-  const grouped = (await groupLinks(input, priorities)) ?? groupByMetadata(input);
+  const grouped = ((await aiAllowed()) ? await groupLinks(input, priorities) : null) ?? groupByMetadata(input);
 
   const results: GroupedResult[] = [];
   for (const [i, group] of grouped.entries()) {
@@ -1204,12 +1214,23 @@ export async function logSignal(
 }
 
 /** App Store 5.1.1(v): an account made in the app can be deleted from it. Every library
- * table cascades from users; the stored images and the auth user go explicitly. */
-export async function deleteAccount() {
+ * table cascades from users; the stored images, the
+ * Sign in with Apple grant and the auth user go explicitly. `appleCode` is a fresh authorization code from the iOS app. */
+export async function deleteAccount(appleCode?: string) {
   const uid = await currentUserId();
   const rows = await db.select({ id: schema.links.id }).from(schema.links).where(eq(schema.links.userId, uid));
   await db.delete(schema.users).where(eq(schema.users.id, uid));
-  if (rows.length) await supabaseAdmin.storage.from(HERO_IMAGES_BUCKET).remove(rows.map((r) => `${r.id}.webp`));
+  await deleteStoredImages(rows.map((r) => r.id));
+  if (typeof appleCode === "string" && appleCode) {
+    // Best effort: Apple being down mustn't keep someone's account.
+    try {
+      const { data } = await supabaseAdmin.auth.admin.getUserById(uid);
+      const appleId = data.user?.identities?.find((i) => i.provider === "apple")?.identity_data?.sub;
+      if (appleId) await revokeApple(appleCode, appleId);
+    } catch (err) {
+      console.error("Apple grant not revoked:", err);
+    }
+  }
   const { error } = await supabaseAdmin.auth.admin.deleteUser(uid);
   if (error) throw new Error(error.message);
 }

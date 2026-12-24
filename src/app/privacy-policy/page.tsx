@@ -11,7 +11,7 @@ export const metadata = {
 // Pro is parked (PRO_FOR_EVERYONE in src/lib/plan.ts): every account has its features, and nothing is sold. When Pro
 // comes back, restore the "AnyLink Pro" and "Purchases" text from the November 1, 2026 version in git history.
 // TODO: when iCloud sync comes back, restore the iCloud text from the November 15, 2026 version in git history.
-const UPDATED = "December 23, 2026";
+const UPDATED = "December 24, 2026";
 const CONTACT = "privacy@anylink.space";
 
 /** Plain, specific and true to the code: Google's OAuth review and the App Store both read it. */
@@ -145,8 +145,8 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <b>Grouping:</b> the titles, domains and folder names of links you import (for a chat, the words written
-              around each link), and your answers about what matters to you. These go to Anthropic to suggest collections
-              (section 6).
+              around each link), and your answers about what matters to you. If you allow AI, these go to Anthropic to
+              suggest collections (section 6). If you don&apos;t, the app groups them on your iPhone by folder and site.
             </li>
           </Ul>
 
@@ -174,8 +174,8 @@ export default function PrivacyPolicyPage() {
               (section 1). The copy on your device isn&apos;t deleted.
             </li>
             <li>
-              <b>AI summaries and tags:</b> when you save a link, the text of the page goes to Anthropic, which writes a
-              summary and suggests tags (section 6).
+              <b>AI summaries and tags:</b> if you allow AI, the text of pages you save and the images you save go to
+              Anthropic, which writes a summary or caption and suggests tags (section 6).
             </li>
             <li>
               <b>A second read:</b> a page that won&apos;t load for us is opened again in a headless browser on our
@@ -250,11 +250,14 @@ export default function PrivacyPolicyPage() {
               <b>Vercel</b> hosts the website and the servers that respond to the web and iOS apps.
             </li>
             <li>
-              <b>Anthropic</b> receives the text of web pages you save to a library on our servers, so it can write a
-              summary, suggest tags and structure the card. When you ask AnyLink to group your links, with or without an
+              <b>Anthropic</b> receives your content only if you allow it. We ask first, and you can change your answer at
+              any time in Settings, or in Profile in the iOS app. With your permission, Anthropic receives the text of
+              web pages you save to a library on our servers, so it can write a summary, suggest tags and structure the
+              card, and the images you save there, so it can write a caption, read the words in them and suggest tags.
+              When you ask AnyLink to group your links, with or without an
               account, Anthropic also receives the
               titles, domains and folder names of those links (for a chat, the words written around each link), and
-              your answers about what matters to you. Your notes, images and account details are not sent to Anthropic.
+              your answers about what matters to you. Your notes and account details are not sent to Anthropic.
               Under Anthropic&apos;s commercial terms, data sent through the API is not used to train its models.
             </li>
             <li>
@@ -347,7 +350,9 @@ export default function PrivacyPolicyPage() {
           <P>
             We keep your account and library for as long as you have an account. Items you delete go to Trash, where
             they stay until you empty it or delete them permanently. When you delete your account, your account, your
-            entire library and your stored images are permanently deleted straight away. Our hosting provider&apos;s
+            entire library and your stored images are permanently deleted straight away. If you sign in
+            with Apple and delete your account in the iOS app, we also ask Apple to end AnyLink&apos;s access to your Apple
+            Account. Our hosting provider&apos;s
             server logs and our database backups expire within 30 days.
           </P>
           <P>
@@ -365,7 +370,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <b>Deletion:</b> delete individual items at any time. To delete your account and everything in it, go to{" "}
-              <b>Settings → Delete account</b> on the website or in the iOS app, or email us.
+              <b>Settings → Delete account</b> on the website or <b>Profile → Delete account</b> in the iOS app, or email us.
             </li>
             <li>
               <b>Export:</b> with an account, export your library as HTML, JSON or CSV from Settings. Or email us, and

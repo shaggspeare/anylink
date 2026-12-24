@@ -42,7 +42,7 @@ struct SaveLinkIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let name = collection?.name ?? "Unsorted"
+        let name = collection?.name ?? String(localized: "Unsorted")
         if let store = IntentBridge.store {
             guard await store.save(LinkDraft(url: url.absoluteString, collectionId: collection?.id)) != nil else {
                 throw $url.needsValueError("That didn't go through. Try again.")

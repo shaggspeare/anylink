@@ -309,23 +309,29 @@ extension SearchToken {
         let label: String
         switch term {
         case .type(let t, let neg):
-            let base = switch t { case .video: "Videos"; case .article: "Articles"; case .product: "Products"; case .note: "Notes"; case .image: "Images"; case .recipe: "Recipes" }
-            label = neg ? "Not \(base)" : base
+            let base = switch t { case .video: String(localized: "Videos"); case .article: String(localized: "Articles"); case .product: String(localized: "Products"); case .note: String(localized: "Notes"); case .image: String(localized: "Images"); case .recipe: String(localized: "Recipes") }
+            label = neg ? String(localized: "Not \(base)") : base
         case .flag(let f, let neg):
             let base = switch f {
-            case .favorite: "Favorites"; case .noted: "With a note"; case .untagged: "Untagged"
-            case .broken: "Broken links"; case .duplicate: "Duplicates"; case .archived: "Archived"
+            case .favorite: String(localized: "Favorites"); case .noted: String(localized: "With a note"); case .untagged: String(localized: "Untagged")
+            case .broken: String(localized: "Broken links"); case .duplicate: String(localized: "Duplicates"); case .archived: String(localized: "Archived")
             }
-            label = neg ? "Not \(base)" : base
+            label = neg ? String(localized: "Not \(base)") : base
         case .tag(let t, let neg):
-            label = neg ? "Not #\(t)" : "#\(t)"
+            label = neg ? String(localized: "Not \("#" + t)") : "#\(t)"
         case .created(let cmp, let v, let neg):
             var text = v
             if cmp == .eq, let d = try? Date("\(v)-01T00:00:00Z", strategy: .iso8601), v.count == 7 {
-                text = d.formatted(.dateTime.month(.abbreviated).year().locale(Locale(identifier: "en_US")))
+                text = d.formatted(.dateTime.month(.abbreviated).year().locale(Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")))
             }
-            let prefix = cmp == .gt ? "after " : cmp == .lt ? "before " : ""
-            label = (neg ? "Not saved " : "Saved ") + prefix + text
+            label = switch (cmp, neg) {
+            case (.gt, false): String(localized: "Saved after \(text)")
+            case (.lt, false): String(localized: "Saved before \(text)")
+            case (_, false): String(localized: "Saved \(text)")
+            case (.gt, true): String(localized: "Not saved after \(text)")
+            case (.lt, true): String(localized: "Not saved before \(text)")
+            case (_, true): String(localized: "Not saved \(text)")
+            }
         case .field, .text:
             label = term.serialized
         }
@@ -333,20 +339,20 @@ extension SearchToken {
     }
 
     public static let suggestions: [SearchToken] = [
-        SearchToken(id: "type:video", label: "Videos", term: .type(.video, negated: false)),
-        SearchToken(id: "type:article", label: "Articles", term: .type(.article, negated: false)),
-        SearchToken(id: "type:product", label: "Products", term: .type(.product, negated: false)),
-        SearchToken(id: "type:recipe", label: "Recipes", term: .type(.recipe, negated: false)),
-        SearchToken(id: "type:note", label: "Notes", term: .type(.note, negated: false)),
-        SearchToken(id: "type:image", label: "Images", term: .type(.image, negated: false)),
-        SearchToken(id: "is:favorite", label: "Favorites", term: .flag(.favorite, negated: false)),
-        SearchToken(id: "is:noted", label: "With a note", term: .flag(.noted, negated: false)),
-        SearchToken(id: "is:untagged", label: "Untagged", term: .flag(.untagged, negated: false)),
-        SearchToken(id: "is:broken", label: "Broken links", term: .flag(.broken, negated: false)),
+        SearchToken(id: "type:video", label: String(localized: "Videos"), term: .type(.video, negated: false)),
+        SearchToken(id: "type:article", label: String(localized: "Articles"), term: .type(.article, negated: false)),
+        SearchToken(id: "type:product", label: String(localized: "Products"), term: .type(.product, negated: false)),
+        SearchToken(id: "type:recipe", label: String(localized: "Recipes"), term: .type(.recipe, negated: false)),
+        SearchToken(id: "type:note", label: String(localized: "Notes"), term: .type(.note, negated: false)),
+        SearchToken(id: "type:image", label: String(localized: "Images"), term: .type(.image, negated: false)),
+        SearchToken(id: "is:favorite", label: String(localized: "Favorites"), term: .flag(.favorite, negated: false)),
+        SearchToken(id: "is:noted", label: String(localized: "With a note"), term: .flag(.noted, negated: false)),
+        SearchToken(id: "is:untagged", label: String(localized: "Untagged"), term: .flag(.untagged, negated: false)),
+        SearchToken(id: "is:broken", label: String(localized: "Broken links"), term: .flag(.broken, negated: false)),
     ]
 
     public static func tagToken(_ tag: String, negated: Bool = false) -> SearchToken {
-        let label = negated ? "Not #\(tag)" : "#\(tag)"
+        let label = negated ? String(localized: "Not \("#" + tag)") : "#\(tag)"
         let id = negated ? "-#\(tag)" : "#\(tag)"
         return SearchToken(id: id, label: label, term: .tag(tag, negated: negated))
     }

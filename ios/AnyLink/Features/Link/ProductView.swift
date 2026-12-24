@@ -133,8 +133,9 @@ struct ProductView: View {
     private var meta: String? {
         var parts: [String] = []
         if let f = summary.first {
-            let when = f.day.map { " on \($0.formatted(date: .abbreviated, time: .omitted))" } ?? ""
-            parts.append("Was \(PriceSummary.format(f.price, product.currency)) when you saved it\(when)")
+            let price = PriceSummary.format(f.price, product.currency)
+            let day = f.day.map { $0.formatted(date: .abbreviated, time: .omitted) }
+            parts.append(day.map { String(localized: "Was \(price) when you saved it on \($0)") } ?? String(localized: "Was \(price) when you saved it"))
         }
         if let r = product.rating {
             parts.append("\(r.formatted(.number.precision(.fractionLength(1)))) ★" + (product.reviewCount.map { " (\($0))" } ?? ""))
@@ -151,7 +152,7 @@ struct ProductView: View {
                 Spacer()
                 if summary.showsChart {
                     Picker("Range", selection: $range) {
-                        ForEach(PriceRange.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(PriceRange.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 150)

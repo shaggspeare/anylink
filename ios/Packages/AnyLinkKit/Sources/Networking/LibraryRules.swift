@@ -40,7 +40,7 @@ public enum LibraryRules {
             .sorted { $0.1.count > $1.1.count }
         let colors = ["#FF5A1F", "#D6F24B", "#7C8CFF", "#9AA3AD", "#E0855A"]
         return groups.enumerated().map { n, g in
-            let reasoning = "Grouped because \(g.1.count) links came from the same place."
+            let reasoning = String(localized: "Grouped because \(g.1.count) links came from the same place.")
             let name = g.0.prefix(1).uppercased() + g.0.dropFirst()
             let c = LinkCollection(id: UUID().uuidString, name: name, color: colors[n % colors.count], reasoning: reasoning, createdBy: "system")
             return GroupedResult(collection: c, linkIds: g.1, reasoning: reasoning)

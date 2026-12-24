@@ -5,6 +5,7 @@ import { LibraryProvider } from "@/lib/store";
 import { CommandPalette } from "@/components/command-palette";
 import { AddLinkFlow } from "@/components/add-link-flow";
 import { GlobalCaptureListener } from "@/components/global-capture-listener";
+import { AiConsentDialog } from "@/components/ai-consent-dialog";
 import { TourRunner } from "@/components/tour";
 import { getLibraryData } from "@/lib/db/queries";
 import { currentUser } from "@/lib/db/current-user";
@@ -51,9 +52,9 @@ const THEME_SCRIPT = `try{var t=localStorage.theme;if(t==="dark"||(t==="system"&
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Guests get the demo library, so the app is usable before signing up.
   const user = await currentUser();
-  const { links, trashed, collections, displayName, plan } = user
+  const { links, trashed, collections, displayName, aiConsent, plan } = user
     ? await getLibraryData()
-    : { links: DEMO_LINKS, trashed: [], collections: DEMO_COLLECTIONS, displayName: null, plan: "free" as const };
+    : { links: DEMO_LINKS, trashed: [], collections: DEMO_COLLECTIONS, displayName: null, aiConsent: null, plan: "free" as const };
   const locale = await getLocale();
   const messages = await getMessages(locale);
 
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           guest={!user}
           email={user?.email ?? null}
           displayName={displayName}
+          aiConsent={aiConsent}
           plan={plan}
         >
           {children}
@@ -79,6 +81,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <CommandPalette />
           <GlobalCaptureListener />
           <TourRunner />
+          <AiConsentDialog />
         </LibraryProvider>
         </I18nProvider>
       </body>

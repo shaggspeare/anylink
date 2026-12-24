@@ -230,13 +230,26 @@ extension SyncTests {
     }
 
     @Test func groupingUsesTheServerThenFallsBackToFolders() async throws {
-        let grouping = LocalAPI(store: try LocalStore(), crawler: nil, services: localServices())
+        let defaults = try #require(UserDefaults(suiteName: "grouping-tests"))
+        defaults.removePersistentDomain(forName: "grouping-tests")
+        let grouping = LocalAPI(store: try LocalStore(), crawler: nil, services: localServices(), defaults: defaults)
         let items = (1...3).map { ImportItem(url: "https://swift.org/\($0)", title: "Swift \($0)", source: "chrome", meta: ImportMeta(folder: "Dev/Swift")) }
         let ids = try await grouping.importLinks(items).links.map(\.id)
         let answer = GroupedResult(collection: LinkCollection(id: "c1", name: "Swift", color: "#FF5A1F", reasoning: "Same language", createdBy: "system"),
                                    linkIds: ids, reasoning: "Same language")
         let json = String(decoding: try JSONEncoder().encode([answer]), as: UTF8.self)
         APIStub.reset { _, _ in (200, json) }
+        // Not asked, or refused: nothing leaves the phone, and the folders group.
+        #expect(try await grouping.library(since: nil).aiConsent == nil)
+        #expect(try await grouping.groupInbox(GroupingPriorities()).map(\.collection.name) == ["Swift"])
+        _ = try await grouping.setAIConsent(false)
+        try await grouping.bulk(.move(to: "unsorted"), ids: ids)
+        #expect(try await grouping.groupInbox(GroupingPriorities()).map(\.collection.id) != ["c1"])
+        #expect(APIStub.log.isEmpty)
+        for c in try await grouping.library(since: nil).collections where c.isInbox != true { _ = try await grouping.deleteCollection(c.id) }
+
+        _ = try await grouping.setAIConsent(true)
+        #expect(try await grouping.library(since: nil).aiConsent == true)
         #expect(try await grouping.groupInbox(GroupingPriorities()).map(\.collection.id) == ["c1"])
         var lib = try await grouping.library(since: nil)
         #expect(lib.links.allSatisfy { $0.collectionId == "c1" })

@@ -744,5 +744,16 @@
   "Image copied. Paste it anywhere.": "Imagem copiada. Cole onde quiser.",
   "Couldn't copy the image": "Não foi possível copiar a imagem",
   "Copy image": "Copiar imagem",
-  "Text read from the image": "Texto lido da imagem"
+  "Text read from the image": "Texto lido da imagem",
+  "Delete your account and everything in it? This can't be undone.": "Excluir sua conta e tudo o que há nela? Isso não pode ser desfeito.",
+  "Let AI read your saves?": "Permitir que a IA leia o que você salva?",
+  "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "O AnyLink usa o Claude, um serviço de IA da Anthropic, para escrever resumos, sugerir tags e agrupar links em coleções.",
+  "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "Se você permitir, enviamos à Anthropic o texto das páginas e as imagens que você salva. Quando você agrupa links importados, também enviamos títulos, sites, pastas e texto de conversas, além das suas respostas às nossas perguntas. Suas notas e os dados da conta não são enviados. A Anthropic não treina seus modelos com esses dados.",
+  "AnyLink works without it, and you can change this in Settings.": "O AnyLink funciona sem isso, e você pode mudar em Ajustes.",
+  "Allow": "Permitir",
+  "Don't allow": "Não permitir",
+  "Couldn't save that. Try again.": "Não foi possível salvar. Tente de novo.",
+  "AI": "IA",
+  "Summaries, tags and grouping": "Resumos, tags e agrupamento",
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Quando ativado, o AnyLink envia o que você salva à Anthropic, como descreve a Política de Privacidade. Quando desativado, nada vai para a Anthropic."
 }

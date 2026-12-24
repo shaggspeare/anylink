@@ -9,7 +9,7 @@ extension LibraryStore {
         do {
             return try await api.export(format: format)
         } catch AppError.offline {
-            toasts.show("You're offline. Export needs a connection.")
+            toasts.show(String(localized: "You're offline. Export needs a connection."))
         } catch {
             report(error)
         }

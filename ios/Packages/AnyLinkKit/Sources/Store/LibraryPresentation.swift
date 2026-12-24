@@ -7,15 +7,15 @@ public enum LibraryScope: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .all: "All"
-        case .unsorted: "Unsorted"
-        case .favorites: "Favorites"
-        case .videos: "Videos"
-        case .products: "Products"
-        case .recipes: "Recipes"
-        case .articles: "Articles"
-        case .notes: "Notes"
-        case .images: "Images"
+        case .all: String(localized: "All")
+        case .unsorted: String(localized: "Unsorted")
+        case .favorites: String(localized: "Favorites")
+        case .videos: String(localized: "Videos")
+        case .products: String(localized: "Products")
+        case .recipes: String(localized: "Recipes")
+        case .articles: String(localized: "Articles")
+        case .notes: String(localized: "Notes")
+        case .images: String(localized: "Images")
         }
     }
 
@@ -40,11 +40,11 @@ public enum LibrarySort: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .newest: "Newest first"
-        case .oldest: "Oldest first"
-        case .title: "Title A–Z"
-        case .site: "Site A–Z"
-        case .manual: "My order"
+        case .newest: String(localized: "Newest first")
+        case .oldest: String(localized: "Oldest first")
+        case .title: String(localized: "Title A–Z")
+        case .site: String(localized: "Site A–Z")
+        case .manual: String(localized: "My order")
         }
     }
 
@@ -100,9 +100,9 @@ public enum DateSections {
         let thisYear = calendar.component(.year, from: now)
 
         func title(_ d: Date) -> String {
-            if d >= today { return "Today" }
-            if d >= yesterday { return "Yesterday" }
-            if d >= weekStart { return "Earlier this week" }
+            if d >= today { return String(localized: "Today") }
+            if d >= yesterday { return String(localized: "Yesterday") }
+            if d >= weekStart { return String(localized: "Earlier this week") }
             let style = Date.FormatStyle(calendar: calendar).month(.wide)
             return calendar.component(.year, from: d) == thisYear
                 ? d.formatted(style)
@@ -111,11 +111,11 @@ public enum DateSections {
 
         var sections: [(String, [LinkItem])] = []
         for l in links where l.pinned != true {
-            let t = date(l.createdAt).map(title) ?? "Earlier"
+            let t = date(l.createdAt).map(title) ?? String(localized: "Earlier")
             if sections.last?.0 == t { sections[sections.count - 1].1.append(l) } else { sections.append((t, [l])) }
         }
         let pinned = links.filter { $0.pinned == true }
-        let first = pinned.isEmpty ? [] : [DateSection(title: "Pinned", links: pinned)]
+        let first = pinned.isEmpty ? [] : [DateSection(title: String(localized: "Pinned"), links: pinned)]
         return first + sections.map { DateSection(title: $0.0, links: $0.1) }
     }
 }

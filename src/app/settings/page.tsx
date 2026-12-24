@@ -37,7 +37,7 @@ const SHORTCUTS: [string, string][] = [
 /** Web Settings, after iOS S18. iOS's "Open links in" (in-app browser vs Safari) has no
  * web counterpart. */
 export default function SettingsPage() {
-  const { links, trashed, collections, guest, email, openSignUp, displayName, setDisplayName, showToast, plan, openPro } =
+  const { links, trashed, collections, guest, email, openSignUp, displayName, setDisplayName, aiConsent, setAiConsent, showToast, plan, openPro } =
     useLibrary();
   const [theme, setTheme] = useLocalSetting<Theme>(THEME_KEY, "light");
   const [, setDefaultCollection] = useLocalSetting<string>(DEFAULT_COLLECTION_KEY, "");
@@ -101,7 +101,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={async () => {
-                    if (!confirm(t("Delete your account and everything in it? This can't be undone. A Pro subscription bought in the iOS app keeps billing until you cancel it in the App Store."))) return;
+                    if (!confirm(PRO_FOR_EVERYONE ? t("Delete your account and everything in it? This can't be undone.") : t("Delete your account and everything in it? This can't be undone. A Pro subscription bought in the iOS app keeps billing until you cancel it in the App Store."))) return;
                     await deleteAccount();
                     await signOut();
                   }}
@@ -115,6 +115,24 @@ export default function SettingsPage() {
               {t("Privacy Policy")}
             </a>
           </Section>
+
+          {!guest && (
+            <Section title={t("AI")}>
+              <label className="flex items-center justify-between gap-4">
+                <span className="text-body text-ink">{t("Summaries, tags and grouping")}</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={aiConsent === true}
+                  onChange={(e) => setAiConsent(e.target.checked).catch(() => showToast(t("Couldn't save that. Try again.")))}
+                  className="h-5 w-5 flex-none accent-[var(--color-signal)]"
+                />
+              </label>
+              <p className="text-meta text-ink/60">
+                {t("When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.")}
+              </p>
+            </Section>
+          )}
 
           <Section title={t("Your library")}>
             <p className="text-body text-ink">

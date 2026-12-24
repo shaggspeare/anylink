@@ -9,13 +9,16 @@ public actor MockAPI: AnyLinkAPI {
     private var nextError: AppError?
     private let latency: Bool
     private var displayName: String?
+    /// Allowed unless told otherwise, so mock builds and UI tests start past the question.
+    private var aiConsent: Bool?
     /// The account's plan, "pro" or "free". A purchase sets it (`ProStore` without a backend).
     public private(set) var plan: String
 
     public init(links: [LinkItem], trashed: [LinkItem], collections: [LinkCollection], crawlLines: [String: [String]] = [:],
-                latency: Bool = true, plan: String = "pro") {
+                latency: Bool = true, plan: String = "pro", aiConsent: Bool? = true) {
         self.links = links; self.trashed = trashed; self.collections = collections; self.crawlLines = crawlLines; self.latency = latency
         self.plan = plan
+        self.aiConsent = aiConsent
     }
 
     public func failNext(_ error: AppError) { nextError = error }
@@ -134,7 +137,7 @@ public actor MockAPI: AnyLinkAPI {
     public func library(since: Date?) async throws -> LibrarySnapshot {
         try maybeThrow()
         // Pro unless told otherwise: the mock shares and sets price alerts without asking either way.
-        return LibrarySnapshot(links: links, trashed: trashed, collections: collections, displayName: displayName, plan: plan)
+        return LibrarySnapshot(links: links, trashed: trashed, collections: collections, displayName: displayName, plan: plan, aiConsent: aiConsent)
     }
 
     /// Merged the way the server merges (`LibraryRules.union`), except that new links keep the phone's ids.
@@ -263,6 +266,12 @@ public actor MockAPI: AnyLinkAPI {
         return collections[i].shareToken
     }
 
+    public func setAIConsent(_ allowed: Bool) async throws -> Bool {
+        try maybeThrow(); await delay()
+        aiConsent = allowed
+        return allowed
+    }
+
     public func setDisplayName(_ name: String) async throws -> String? {
         try maybeThrow(); await delay()
         let clean = String(name.trimmingCharacters(in: .whitespaces).prefix(40))
@@ -360,7 +369,7 @@ public actor MockAPI: AnyLinkAPI {
 
     public nonisolated func logSignal(_ signal: Signal) async {}
 
-    public func deleteAccount() async throws {
+    public func deleteAccount(appleCode: String?) async throws {
         try maybeThrow()
         links = []; trashed = []; collections = []
     }

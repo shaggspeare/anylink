@@ -35,6 +35,8 @@ public enum SheetRoute: Hashable, Identifiable, Sendable {
     case signIn
     /// Buying Pro (S19): Settings, and every Pro refusal (`LibraryStore.onProRequired`).
     case paywall
+    /// Whether their saves may go to Anthropic.
+    case aiConsent
     public var id: Self { self }
 }
 

@@ -652,5 +652,16 @@
   "Image copied. Paste it anywhere.": "画像をコピーしました。どこにでも貼り付けられます。",
   "Couldn't copy the image": "画像をコピーできませんでした",
   "Copy image": "画像をコピー",
-  "Text read from the image": "画像から読み取ったテキスト"
+  "Text read from the image": "画像から読み取ったテキスト",
+  "Delete your account and everything in it? This can't be undone.": "アカウントとその中のすべてを削除しますか？この操作は取り消せません。",
+  "Let AI read your saves?": "保存した内容をAIに読ませますか？",
+  "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLinkは、AnthropicのAIサービス「Claude」を使って、要約の作成、タグの提案、リンクのコレクション分けを行います。",
+  "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "許可すると、保存したページのテキストと保存した画像をAnthropicに送信します。読み込んだリンクをグループ分けするときは、タイトル、サイト、フォルダ、チャットの文章と、質問へのあなたの回答も送信します。メモとアカウント情報は送信されません。Anthropicがこのデータをモデルの学習に使うことはありません。",
+  "AnyLink works without it, and you can change this in Settings.": "許可しなくてもAnyLinkは使えます。この設定はあとから「設定」で変更できます。",
+  "Allow": "許可",
+  "Don't allow": "許可しない",
+  "Couldn't save that. Try again.": "保存できませんでした。もう一度お試しください。",
+  "AI": "AI",
+  "Summaries, tags and grouping": "要約、タグ、グループ分け",
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "オンにすると、プライバシーポリシーに記載のとおり、保存した内容をAnthropicに送信します。オフのときは、Anthropicには何も送信されません。"
 }

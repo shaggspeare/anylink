@@ -249,9 +249,10 @@ actor FakeSigner: AppAttesting {
 
         #expect(results.map(\.collection.name) == ["Rust"])
         #expect(results.first?.linkIds == ["a"])
-        struct Sent: Decodable { let priorities: GroupingPriorities; let links: [[String: String]] }
+        struct Sent: Decodable { let priorities: GroupingPriorities; let links: [[String: String]]; let ai: Bool }
         let sent = try JSONDecoder().decode(Sent.self, from: try #require(RouteStub.sent(to: "/api/v1/local/group").first).body)
         #expect(sent.priorities.focus == "rust")
+        #expect(sent.ai)
         #expect(sent.links == [["id": "a", "title": "Title a", "domain": "a.example", "note": "Bar/Rust"]])
     }
 

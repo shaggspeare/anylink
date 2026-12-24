@@ -19,6 +19,9 @@ public final class LocalAPI: AnyLinkAPI {
     let services: LocalServices?
     /// Opens share links someone sent: reading one needs no account.
     let shared: (any AnyLinkAPI)?
+    /// Holds the answer about AI, which belongs to this device as the library does.
+    let defaults: UserDefaults
+    private static let aiConsentKey = "localAIConsent"
     /// Runs after a background read filled in a link, so the app can show it.
     public var onChange: (@MainActor () -> Void)?
     /// Pages being read in the background; tests await it.
@@ -26,8 +29,10 @@ public final class LocalAPI: AnyLinkAPI {
 
     /// `crawler`, `services` and `shared` are nil without a backend: pages aren't read, imported links aren't checked,
     /// and grouping falls back to `LibraryRules.metadataGroups`.
-    public init(store: LocalStore, crawler: Crawl?, services: LocalServices? = nil, shared: (any AnyLinkAPI)? = nil) {
+    public init(store: LocalStore, crawler: Crawl?, services: LocalServices? = nil, shared: (any AnyLinkAPI)? = nil,
+                defaults: UserDefaults = .standard) {
         self.store = store; self.crawler = crawler; self.services = services; self.shared = shared
+        self.defaults = defaults
     }
 
     // MARK: - Reading
@@ -48,7 +53,14 @@ public final class LocalAPI: AnyLinkAPI {
         // libraries stutter.
         let all = store.links()
         return LibrarySnapshot(links: all.filter { $0.deleted != true }, trashed: all.filter { $0.deleted == true },
-                               collections: [Self.inbox] + store.collections())
+                               collections: [Self.inbox] + store.collections(), aiConsent: aiConsent)
+    }
+
+    private var aiConsent: Bool? { defaults.object(forKey: Self.aiConsentKey) as? Bool }
+
+    public func setAIConsent(_ allowed: Bool) async throws -> Bool {
+        defaults.set(allowed, forKey: Self.aiConsentKey)
+        return allowed
     }
 
     public func crawl(_ url: URL) async -> AsyncThrowingStream<CrawlEvent, Error> {
@@ -230,10 +242,11 @@ public final class LocalAPI: AnyLinkAPI {
             .sorted { ($0.createdAt, $0.url) < ($1.createdAt, $1.url) }
     }
 
-    /// The server's AI grouping. When it can't answer (offline, its daily cap), folders and domains still group.
+    /// The server's AI grouping, if they allowed it. Without that, or when it can't answer (offline, its daily cap),
+    /// folders and domains still group, on this device.
     public func groupInbox(_ priorities: GroupingPriorities) async throws -> [GroupedResult] {
         let inbox = store.links().filter { $0.collectionId == Self.inbox.id && $0.deleted != true && $0.archived != true }
-        let grouped: [GroupedResult]? = if let services { try? await services.group(inbox, priorities: priorities) } else { nil }
+        let grouped: [GroupedResult]? = if aiConsent == true, let services { try? await services.group(inbox, priorities: priorities) } else { nil }
         let results = grouped ?? LibraryRules.metadataGroups(inbox, priorities: priorities)
         for r in results {
             store.save([r.collection])
@@ -248,7 +261,7 @@ public final class LocalAPI: AnyLinkAPI {
     public func setShared(_ id: LinkCollection.ID, _ shared: Bool) async throws -> String? { throw AppError.proRequired }
     public func setPriceAlert(_ id: LinkItem.ID, threshold: Double, currency: String) async throws { throw AppError.proRequired }
     /// Settings hides Delete account without an account.
-    public func deleteAccount() async throws { throw AppError.server(501) }
+    public func deleteAccount(appleCode: String?) async throws { throw AppError.server(501) }
 
     // MARK: - Reading pages in the background
 

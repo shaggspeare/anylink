@@ -744,5 +744,16 @@
   "Image copied. Paste it anywhere.": "Immagine copiata. Incollala dove vuoi.",
   "Couldn't copy the image": "Impossibile copiare l'immagine",
   "Copy image": "Copia immagine",
-  "Text read from the image": "Testo letto dall'immagine"
+  "Text read from the image": "Testo letto dall'immagine",
+  "Delete your account and everything in it? This can't be undone.": "Eliminare il tuo account e tutto ciò che contiene? Non si può annullare.",
+  "Let AI read your saves?": "Vuoi che l’IA legga ciò che salvi?",
+  "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink usa Claude, un servizio di IA di Anthropic, per scrivere riassunti, suggerire tag e raggruppare i link in raccolte.",
+  "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "Se lo consenti, inviamo ad Anthropic il testo delle pagine e le immagini che salvi. Quando raggruppi i link importati, inviamo anche titoli, siti, cartelle e testo delle chat, oltre alle tue risposte alle nostre domande. Le tue note e i dati dell’account non vengono inviati. Anthropic non addestra i suoi modelli con questi dati.",
+  "AnyLink works without it, and you can change this in Settings.": "AnyLink funziona anche senza, e puoi cambiare idea nelle Impostazioni.",
+  "Allow": "Consenti",
+  "Don't allow": "Non consentire",
+  "Couldn't save that. Try again.": "Impossibile salvare. Riprova.",
+  "AI": "IA",
+  "Summaries, tags and grouping": "Riassunti, tag e raggruppamento",
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Quando è attivo, AnyLink invia ciò che salvi ad Anthropic, come descritto nell’Informativa sulla privacy. Quando è disattivato, nulla viene inviato ad Anthropic."
 }

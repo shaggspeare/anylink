@@ -169,6 +169,9 @@ import Fixtures
         let pro = LibraryStore(api: MockAPI(links: [pending], trashed: [], collections: [], latency: false),
                                snapshot: LibrarySnapshot(links: [pending], trashed: [], collections: [], plan: "pro"))
         await pro.enrichIfPending("p")
+        #expect(pro.link("p")?.aiPending == true, "nothing goes to AI before they answer")
+        await pro.setAIConsent(true)
+        await pro.enrichIfPending("p")
         #expect(pro.link("p")?.aiPending == false)
     }
 }

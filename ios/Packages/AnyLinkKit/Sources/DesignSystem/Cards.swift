@@ -175,8 +175,8 @@ public struct SwipeCardStack<Item: Identifiable, Card: View>: View {
 
     public init(
         items: [Item],
-        rightStamp: @escaping (Item) -> String = { _ in "Keep" },
-        leftStamp: String = "Bin",
+        rightStamp: @escaping (Item) -> String = { _ in String(localized: "Keep") },
+        leftStamp: String = String(localized: "Bin"),
         showsButtons: Bool = true,
         onCommit: @escaping (Item, SwipeDirection) -> Void,
         @ViewBuilder card: @escaping (Item) -> Card

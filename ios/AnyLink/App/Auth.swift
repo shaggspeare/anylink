@@ -32,6 +32,11 @@ enum AuthService {
         try? await client?.session.accessToken
     }
 
+    /// Whether the account signs in with Apple, alone or beside another way in.
+    static var usesApple: Bool {
+        client?.currentUser?.identities?.contains { $0.provider == "apple" } ?? false
+    }
+
     static func isCallback(_ url: URL) -> Bool { url.scheme == redirect.scheme && url.host() == redirect.host() }
 
     /// Why the last email link didn't sign in, for the sign-in screens (UserDefaults, so every one of them sees it).
@@ -40,6 +45,6 @@ enum AuthService {
     /// A link only works on the iPhone that asked for it, for the newest request, and only once.
     static func linkFailure(_ error: Error) -> String {
         let reason = (error as? AuthError)?.message ?? error.localizedDescription
-        return "That link didn't work (\(reason)). If you just confirmed your email, sign in with your password; otherwise ask for a new link."
+        return String(localized: "That link didn't work (\(reason)). If you just confirmed your email, sign in with your password; otherwise ask for a new link.")
     }
 }

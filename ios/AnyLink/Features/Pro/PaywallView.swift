@@ -91,7 +91,7 @@ struct PaywallView: View {
         .onChange(of: pro.phase) { _, phase in
             guard phase == .done else { return }
             pro.phase = .idle
-            store.toasts.show("You're on Pro")
+            store.toasts.show(String(localized: "You're on Pro"))
             dismiss()
         }
         .sheet(item: $signingIn) { intent in

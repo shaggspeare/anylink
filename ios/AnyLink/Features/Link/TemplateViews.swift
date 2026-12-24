@@ -83,7 +83,7 @@ struct RecipeCard: View {
         }
     }
 
-    private func heading(_ title: String) -> some View {
+    private func heading(_ title: LocalizedStringKey) -> some View {
         Text(title).font(AL.Font.rowTitle).foregroundStyle(AL.ink).accessibilityAddTraits(.isHeader)
     }
 

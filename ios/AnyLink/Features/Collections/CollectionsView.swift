@@ -29,7 +29,7 @@ struct CollectionsView: View {
                                 CollectionCard(collection: c, linkCount: store.count(in: c.id), topLinks: Array(store.links(in: c.id).prefix(3)))
                             }
                             .buttonStyle(TilePressStyle())
-                            .accessibilityLabel("\(c.name), \(store.count(in: c.id).linkCount)\(c.shareToken == nil ? "" : ", shared")")
+                            .accessibilityLabel("\(c.name), \(store.count(in: c.id).linkCount)\(c.shareToken == nil ? "" : ", " + String(localized: "shared"))")
                             .accessibilityIdentifier("collection-\(c.id)")
                         }
                     }
@@ -185,7 +185,7 @@ struct CollectionsView: View {
         .padding(.top, 8)
     }
 
-    private func quietRow(_ title: String, detail: String? = nil, chevron: Bool = true, action: @escaping () -> Void) -> some View {
+    private func quietRow(_ title: LocalizedStringKey, detail: String? = nil, chevron: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
                 Text(title).foregroundStyle(AL.ink.opacity(AL.Ink.a75))
@@ -200,7 +200,7 @@ struct CollectionsView: View {
         .buttonStyle(.plain)
     }
 
-    private func sectionTitle(_ t: String) -> some View {
+    private func sectionTitle(_ t: LocalizedStringKey) -> some View {
         Text(t).font(AL.Font.title).tracking(-0.66).foregroundStyle(AL.ink).padding(.top, 8)
     }
 }
@@ -222,7 +222,7 @@ struct CollectionNameSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    ALField("Name", text: $name)
+                    ALField(String(localized: "Name"), text: $name)
                         .focused($nameFocused)
                         .submitLabel(.done)
                         .onSubmit(submit)

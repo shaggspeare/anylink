@@ -767,5 +767,16 @@
  "Image copied. Paste it anywhere.": "Зображення скопійовано. Вставте будь-де.",
  "Couldn't copy the image": "Не вдалося скопіювати зображення",
  "Copy image": "Копіювати зображення",
- "Text read from the image": "Текст, зчитаний із зображення"
+ "Text read from the image": "Текст, зчитаний із зображення",
+ "Delete your account and everything in it? This can't be undone.": "Видалити обліковий запис і все, що в ньому? Це не можна скасувати.",
+ "Let AI read your saves?": "Дозволити ШІ читати збережене?",
+ "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink використовує Claude — сервіс ШІ від Anthropic, — щоб писати підсумки, пропонувати теги й групувати посилання в колекції.",
+ "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "Якщо ви дозволите, ми надсилатимемо Anthropic текст сторінок і зображення, які ви зберігаєте. Коли ви групуєте імпортовані посилання, ми також надсилаємо їхні назви, сайти, папки й текст із чатів, а також ваші відповіді на наші запитання. Ваші нотатки й дані облікового запису не надсилаються. Anthropic не навчає свої моделі на цих даних.",
+ "AnyLink works without it, and you can change this in Settings.": "AnyLink працює і без цього, а змінити вибір можна в Налаштуваннях.",
+ "Allow": "Дозволити",
+ "Don't allow": "Не дозволяти",
+ "Couldn't save that. Try again.": "Не вдалося зберегти. Спробуйте ще раз.",
+ "AI": "ШІ",
+ "Summaries, tags and grouping": "Підсумки, теги й групування",
+ "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Коли це ввімкнено, AnyLink надсилає збережене до Anthropic, як описано в Політиці конфіденційності. Коли вимкнено, Anthropic не отримує нічого."
 }

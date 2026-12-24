@@ -721,5 +721,16 @@
   "Image copied. Paste it anywhere.": "Bild kopiert. Füge es überall ein.",
   "Couldn't copy the image": "Bild konnte nicht kopiert werden",
   "Copy image": "Bild kopieren",
-  "Text read from the image": "Aus dem Bild gelesener Text"
+  "Text read from the image": "Aus dem Bild gelesener Text",
+  "Delete your account and everything in it? This can't be undone.": "Deinen Account und alles darin löschen? Das lässt sich nicht rückgängig machen.",
+  "Let AI read your saves?": "Darf KI lesen, was du speicherst?",
+  "AnyLink uses Claude, an AI service from Anthropic, to write summaries, suggest tags and group links into collections.": "AnyLink nutzt Claude, einen KI-Dienst von Anthropic, um Zusammenfassungen zu schreiben, Tags vorzuschlagen und Links in Sammlungen zu gruppieren.",
+  "If you allow it, we send Anthropic the text of pages you save and the images you save. When you group imported links, we also send their titles, sites, folders and chat text, and your answers to our questions. Your notes and account details aren't sent. Anthropic doesn't train its models on this data.": "Wenn du es erlaubst, senden wir Anthropic den Text der Seiten und die Bilder, die du speicherst. Wenn du importierte Links gruppierst, senden wir auch deren Titel, Websites, Ordner und Chattexte sowie deine Antworten auf unsere Fragen. Deine Notizen und Kontodaten werden nicht gesendet. Anthropic trainiert seine Modelle nicht mit diesen Daten.",
+  "AnyLink works without it, and you can change this in Settings.": "AnyLink funktioniert auch ohne, und du kannst das in den Einstellungen ändern.",
+  "Allow": "Erlauben",
+  "Don't allow": "Nicht erlauben",
+  "Couldn't save that. Try again.": "Konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "AI": "KI",
+  "Summaries, tags and grouping": "Zusammenfassungen, Tags und Gruppierung",
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Wenn das an ist, sendet AnyLink, was du speicherst, an Anthropic, wie in der Datenschutzerklärung beschrieben. Wenn es aus ist, geht nichts an Anthropic."
 }

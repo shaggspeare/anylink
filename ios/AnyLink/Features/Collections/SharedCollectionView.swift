@@ -83,7 +83,7 @@ struct SharedCollectionView: View {
                     .foregroundStyle(AL.ink)
                     .accessibilityAddTraits(.isHeader)
             }
-            Text([c.links.count.linkCount, c.ownerName.map { "shared by \($0)" }].compactMap { $0 }.joined(separator: " · "))
+            Text([c.links.count.linkCount, c.ownerName.map { String(localized: "shared by \($0)") }].compactMap { $0 }.joined(separator: " · "))
                 .font(AL.Font.meta)
                 .foregroundStyle(AL.ink.opacity(AL.Ink.a55))
         }

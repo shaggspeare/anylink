@@ -75,7 +75,7 @@ struct HighlightableText: UIViewRepresentable {
         func textView(_ tv: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             let quote = selected(in: tv)
             guard !quote.isEmpty else { return UIMenu(children: suggestedActions) }
-            let highlight = UIAction(title: "Highlight", image: UIImage(systemName: "highlighter")) { [weak self, weak tv] _ in
+            let highlight = UIAction(title: String(localized: "Highlight"), image: UIImage(systemName: "highlighter")) { [weak self, weak tv] _ in
                 self?.parent.onHighlight(quote)
                 tv?.selectedRange = NSRange(location: 0, length: 0)
             }
