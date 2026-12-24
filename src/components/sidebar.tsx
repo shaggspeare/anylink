@@ -14,6 +14,7 @@ import { PasteHint } from "./paste-hint";
 import { ALL_COLLECTION_ID } from "@/lib/mock-data";
 import { searchLinks } from "@/lib/search";
 import { linkCount } from "@/lib/format";
+import { refusalText } from "@/lib/refusal";
 import { LINK_DRAG_TYPE } from "./card-mosaic";
 import { suggestThemes } from "@/lib/organize";
 import type { Collection } from "@/lib/types";
@@ -559,7 +560,7 @@ function CollectionRow({
       await deleteCollection(collection.id, true);
       if (pathname === `/collections/${collection.id}`) router.push("/app");
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("Couldn't delete this collection."));
+      setError(refusalText(err) ?? t("Couldn't delete this collection."));
     }
   };
 

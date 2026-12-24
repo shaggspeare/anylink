@@ -10,6 +10,7 @@ import type { CardSize, Collection, LinkItem } from "./types";
 import { noteTitle } from "./linkify";
 import { IMAGE_IDENTITY, NOTE_IDENTITY } from "./card-identity";
 import { isPro, isProRefusal, PRO_FOR_EVERYONE, proAware, type Plan } from "./plan";
+import { Refusal, refusalText } from "./refusal";
 import { AuthDialog } from "@/components/auth-panel";
 import { useT } from "@/i18n/client";
 import { ProDialog } from "@/components/pro-dialog";
@@ -102,6 +103,9 @@ type Toast = { message: string; undo?: () => void; key: number };
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
+/** The biggest image file that reaches the server: Vercel stops a request at 4.5 MB. */
+const MAX_IMAGE_BYTES = 4_400_000;
+
 /** Saves a guest can make before being asked to create an account. */
 export const GUEST_LIMIT = 2;
 const GUEST_KEY = "anylink:guest";
@@ -136,20 +140,23 @@ const LOCAL_ACTIONS = new Proxy(
       status: "ready",
       createdAt: now(),
     }),
-    createImage: async (dataUrl, collectionId = "", caption) => ({
-      ...IMAGE_IDENTITY,
-      id: nextId("guest"),
-      url: dataUrl,
-      heroImage: dataUrl,
-      title: caption?.trim() || "Image",
-      excerpt: "",
-      contentType: "image",
-      collectionId,
-      tags: [],
-      size: "M",
-      status: "ready",
-      createdAt: now(),
-    }),
+    createImage: async (image, collectionId = "", caption) => {
+      const dataUrl = typeof image === "string" ? image : await readAsDataUrl(image);
+      return {
+        ...IMAGE_IDENTITY,
+        id: nextId("guest"),
+        url: dataUrl,
+        heroImage: dataUrl,
+        title: caption?.trim() || "Image",
+        excerpt: "",
+        contentType: "image",
+        collectionId,
+        tags: [],
+        size: "M",
+        status: "ready",
+        createdAt: now(),
+      };
+    },
     createCollection: async (name, color, icon) => ({ id: nextId("guest"), name, color, icon: icon ?? undefined }),
     createSmartCollection: async (query, name) => ({
       id: nextId("guest"),
@@ -167,7 +174,7 @@ const LOCAL_ACTIONS = new Proxy(
   { get: (target, key) => target[key as keyof typeof target] ?? (async () => undefined) }
 ) as unknown as typeof actions;
 
-function readAsDataUrl(file: File): Promise<string> {
+function readAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);
@@ -282,7 +289,7 @@ export function LibraryProvider({
           l.contentType === "note"
             ? await actions.createNote(l.excerpt, collectionId)
             : l.contentType === "image"
-              ? await actions.createImage(l.url, collectionId, l.title)
+              ? await actions.createImage(await (await fetch(l.url)).blob(), collectionId, l.title)
               : await actions.createLink({ ...l, collectionId })
         );
       }
@@ -329,7 +336,8 @@ export function LibraryProvider({
       },
       addImage: async (file, collectionId, caption) => {
         if (guestFull) throw guestLimitHit();
-        const image = await api.createImage(await readAsDataUrl(file), collectionId, caption);
+        if (file.size > MAX_IMAGE_BYTES) throw new Refusal(t("That image is too large ({max} MB max).", { max: 4 }));
+        const image = await api.createImage(file, collectionId, caption);
         setLinks((prev) => [image, ...prev]);
         return image;
       },
@@ -337,7 +345,7 @@ export function LibraryProvider({
         if (!text.trim()) return;
         const title = noteTitle(text.trim());
         setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, title, excerpt: text.trim() } : l)));
-        api.setNoteText(id, text).catch(() => setToast({ message: "Couldn't save the note. Try again.", key: Date.now() }));
+        api.setNoteText(id, text).catch((err) => setToast({ message: refusalText(err) ?? t("Couldn't save the note."), key: Date.now() }));
       },
       setLinkSize: (id, size) => {
         setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, size } : l)));
@@ -432,8 +440,8 @@ export function LibraryProvider({
           }
           setLinks((prev) => prev.map((l) => l.id === id && !l.archived ? { ...l, pinned } : l));
           setToast({ message: pinned ? t("Pinned to top") : t("Unpinned"), key: Date.now() });
-        } catch {
-          setToast({ message: t("Couldn't update the pin. Try again."), key: Date.now() });
+        } catch (err) {
+          setToast({ message: refusalText(err) ?? t("Couldn't update the pin. Try again."), key: Date.now() });
         } finally {
           pinPending.current = false;
         }
@@ -628,7 +636,7 @@ export function LibraryProvider({
   );
   function guestLimitHit() {
     setSignUpOpen(true);
-    return new Error(t("Create a free account to save more."));
+    return new Refusal(t("Create a free account to save more."));
   }
 
   useEffect(() => {
@@ -645,9 +653,9 @@ export function LibraryProvider({
         <div
           key={toast.key}
           role="status"
-          className="fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-sm items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-body text-on-ink shadow-[var(--shadow-popover)] lg:bottom-6"
+          className={`fixed inset-x-4 bottom-[calc(84px+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-sm items-center gap-3 rounded-full bg-ink py-2 pl-5 ${toast.undo ? "pr-2" : "pr-5"} text-body text-on-ink shadow-[var(--shadow-popover)] lg:bottom-6`}
         >
-          <span className="min-w-0 flex-1 truncate">{toast.message}</span>
+          <span className="line-clamp-3 min-w-0 flex-1 break-words">{toast.message}</span>
           {toast.undo && (
             <button
               type="button"

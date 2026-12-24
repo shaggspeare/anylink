@@ -1,6 +1,8 @@
 import sharp from "sharp";
+import { getT } from "@/i18n/server";
 import { supabaseAdmin, HERO_IMAGES_BUCKET } from "./client";
 import { USER_AGENT } from "../crawler/fetch-page";
+import { Refusal } from "../refusal";
 
 const MAX_DOWNLOAD_BYTES = 8 * 1024 * 1024;
 const MAX_WIDTH = 1600;
@@ -74,7 +76,8 @@ export type StoredImage = {
  * ponytail: the bucket is public — unguessable uuid URLs, nothing more. Private bucket +
  * signed URLs when screenshots of sensitive things become a real concern. */
 export async function uploadImage(bytes: Buffer, linkId: string): Promise<StoredImage> {
-  if (bytes.byteLength > MAX_UPLOAD_BYTES) throw new Error("That image is too large (25 MB max).");
+  const t = await getT();
+  if (bytes.byteLength > MAX_UPLOAD_BYTES) throw new Refusal(t("That image is too large ({max} MB max).", { max: 25 }));
   let webp: Buffer;
   let format: string | undefined;
   try {
@@ -86,11 +89,11 @@ export async function uploadImage(bytes: Buffer, linkId: string): Promise<Stored
       .webp({ quality: 86 })
       .toBuffer();
   } catch {
-    throw new Error("That file isn't an image we can read.");
+    throw new Refusal(t("That file isn't an image we can read."));
   }
   const bucket = supabaseAdmin.storage.from(HERO_IMAGES_BUCKET);
   const { error } = await bucket.upload(`${linkId}.webp`, webp, { contentType: "image/webp", upsert: true });
-  if (error) throw new Error("Couldn't store the image. Try again.");
+  if (error) throw new Refusal(t("Couldn't store the image. Try again."));
   const preview = bucket.getPublicUrl(`${linkId}.webp`).data.publicUrl;
 
   const ext = format && ORIGINAL_EXT[format];

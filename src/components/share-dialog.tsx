@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLibrary } from "@/lib/store";
 import { isPro } from "@/lib/plan";
+import { refusalText } from "@/lib/refusal";
 import type { Collection } from "@/lib/types";
 import { useT } from "@/i18n/client";
 
@@ -22,7 +23,7 @@ export function ShareDialog({ collection, onClose }: { collection: Collection; o
     try {
       await setCollectionShared(collection.id, !url);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : t("Couldn't change sharing. Try again."));
+      showToast(refusalText(e) ?? t("Couldn't change sharing. Try again."));
     } finally {
       setBusy(false);
     }
@@ -43,7 +44,7 @@ export function ShareDialog({ collection, onClose }: { collection: Collection; o
       role="dialog"
       aria-modal="true"
       aria-label={t("Share {name}", { name: collection.name })}
-      className="fixed inset-0 z-[70] grid items-end sm:place-items-center sm:p-4"
+      className="fixed inset-0 z-[55] grid items-end sm:place-items-center sm:p-4"
       style={{ background: "rgba(13,14,16,.42)", backdropFilter: "blur(6px)" }}
       onClick={close}
       onKeyDown={(e) => e.key === "Escape" && close()}

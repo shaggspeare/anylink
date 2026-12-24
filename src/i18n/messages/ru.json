@@ -778,5 +778,8 @@
  "Couldn't save that. Try again.": "Не удалось сохранить. Попробуйте ещё раз.",
  "AI": "ИИ",
  "Summaries, tags and grouping": "Пересказы, теги и группировка",
- "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Когда это включено, AnyLink отправляет сохранённое в Anthropic, как описано в Политике конфиденциальности. Когда выключено, Anthropic не получает ничего."
+ "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Когда это включено, AnyLink отправляет сохранённое в Anthropic, как описано в Политике конфиденциальности. Когда выключено, Anthropic не получает ничего.",
+ "That image is too large ({max} MB max).": "Изображение слишком большое (максимум {max} МБ).",
+ "That file isn't an image we can read.": "Мы не можем прочитать этот файл как изображение.",
+ "Couldn't store the image. Try again.": "Не удалось сохранить изображение. Попробуйте снова."
 }

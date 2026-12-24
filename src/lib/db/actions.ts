@@ -8,6 +8,7 @@ import { db } from "./client";
 import * as schema from "./schema";
 import { aiAllowed, crawlOptions, currentPlan, currentUserId } from "./current-user";
 import { isPro, PRO_REQUIRED } from "../plan";
+import { Refusal } from "../refusal";
 import { reuploadHeroImage, deleteHeroImage, deleteStoredImages, uploadImage, copyStoredImage, downloadPreview } from "../storage/upload-hero-image";
 import { describeImage, type ImageDescription } from "../describe-image";
 import { supabaseAdmin } from "../storage/client";
@@ -288,8 +289,8 @@ function toItem(row: typeof schema.links.$inferSelect): LinkItem {
 
 async function cleanNoteText(text: unknown): Promise<string> {
   const t = await getT();
-  if (typeof text !== "string" || !text.trim()) throw new Error(t("A note needs some text."));
-  if (text.length > MAX_NOTE_CHARS) throw new Error(t("That note is too long."));
+  if (typeof text !== "string" || !text.trim()) throw new Refusal(t("A note needs some text."));
+  if (text.length > MAX_NOTE_CHARS) throw new Refusal(t("That note is too long."));
   return text.trim();
 }
 
@@ -336,11 +337,11 @@ function firstLine(text: string): string {
   return text.split("\n").map((l) => l.trim()).find(Boolean)?.slice(0, 120) ?? "";
 }
 
-/** Base64, not FormData: the iOS app reaches every action as a JSON array of arguments
- * (api/v1/actions), so one shape serves both clients. `text` is what the device already read off the
- * image (iOS runs Vision on save); the model's read replaces it when it answers. */
+/** The web sends the file itself: React turns away an action with over a million characters of text in its arguments,
+ * which in base64 is any image past 750 KB. The iOS app sends base64, as its arguments are JSON (api/v1/actions). `text`
+ * is what the device already read off the image (iOS runs Vision on save); the model's read replaces it when it answers. */
 export async function createImage(
-  base64: string,
+  image: Blob | string,
   collectionId?: string,
   caption?: string,
   source = "manual",
@@ -348,8 +349,9 @@ export async function createImage(
 ): Promise<LinkItem> {
   const uid = await currentUserId();
   const t = await getT();
-  if (typeof base64 !== "string" || !base64) throw new Error(t("No image to save."));
-  const bytes = Buffer.from(base64.replace(/^data:[^,]*,/, ""), "base64");
+  if (!(image instanceof Blob) && (typeof image !== "string" || !image)) throw new Refusal(t("No image to save."));
+  const bytes =
+    image instanceof Blob ? Buffer.from(await image.arrayBuffer()) : Buffer.from(image.replace(/^data:[^,]*,/, ""), "base64");
   const ocr = typeof text === "string" ? text.trim().slice(0, 4_000) : "";
   const given = caption?.trim() ?? "";
   const title = given || firstLine(ocr) || "Image";
@@ -460,7 +462,7 @@ export async function setPinned(id: string, pinned: boolean): Promise<{ ok: bool
       .where(and(eq(schema.links.id, id), eq(schema.links.userId, uid))).for("update");
     if (!link || (pinned && (link.deletedAt || link.archivedAt))) {
       const t = await getT();
-      throw new Error(t("This link is no longer in your library."));
+      throw new Refusal(t("This link is no longer in your library."));
     }
     if (pinned && !link.pinned) {
       const existing = await tx.select({ id: schema.links.id }).from(schema.links)
@@ -566,14 +568,14 @@ export async function deleteCollection(id: string): Promise<{ trashedIds: string
     .where(and(eq(schema.collections.id, id), eq(schema.collections.userId, uid)));
   if (!collection) return { trashedIds: [] };
   const t = await getT();
-  if (collection.isInbox) throw new Error(t("The inbox can't be deleted."));
+  if (collection.isInbox) throw new Refusal(t("The inbox can't be deleted."));
 
   if (!collection.isSmart) {
     const [inbox] = await db
       .select({ id: schema.collections.id })
       .from(schema.collections)
       .where(and(eq(schema.collections.userId, uid), eq(schema.collections.isInbox, true)));
-    if (!inbox) throw new Error(t("No Unsorted collection to move the links into."));
+    if (!inbox) throw new Refusal(t("No Unsorted collection to move the links into."));
     await db
       .update(schema.links)
       .set({ collectionId: inbox.id, updatedAt: new Date() })
@@ -610,7 +612,7 @@ export async function setCollectionShared(
     )
     .returning({ shareToken: schema.collections.shareToken });
   const t = await getT();
-  if (!row) throw new Error(t("Only your own collections can be shared — not Unsorted or a filter."));
+  if (!row) throw new Refusal(t("Only your own collections can be shared — not Unsorted or a filter."));
   return { shareToken: row.shareToken };
 }
 
@@ -640,10 +642,10 @@ export async function saveFromShare(
   const uid = await currentUserId();
   const shared = await sharedCollectionRows(token);
   const t = await getT();
-  if (!shared) throw new Error(t("This collection isn't shared any more."));
+  if (!shared) throw new Refusal(t("This collection isn't shared any more."));
   const wanted = Array.isArray(linkIds) ? new Set(linkIds) : null;
   const rows = wanted ? shared.rows.filter((r) => wanted.has(r.id)) : shared.rows;
-  if (wanted && rows.length === 0) throw new Error(t("That link isn't in this collection any more."));
+  if (wanted && rows.length === 0) throw new Refusal(t("That link isn't in this collection any more."));
 
   let collection: Collection | undefined;
   if (!wanted) {
@@ -858,7 +860,7 @@ export async function uploadLibrary(upload: { collections: UploadedCollection[];
   if (!isPro(await currentPlan())) return PRO_REQUIRED;
   if (!Array.isArray(upload?.links) || upload.links.length > UPLOAD_BATCH) {
     const t = await getT();
-    throw new Error(t("Send up to {count} links at a time.", { count: UPLOAD_BATCH }));
+    throw new Refusal(t("Send up to {count} links at a time.", { count: UPLOAD_BATCH }));
   }
   const items = upload.links.map(cleanUploadedLink);
   const inboxId = await ensureInbox();

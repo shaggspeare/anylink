@@ -778,5 +778,8 @@
  "Couldn't save that. Try again.": "Не вдалося зберегти. Спробуйте ще раз.",
  "AI": "ШІ",
  "Summaries, tags and grouping": "Підсумки, теги й групування",
- "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Коли це ввімкнено, AnyLink надсилає збережене до Anthropic, як описано в Політиці конфіденційності. Коли вимкнено, Anthropic не отримує нічого."
+ "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Коли це ввімкнено, AnyLink надсилає збережене до Anthropic, як описано в Політиці конфіденційності. Коли вимкнено, Anthropic не отримує нічого.",
+ "That image is too large ({max} MB max).": "Зображення завелике (максимум {max} МБ).",
+ "That file isn't an image we can read.": "Ми не можемо прочитати цей файл як зображення.",
+ "Couldn't store the image. Try again.": "Не вдалося зберегти зображення. Спробуйте ще раз."
 }

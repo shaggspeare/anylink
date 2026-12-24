@@ -5,6 +5,7 @@ import { Icon } from "@/components/icon";
 import { useLibrary } from "@/lib/store";
 import { useT } from "@/i18n/client";
 import { linkify } from "@/lib/linkify";
+import { refusalText } from "@/lib/refusal";
 import type { Collection } from "@/lib/types";
 
 const FIELD_STYLE = { borderColor: "rgb(var(--ink-rgb) / 0.16)", background: "rgb(var(--ink-rgb) / 0.05)" };
@@ -31,7 +32,7 @@ export function NoteComposer({ initialText = "", collectionId, setCollectionId, 
       await addNote(text, collectionId);
       onSaved();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t("Couldn't save the note."));
+      showToast(refusalText(err) ?? t("Couldn't save the note."));
       setSaving(false);
     }
   };
@@ -119,7 +120,7 @@ export function ImageComposer({ initialFile, collectionId, setCollectionId, onSa
       await addImage(file, collectionId, caption);
       onSaved();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t("Couldn't save the image."));
+      showToast(refusalText(err) ?? t("Couldn't save the image."));
       setSaving(false);
     }
   };

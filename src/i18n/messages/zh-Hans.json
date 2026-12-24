@@ -663,5 +663,8 @@
   "Couldn't save that. Try again.": "无法保存，请重试。",
   "AI": "AI",
   "Summaries, tags and grouping": "摘要、标签和分组",
-  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "开启时，AnyLink 会按照隐私政策所述，将你保存的内容发送给 Anthropic。关闭时，不会向 Anthropic 发送任何内容。"
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "开启时，AnyLink 会按照隐私政策所述，将你保存的内容发送给 Anthropic。关闭时，不会向 Anthropic 发送任何内容。",
+  "That image is too large ({max} MB max).": "图片太大了（最大 {max} MB）。",
+  "That file isn't an image we can read.": "该文件不是我们能读取的图片。",
+  "Couldn't store the image. Try again.": "无法保存图片。请重试。"
 }

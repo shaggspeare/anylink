@@ -663,5 +663,8 @@
   "Couldn't save that. Try again.": "保存できませんでした。もう一度お試しください。",
   "AI": "AI",
   "Summaries, tags and grouping": "要約、タグ、グループ分け",
-  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "オンにすると、プライバシーポリシーに記載のとおり、保存した内容をAnthropicに送信します。オフのときは、Anthropicには何も送信されません。"
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "オンにすると、プライバシーポリシーに記載のとおり、保存した内容をAnthropicに送信します。オフのときは、Anthropicには何も送信されません。",
+  "That image is too large ({max} MB max).": "画像が大きすぎます（最大 {max} MB）。",
+  "That file isn't an image we can read.": "このファイルは読み込める画像ではありません。",
+  "Couldn't store the image. Try again.": "画像を保存できませんでした。もう一度お試しください。"
 }

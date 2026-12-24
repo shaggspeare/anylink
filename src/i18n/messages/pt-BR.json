@@ -755,5 +755,8 @@
   "Couldn't save that. Try again.": "Não foi possível salvar. Tente de novo.",
   "AI": "IA",
   "Summaries, tags and grouping": "Resumos, tags e agrupamento",
-  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Quando ativado, o AnyLink envia o que você salva à Anthropic, como descreve a Política de Privacidade. Quando desativado, nada vai para a Anthropic."
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Quando ativado, o AnyLink envia o que você salva à Anthropic, como descreve a Política de Privacidade. Quando desativado, nada vai para a Anthropic.",
+  "That image is too large ({max} MB max).": "Essa imagem é grande demais (máx. {max} MB).",
+  "That file isn't an image we can read.": "Esse arquivo não é uma imagem que conseguimos ler.",
+  "Couldn't store the image. Try again.": "Não foi possível salvar a imagem. Tente novamente."
 }

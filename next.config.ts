@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
     "/api/v1/billing/apple": ["./src/lib/billing/apple-roots/*.cer"],
     "/api/billing/apple/notifications": ["./src/lib/billing/apple-roots/*.cer"],
   },
-  // createImage takes the file as base64 in the action body (1 MB by default).
+  // createImage takes the file in the action body (1 MB by default).
   experimental: {
     serverActions: { bodySizeLimit: "36mb" },
   },

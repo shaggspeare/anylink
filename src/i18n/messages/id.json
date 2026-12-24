@@ -663,5 +663,8 @@
   "Couldn't save that. Try again.": "Tidak bisa menyimpan. Coba lagi.",
   "AI": "AI",
   "Summaries, tags and grouping": "Ringkasan, tag, dan pengelompokan",
-  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Saat aktif, AnyLink mengirim yang kamu simpan ke Anthropic, seperti dijelaskan di Kebijakan Privasi. Saat nonaktif, tidak ada yang dikirim ke Anthropic."
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Saat aktif, AnyLink mengirim yang kamu simpan ke Anthropic, seperti dijelaskan di Kebijakan Privasi. Saat nonaktif, tidak ada yang dikirim ke Anthropic.",
+  "That image is too large ({max} MB max).": "Gambar itu terlalu besar (maks. {max} MB).",
+  "That file isn't an image we can read.": "File itu bukan gambar yang bisa kami baca.",
+  "Couldn't store the image. Try again.": "Tidak dapat menyimpan gambar. Coba lagi."
 }

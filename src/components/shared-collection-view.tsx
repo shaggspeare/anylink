@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLibrary } from "@/lib/store";
 import { linkCount } from "@/lib/format";
+import { refusalText } from "@/lib/refusal";
 import { AmbientOrbs } from "@/components/ambient-orbs";
 import { CollectionMarker } from "@/components/collection-marker";
 import { HeroArt } from "@/components/card";
@@ -40,7 +41,7 @@ export function SharedCollectionView({ token, shared, iOS }: { token: string; sh
           : t("Saved to {name}", { name: inbox?.name ?? t("Unsorted") })
       );
     } catch (e) {
-      showToast(e instanceof Error ? e.message : t("Couldn't save. Try again."));
+      showToast(refusalText(e) ?? t("Couldn't save. Try again."));
     } finally {
       setBusy(false);
     }

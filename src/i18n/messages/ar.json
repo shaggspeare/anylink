@@ -824,5 +824,8 @@
   "Couldn't save that. Try again.": "تعذّر الحفظ. حاول مرة أخرى.",
   "AI": "الذكاء الاصطناعي",
   "Summaries, tags and grouping": "الملخصات والوسوم والتجميع",
-  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "عند التفعيل، يرسل AnyLink ما تحفظه إلى Anthropic كما توضح سياسة الخصوصية. وعند الإيقاف، لا يُرسل أي شيء إلى Anthropic."
+  "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "عند التفعيل، يرسل AnyLink ما تحفظه إلى Anthropic كما توضح سياسة الخصوصية. وعند الإيقاف، لا يُرسل أي شيء إلى Anthropic.",
+  "That image is too large ({max} MB max).": "هذه الصورة كبيرة جدًا (الحد الأقصى {max} ميغابايت).",
+  "That file isn't an image we can read.": "هذا الملف ليس صورة يمكننا قراءتها.",
+  "Couldn't store the image. Try again.": "تعذّر حفظ الصورة. حاول مرة أخرى."
 }

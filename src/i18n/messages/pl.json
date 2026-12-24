@@ -778,5 +778,8 @@
  "Couldn't save that. Try again.": "Nie udało się zapisać. Spróbuj ponownie.",
  "AI": "AI",
  "Summaries, tags and grouping": "Podsumowania, tagi i grupowanie",
- "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Gdy to jest włączone, AnyLink wysyła to, co zapisujesz, do Anthropic, zgodnie z Polityką prywatności. Gdy jest wyłączone, nic nie trafia do Anthropic."
+ "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic.": "Gdy to jest włączone, AnyLink wysyła to, co zapisujesz, do Anthropic, zgodnie z Polityką prywatności. Gdy jest wyłączone, nic nie trafia do Anthropic.",
+ "That image is too large ({max} MB max).": "Ten obraz jest za duży (maks. {max} MB).",
+ "That file isn't an image we can read.": "Ten plik nie jest obrazem, który możemy odczytać.",
+ "Couldn't store the image. Try again.": "Nie udało się zapisać obrazu. Spróbuj ponownie."
 }
