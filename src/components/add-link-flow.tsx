@@ -7,6 +7,7 @@ import { useLibrary } from "@/lib/store";
 import { msg } from "@/i18n/translate";
 import { useT } from "@/i18n/client";
 import { suggestTags } from "@/lib/organize";
+import { refusalText } from "@/lib/refusal";
 import type { CrawlResult, CrawlStep } from "@/lib/crawler";
 import { failureFor, type CrawlFailure } from "@/lib/crawler/url";
 import { CARD_SIZES, type CardSize, type Collection } from "@/lib/types";
@@ -236,8 +237,8 @@ export function AddLinkFlow() {
       size,
       product: crawled?.product,
       templateData: crawled?.templateData,
-    }).then(handleClose, () => {
-      showToast(t("Couldn't save. Try again."));
+    }).then(handleClose, (err) => {
+      showToast(refusalText(err) ?? t("Couldn't save. Try again."));
       setSaving(false);
     });
   };
@@ -548,7 +549,7 @@ function ReadyForm({
         {failed && (
           <div className="rounded-[14px] px-4 py-3 text-[12.5px] text-ink/55" style={{ background: "rgba(255,90,31,.14)" }}>
             {result.reason === "rate-limited"
-              ? t("Too many previews. Sign in to keep going — or save this one with the title guessed from the link.")
+              ? t("Too many previews for now. You can still save this one, with the title guessed from the link.")
               : t("The page wouldn't open ({reason}) — the title is guessed from the link. Edit it and save; nothing else is needed.", { reason: result.reason })}
           </div>
         )}

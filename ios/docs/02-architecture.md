@@ -162,7 +162,7 @@ enum Route: Hashable {
 Two SwiftData stores in the App Group container, both owned by `Persistence`. Views never see `@Model` types.
 
 - **Which library**: `LibraryMode(signedIn:plan:)` in Store. Signed in with Pro → the server library. Anything else
-  (signed out, or signed in on Free) → the local library (ADR 0002, D28). `AppEnvironment.make(_:)` builds the
+  (signed out, or signed in on Free) → the local library (ADR 0002, ADR 0003, D28). `AppEnvironment.make(_:)` builds the
   environment for a mode; RootView swaps it when the mode changes.
 - **Upgrade and lapse** (`LibraryMove` in Store, run by RootView, D29). The stored `plan` is the plan of the library
   on screen, so it changes only once a move has finished.

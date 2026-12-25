@@ -28,6 +28,11 @@ public actor MockAPI: AnyLinkAPI {
         if let e = nextError { nextError = nil; throw e }
     }
 
+    /// A server library takes Pro: a free account's saves stay on the phone (docs/adr/0003).
+    private func requirePro() throws {
+        guard plan == "pro" else { throw AppError.proRequired }
+    }
+
     private func delay() async {
         guard latency else { return }
         try? await Task.sleep(for: .milliseconds(Int.random(in: 150...400)))
@@ -142,8 +147,7 @@ public actor MockAPI: AnyLinkAPI {
 
     /// Merged the way the server merges (`LibraryRules.union`), except that new links keep the phone's ids.
     public func uploadLibrary(_ upload: LibraryUpload) async throws {
-        try maybeThrow(); await delay()
-        guard plan == "pro" else { throw AppError.proRequired }
+        try maybeThrow(); await delay(); try requirePro()
         let known = Set((links + trashed).map(\.id))
         let (written, added) = LibraryRules.union(upload.links.map(\.item), collections: upload.collections, into: links + trashed,
                                                   collections: collections, inbox: inboxID, theirsWin: false)
@@ -165,7 +169,7 @@ public actor MockAPI: AnyLinkAPI {
     }
 
     public func createLink(_ draft: LinkDraft) async throws -> LinkItem {
-        try maybeThrow(); await delay()
+        try maybeThrow(); await delay(); try requirePro()
         let id = UUID().uuidString
         let cr = draft.crawl
         let link = LinkItem(
@@ -188,7 +192,7 @@ public actor MockAPI: AnyLinkAPI {
     }
 
     public func createNote(_ text: String, collectionId: LinkCollection.ID?) async throws -> LinkItem {
-        try maybeThrow(); await delay()
+        try maybeThrow(); await delay(); try requirePro()
         let link = LibraryRules.note(text, collectionId: collectionId ?? "unsorted")
         links.insert(link, at: 0)
         return link
@@ -196,7 +200,7 @@ public actor MockAPI: AnyLinkAPI {
 
     /// No upload in the mock: the card keeps showing the local file the store wrote.
     public func createImage(_ data: Data, collectionId: LinkCollection.ID?, caption: String?, text: String?) async throws -> LinkItem {
-        try maybeThrow(); await delay()
+        try maybeThrow(); await delay(); try requirePro()
         let link = LibraryRules.image(caption: caption, text: text, collectionId: collectionId ?? "unsorted")
         links.insert(link, at: 0)
         return link
@@ -253,7 +257,7 @@ public actor MockAPI: AnyLinkAPI {
     public func reorderCollections(_ ids: [LinkCollection.ID]) async throws { try maybeThrow() }
 
     public func createCollection(name: String, color: String, icon: String?) async throws -> LinkCollection {
-        try maybeThrow(); await delay()
+        try maybeThrow(); await delay(); try requirePro()
         let c = LinkCollection(id: UUID().uuidString, name: name, color: color, createdBy: "user", icon: icon)
         collections.append(c)
         return c
@@ -289,6 +293,7 @@ public actor MockAPI: AnyLinkAPI {
     }
 
     public func saveFromShare(token: String, linkIds: [LinkItem.ID]?) async throws -> SavedFromShare {
+        try requirePro()
         let saved = LibraryRules.copies(of: try await sharedCollection(token: token), linkIds: linkIds, inbox: inboxID)
         if let made = saved.collection { collections.append(made) }
         links.insert(contentsOf: saved.links, at: 0)
@@ -296,7 +301,7 @@ public actor MockAPI: AnyLinkAPI {
     }
 
     public func createFilter(name: String, query: String) async throws -> LinkCollection {
-        try maybeThrow(); await delay()
+        try maybeThrow(); await delay(); try requirePro()
         let c = LinkCollection(id: UUID().uuidString, name: name, color: "#7C8CFF", isSmart: true, smartQuery: query, createdBy: "user")
         collections.append(c)
         return c
@@ -349,7 +354,7 @@ public actor MockAPI: AnyLinkAPI {
     private var inboxID: String { collections.first { $0.isInbox == true }?.id ?? "unsorted" }
 
     public func importLinks(_ items: [ImportItem]) async throws -> ImportResult {
-        try maybeThrow(); await delay()
+        try maybeThrow(); await delay(); try requirePro()
         let added = LibraryRules.imported(items, existing: links + trashed, inbox: inboxID)
         links.append(contentsOf: added)
         return ImportResult(links: added, skipped: items.count - added.count)
@@ -357,7 +362,7 @@ public actor MockAPI: AnyLinkAPI {
 
     /// `LibraryRules.metadataGroups`, the web's fallback when the AI doesn't answer.
     public func groupInbox(_ priorities: GroupingPriorities) async throws -> [GroupedResult] {
-        try maybeThrow(); await delay()
+        try maybeThrow(); await delay(); try requirePro()
         let inbox = inboxID
         let results = LibraryRules.metadataGroups(links.filter { $0.collectionId == inbox }, priorities: priorities)
         for r in results {

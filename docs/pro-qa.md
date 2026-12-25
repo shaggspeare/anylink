@@ -5,27 +5,24 @@ Run this on the TestFlight build before submitting. With the setup done, it take
 Tick each box when it passes. When something fails, write down the device, the account and the time, so the Vercel
 logs can be matched.
 
-Sections 1 and 2 need Phase 3, the local library. Steps marked **Phase 5** need upgrade and lapse, which may not be
-built yet. Until they are, skip those steps and run the rest.
+Without Pro, people save on the iPhone only (`docs/adr/0003-without-pro-saves-stay-on-the-iphone.md`). iCloud sync is
+parked, so one iPhone, **A**, is enough. When it comes back, add its checks from this file at `fb4b4ae`.
 
 ## Before you start (about 15 minutes, the day before is fine)
 
 - [ ] Production runs the latest server code, every migration is applied, and Vercel has `APP_ATTEST_SECRET` and
       `APPLE_APP_ID` (`docs/auth-setup.md` step 7).
-- [ ] The CloudKit schema is deployed to Production (the checklist at the end). TestFlight builds use CloudKit's
-      production database, so iCloud sync fails without it.
-- [ ] Two devices, **A** and **B**, have the TestFlight build. Both are signed in to the same Apple Account, with
-      iCloud on. Delete any older AnyLink from both first.
+- [ ] **A** has the TestFlight build. Delete any older AnyLink from it first.
 - [ ] Purchases on **A** go to your sandbox tester, so a month lasts 5 minutes. TestFlight's own purchases renew only
       once a day. On A: Settings → your name → Media & Purchases → Sign Out, then Settings → Developer → Sandbox
-      Apple Account → sign in. iCloud stays signed in.
-- [ ] Three accounts made on the web with email and password, each confirmed: **QA-F** stays free, **QA-M** buys
-      monthly and then yearly, and **QA-L** buys lifetime. Plus-addresses such as `you+qa-m@…` work.
+      Apple Account → sign in.
+- [ ] Two accounts made on the web with email and password, each confirmed: **QA-F** stays free, and **QA-M** buys
+      monthly and then yearly. Plus-addresses such as `you+qa-m@…` work.
 - [ ] Five test links in a note on A: an article with an author (from the Guardian or BBC News, say), a YouTube video,
       a Vimeo video, a recipe page with a recipe card (BBC Good Food or Serious Eats), and a product page from a big
       shop.
-- [ ] A bookmarks file of about 50 links in Files on A. Export one from anylink.space → Settings → Bookmarks (HTML)
-      with your own account, or from Chrome.
+- [ ] A bookmarks file of about 50 links in Files on A. Export one from Chrome, or from anylink.space → Settings →
+      Bookmarks (HTML) with an account that has Pro.
 - [ ] A computer with Chrome, and the Supabase SQL Editor open on production for these read-only checks:
 
 ```sql
@@ -42,7 +39,7 @@ select url, count(*) from links where user_id = (select id from users where emai
 group by url having count(*) > 1;
 ```
 
-## 1. Free, on two devices (10 min)
+## 1. Free, on the iPhone (10 min)
 
 - [ ] On A, open AnyLink. The library opens, with no sign-in wall.
 - [ ] Add the article with **+**. It gets a title, an image and a reading time, without a summary or AI tags.
@@ -57,34 +54,35 @@ group by url having count(*) > 1;
 - [ ] Collections → Import links → the bookmarks file. The links group into collections, and the dead ones are
       listed. `check_count` and `group_count` have gone up.
 - [ ] Add the AnyLink widget to the Home Screen. It shows the latest saves.
-- [ ] Open AnyLink on B. Everything from A arrives soon after the app comes to the foreground, the photo included.
-      Move a link to another collection on B; A shows the move once it comes to the foreground.
-- [ ] On B, turn off iCloud for AnyLink (Settings → your name → iCloud). The app says sync is off, and still saves a
-      link. Turn iCloud back on.
+- [ ] Profile says "Stored on this iPhone", and that AnyLink Pro would keep the library in your account.
+- [ ] Sign in as QA-F, then sign out again. The toast says "Signed in. Without Pro, your library stays on this iPhone.",
+      nothing in the library changes, and QA-F has no links on the server.
 
 ## 2. What free can't do (5 min)
 
 - [ ] On A: turning on sharing for a collection, setting a price alert on the product, and Profile → Export library
       each open the paywall. Under Export, the footer reads "Export is a Pro feature."
 - [ ] Profile shows AnyLink Pro as "Free", and Sync with web as "Pro". Both open the paywall.
-- [ ] On the web as QA-F, save the five test links. Each gets a title, an image and a reading time, without AI tags,
-      and each link page has the generic layout and its upsell line.
-- [ ] Still as QA-F: the share switch, the price alert, the Export buttons and the upsell lines each open the Pro
-      dialog, which says "Pro is sold in the AnyLink iOS app." Settings shows "Plan: Free" and **See what Pro adds**.
+- [ ] On the web as QA-F, the library reads "Your library is on your iPhone". There's no New collection or Import links.
+      **Add**, N, pasting a link and **Save** on someone's shared collection each open the Pro dialog, which says "Pro is
+      sold in the AnyLink iOS app." The Export buttons do too. Settings shows "Plan: Free" and **See what Pro adds**.
+- [ ] On the web signed out, save two notes. The third opens the Pro dialog, with **Have Pro? Sign in**. Leave the two
+      there for section 3.
 
 ## 3. Buy monthly, and upgrade (10 min)
 
-- [ ] On the web as QA-M, save the article and the recipe, and make a collection named like one of A's.
-- [ ] On A: Profile → AnyLink Pro. The paywall lists the benefits, the three plans with their prices (Yearly selected),
+- [ ] On A: Profile → AnyLink Pro. The paywall lists the benefits, both plans with their prices (Yearly selected),
       Restore purchases, and the Terms of Use and Privacy Policy links.
 - [ ] Choose Monthly → Continue. "Sign in to buy Pro" appears: sign in as QA-M, then buy with the sandbox tester. The
       toast "You're on Pro" shows, and Profile shows Pro.
 - [ ] The plan query for QA-M shows `pro`, `sandbox:com.shaggspeare.anylink.pro.monthly` (sandbox purchases are
       labelled), an expiry about 5 minutes away, and a `plan_transaction`.
-- [ ] **Phase 5:** a progress screen uploads the local library. Swipe the app away halfway through and reopen it. The
+- [ ] A progress screen uploads the local library. Swipe the app away halfway through and reopen it. The
       upload picks up again and finishes.
-- [ ] **Phase 5:** on the web as QA-M, every link, collection, note, highlight and the photo from A is there, merged
-      with the two web links. The duplicates query returns no rows, and the shared collection name appears once.
+- [ ] On the web, choose **Have Pro? Sign in** in the browser with the two notes from section 2, as QA-M. Every link,
+      collection, note, highlight and the photo from A is there, and so are the two notes. The duplicates query returns no
+      rows.
+- [ ] Save a link and make a collection on the web. Both reach A. Save one on A. It reaches the web.
 
 ## 4. Pro templates (5 min)
 
@@ -112,53 +110,53 @@ Check each on A and on the web, both as QA-M.
 - [ ] On A: Profile → Manage Subscription → cancel. While the period runs out, do section 7.
 - [ ] Once it has ended, the plan query for QA-M shows `free`, with `plan_expires_at` at the moment Pro ended. The
       expiry notification reached the server.
-- [ ] **Phase 5:** A shows a one-time notice and stays signed in. Every link, collection, note, highlight and the
+- [ ] A shows a one-time notice and stays signed in. Every link, collection, note, highlight and the
       photo is still there, now in a local library.
 - [ ] The share link from section 5 reads as not found. On the web as QA-M, the collection's share dialog says the
       link is paused.
-- [ ] The web still has QA-M's whole library, and Settings shows "Plan: Free".
-- [ ] **Phase 5:** save a link on the web (call it W) and another on A (call it I). W doesn't reach A.
+- [ ] The web still has QA-M's whole library, and Settings shows "Plan: Free". Editing, moving and deleting still work.
+      **Add** opens the Pro dialog, and deleting a collection asks first.
+- [ ] With the web's Add form open when the period ends, Save opens the Pro dialog. Escape closes only that, and the form
+      still has what you typed.
+- [ ] Save a link on A (call it I). It doesn't reach the web.
+- [ ] A save in the last seconds of Pro isn't lost: with the add sheet open on A when the period ends, tap Save. The notice
+      shows, and the link is in the library.
 
 ## 7. Chrome extension (5 min, during the wait)
 
 - [ ] In `chrome://extensions`, turn on Developer mode and load `extension/` unpacked. Its id is
       `naiejkkikjnpbfhdppghkehemjlmocjk`. If the Chrome Web Store build is uploaded, test that one instead.
-- [ ] Sign in with Google and sign out. Then sign in with email as QA-F.
+- [ ] Sign in with Google and sign out. Then sign in with email as QA-F and save a tab: "Saving on the web needs AnyLink
+      Pro." Sign out, and sign in with an account that has Pro.
 - [ ] Save a tab into a collection. "Saved. Open it in AnyLink" opens it on the web, with an image and an excerpt.
 - [ ] Force a token refresh. In the service worker's console, run
       `chrome.storage.local.get("session").then(({session}) => chrome.storage.local.set({session: {...session, expiresAt: 0}}))`,
       then reopen the popup. The collections load.
 
-## 8. The old iOS build (5 min)
+## 8. A build from when Pro was parked (5 min)
 
-- [ ] On B, install the last build from before Phase 6: TestFlight → AnyLink → Previous Builds.
-- [ ] Sign in as QA-F. The library loads, and the recipe shows as an article.
-- [ ] Save a link. It gets a title and an image.
-- [ ] Turn on sharing for a collection. It's refused, and you stay signed in.
-- [ ] Put B back on the current build.
+- [ ] Before section 1, or on another iPhone: install build 13 from TestFlight → AnyLink → Previous Builds.
+- [ ] Signed in with an account without Pro, it says "Pro has ended", and every link is in a library on the iPhone.
+- [ ] Update to the current build. The same library is there, and saving still works.
 
 ## 9. Resubscribe yearly (4 min)
 
 - [ ] On A: Profile → AnyLink Pro → Yearly → Continue. Pro is back, and the plan query shows
       `sandbox:com.shaggspeare.anylink.pro.yearly`, with the same `plan_transaction` as before.
-- [ ] **Phase 5:** I is uploaded once: it's on the web, and the duplicates query returns no rows. W now shows on A.
+- [ ] I is uploaded once: it's on the web, and the duplicates query returns no rows. **Add** works on the web again.
 - [ ] The share link from section 5 works again, at the same address.
 
-## 10. Lifetime and Restore (5 min)
+## 10. Restore (3 min)
 
-- [ ] On A: Profile → Sign out. Then Profile → AnyLink Pro → Lifetime → Continue, sign in as QA-L, and buy. The plan
-      query for QA-L shows `pro`, `sandbox:com.shaggspeare.anylink.pro.lifetime`, and an expiry a week after the
-      purchase: a sandbox lifetime lasts a week. A real one has no expiry.
 - [ ] Delete the app from A and install it again from TestFlight. Sign in as QA-F, then Profile → AnyLink Pro →
-      Restore purchases. QA-F stays Free, because the purchases on this Apple Account belong to QA-M and QA-L. Note
-      the message it shows: one that says QA-F's purchase is still being confirmed is a bug.
+      Restore purchases. QA-F stays Free, and the paywall says "AnyLink Pro on this Apple Account belongs to another
+      AnyLink account."
 
 ## Afterwards
 
 - [ ] Cancel QA-M's yearly subscription on A, so it stops renewing.
 - [ ] On A, sign out of the sandbox tester (Settings → Developer → Sandbox Apple Account), and sign back in under
       Media & Purchases.
-- [ ] Keep QA-F and QA-L for the App Review notes in `docs/app-store-listing.md`, if you like.
 
 ## Extra checks, if there's time
 
@@ -182,7 +180,8 @@ What to flip around submission. Some of it is safe only at a given moment, so ea
 
 ### Before the TestFlight run
 
-- [ ] **Deploy the CloudKit schema to Production.** TestFlight and the App Store use CloudKit's production database.
+- [ ] **Only when iCloud sync comes back: deploy the CloudKit schema to Production.** TestFlight and the App Store use
+      CloudKit's production database.
   1. Run a Debug build that saves a link, a note, an image and a collection, so the Development schema has every
      record type and field.
   2. In the CloudKit Console, open `iCloud.com.shaggspeare.anylink` → Schema → **Deploy Schema Changes**.
@@ -191,7 +190,7 @@ What to flip around submission. Some of it is safe only at a given moment, so ea
 
 ### Right before submitting
 
-- [ ] **Refuse development App Attest keys in production.** The `TODO` in step 8 of `checkAttestation`
+- [x] **Refuse development App Attest keys in production** (live since 2026-11-15). The `TODO` in step 8 of `checkAttestation`
       (`src/lib/app-attest.ts`) marks it. On `VERCEL_ENV=production`:
   - `POST /api/attest/register` refuses a key whose environment is `development`;
   - `verifyAssertion` (`src/lib/db/attest-keys.ts`) refuses stored keys whose `environment` is `development`, so keys
@@ -205,12 +204,10 @@ What to flip around submission. Some of it is safe only at a given moment, so ea
 - [ ] **App Store Connect** has the Production and Sandbox notification URLs, Version 2 (`docs/auth-setup.md` 5g).
 - [ ] **The privacy policy is deployed** before App Review reads it. It describes the local library (Phase 3) and
       upgrade and lapse (Phase 5), so ship it with them, not ahead of them.
-- [ ] **Delete account mentions the subscription.** Apple's guideline 5.1.1(v) asks an app with auto-renewable
-      subscriptions to say that billing continues through Apple until it's cancelled, and to offer Manage
-      Subscription, before deleting. The iOS confirmation ("Delete your account?") doesn't yet. The privacy policy
-      already says it.
-- [ ] **The tour's save step** (`src/lib/tour.ts`) still promises a summary, suggested tags and a headless-browser
-      retry to everyone. Free crawls have none of them (Phase 1 left this for Phase 9).
+- [x] **Delete account mentions the subscription.** Apple's guideline 5.1.1(v) asks an app with auto-renewable
+      subscriptions to say that billing continues through Apple until it's cancelled. The iOS and web confirmations and
+      the privacy policy all say it.
+- [x] **The tour's save step** (`src/lib/tour.ts`) says which parts of a save need Pro.
 - [ ] **The listing:** the copy and the App Privacy answers are approved and entered, the two demo accounts exist and
       are in the review notes, and the questions in `docs/app-store-listing.md` § Before you submit are settled.
 - [ ] **The placeholder account,** if you want: `example_user@anylink.local` was grandfathered to Pro, so the crons

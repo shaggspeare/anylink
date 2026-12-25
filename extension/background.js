@@ -174,5 +174,6 @@ async function save(url, title, collectionId) {
       source: "extension",
     },
   ]);
+  if (link?.reason === "pro") throw new Error("Saving on the web needs AnyLink Pro.");
   return link ? { url: `${API}/links/${link.id}` } : { signedOut: true };
 }

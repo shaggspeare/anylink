@@ -11,8 +11,9 @@ import {
 } from "@apple/app-store-server-library";
 import type { PlanEvent } from "../plan";
 
-/** Pro in App Store Connect (docs/pro-build-plan.md § What ships): two subscriptions in the group "AnyLink Pro", and a
- * non-consumable. The iOS app's ProStore and AnyLink.storekit use the same ids. */
+/** Pro in App Store Connect (docs/pro-build-plan.md § What ships): two subscriptions in the group "AnyLink Pro". The iOS
+ * app's ProStore and AnyLink.storekit use the same ids. `lifetime`, a non-consumable, isn't on sale: it was left out of
+ * 1.0, and only the server is ready for it. */
 export const PRODUCTS = {
   monthly: "com.shaggspeare.anylink.pro.monthly",
   yearly: "com.shaggspeare.anylink.pro.yearly",

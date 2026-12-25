@@ -16,7 +16,7 @@ The code for all three sign-in methods is done on web and iOS. This guide covers
 | iOS bundle ID | `com.shaggspeare.anylink` |
 | Apple Services ID (web) | `com.shaggspeare.anylink.web` |
 | iCloud container | `iCloud.com.shaggspeare.anylink` |
-| Pro products | `com.shaggspeare.anylink.pro.monthly`, `com.shaggspeare.anylink.pro.yearly`, `com.shaggspeare.anylink.pro.lifetime` |
+| Pro products | `com.shaggspeare.anylink.pro.monthly`, `com.shaggspeare.anylink.pro.yearly` |
 | App Store Server Notifications URL | `https://www.anylink.space/api/billing/apple/notifications` |
 | Chrome extension, loaded unpacked | `naiejkkikjnpbfhdppghkehemjlmocjk` |
 
@@ -244,13 +244,12 @@ Pro is sold only in the iOS app. Everything here is in App Store Connect.
 4. **Monetization → Subscriptions:** create the group **AnyLink Pro**, and add to it, at the same level:
    - `com.shaggspeare.anylink.pro.monthly`: 1 month, $2.99
    - `com.shaggspeare.anylink.pro.yearly`: 1 year, $19.99
-5. **Monetization → In-App Purchases:** add a **Non-Consumable**, `com.shaggspeare.anylink.pro.lifetime`, at $49.99.
-6. Give each product the display name, description and review screenshot from `docs/app-store-listing.md`
+5. Give each product the display name, description and review screenshot from `docs/app-store-listing.md`
    § In-app purchases. The ids must match `src/lib/billing/apple.ts` and `ios/AnyLink/AnyLink.storekit` exactly.
-7. **App Information → App Store Server Notifications:** set both the **Production Server URL** and the **Sandbox
+6. **App Information → App Store Server Notifications:** set both the **Production Server URL** and the **Sandbox
    Server URL** to `https://www.anylink.space/api/billing/apple/notifications`, with Version 2 notifications.
-8. **Users and Access → Sandbox:** add a sandbox tester, with an email address that isn't anyone's Apple Account.
-9. Copy the app's **Apple ID**, a number, from **App Information**. It goes into `APPLE_APP_ID` in step 7.
+7. **Users and Access → Sandbox:** add a sandbox tester, with an email address that isn't anyone's Apple Account.
+8. Copy the app's **Apple ID**, a number, from **App Information**. It goes into `APPLE_APP_ID` in step 7.
 
 **Test:** follow the purchase section of `docs/pro-qa.md` on a real iPhone with the sandbox tester.
 
@@ -288,7 +287,7 @@ In your local `.env.local`, also delete `CURRENT_USER_ID` and `API_TOKEN`.
 | `APP_ATTEST_SECRET` | Vercel → Production, and `.env.local` if you test locally | Signs the App Attest registration challenges, so they need no table. Use any long random string, such as the output of `openssl rand -base64 48`. Until it's set, `/api/attest/*` answer 503: iOS installs without an account fall back to the per-IP crawl limit, and their import link checks and grouping fail. |
 | `APP_ATTEST_DEV_SECRET` | Only `.env.local`, or a server you point the simulator at. **Never Production.** | The simulator can't attest, so Debug builds there send this value in an `X-AnyLink-Dev` header instead. It must be 32 characters or more, and the same as `APP_ATTEST_DEV_SECRET` in `ios/Config.xcconfig` (step 8). Vercel's production deployment ignores the header whatever the variable says. |
 | `APPLE_SIGN_IN_KEY`, `APPLE_SIGN_IN_KEY_ID` | Vercel → Production | The contents of the Sign in with Apple `.p8` file and its Key ID (step 5c). When someone signs in with Apple on iPhone, the server uses them to get Apple's refresh token, and deleting the account ends the grant with it. Without them the account is still deleted, but the grant stays, and the server logs "Apple token not kept" at sign-in. Take the key listed under **Certificates, IDs & Profiles → Keys**: App Store Connect's API keys are also called `AuthKey_….p8`, and don't work here. No test request can prove the key, because Apple gives a made-up code the same answer whatever signed it. Sign in with Apple on a real iPhone, then check that `users.apple_refresh_token` is filled in for that account. |
-| `APPLE_APP_ID` | Vercel → Production | The app's numeric Apple ID (step 5g, item 9). Purchases and notifications from the Production App Store are verified against it, and refused while it's missing. Sandbox purchases, which TestFlight and App Review use, work without it. |
+| `APPLE_APP_ID` | Vercel → Production | The app's numeric Apple ID (step 5g, item 8). Purchases and notifications from the Production App Store are verified against it, and refused while it's missing. Sandbox purchases, which TestFlight and App Review use, work without it. |
 | `APP_STORE_ALLOW_XCODE` | Only `.env.local`, as `1`, while you test purchases from Xcode's StoreKit configuration against `npm run dev`. **Never on Vercel.** | Accepts transactions signed by Xcode instead of Apple. Nothing can check those, so anyone could forge one, and a production build (`next start`, every Vercel deployment) ignores the variable. |
 
 ---
@@ -339,7 +338,7 @@ After changing it, run `xcodegen generate` in `ios/`.
 | iOS build: an App Attest, iCloud or Push Notifications signing error | Step 5a, items 4 and 5 haven't been done yet. |
 | `/api/attest/challenge` answers 503 | `APP_ATTEST_SECRET` isn't set in Vercel, or the deploy after setting it hasn't happened (step 7). |
 | A purchase leaves the account free, and `POST /api/v1/billing/apple` answered 403 `environment` | A Production purchase while `APPLE_APP_ID` is missing, or an Xcode StoreKit purchase anywhere but `npm run dev` with `APP_STORE_ALLOW_XCODE=1` (step 7). |
-| Renewals and expiries don't reach the account | The notification URL in step 5g, item 7, is missing or not set to Version 2. |
+| Renewals and expiries don't reach the account | The notification URL in step 5g, item 6, is missing or not set to Version 2. |
 
 ## Rollout order
 

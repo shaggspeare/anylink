@@ -5,37 +5,38 @@ only the user can do.
 
 ## Waiting on you
 
-> **Parked for 1.0 (2026-11-15).** Pro and the Chrome extension don't ship in the first release. Every account gets
-> everything Pro has, and nothing is sold. The release checklist is now `docs/app-store-listing.md` § What's left for
-> 1.0. It includes how to bring Pro back. Most steps below (App Store Connect purchases, sandbox, the extension) wait
-> for that. The steps that still apply to 1.0 are copied into that checklist.
+> **Pro is back on (2026-12-25).** Without Pro, saves stay on the iPhone
+> (`docs/adr/0003-without-pro-saves-stay-on-the-iphone.md`); § Without Pro, saves stay on the iPhone, below, says what
+> changed. It isn't released: the live server and builds 9 to 13 still have Pro parked. The steps to release it are in
+> `docs/app-store-listing.md` § Releasing Pro. The Chrome extension stays parked. The list below is the original one, with
+> what has been done since ticked off.
 
 All nine phases are built, merged into `main`, deployed, and their migrations are applied. These steps are the ones
 only you can do, in order.
 
 ### 1. Unblock testing (about 10 minutes)
-- [ ] **Vercel → Production: set `APP_ATTEST_SECRET`**, then redeploy. Use any long random string, e.g. from
+- [x] **Vercel → Production: set `APP_ATTEST_SECRET`**, then redeploy. Use any long random string, e.g. from
       `openssl rand -base64 48`. I wasn't allowed to write secrets.
   - Until it's set, `/api/attest/*` answer 503, and iOS installs without an account fall back to the per-IP crawl
     limit.
   - Their import checks and grouping fail.
 - [ ] Supabase → Authentication → URL Configuration → Redirect URLs: add
       `https://naiejkkikjnpbfhdppghkehemjlmocjk.chromiumapp.org/**`, for the unpacked Chrome extension.
-- [ ] Apple Developer → Identifiers → `com.shaggspeare.anylink`: turn on App Attest, iCloud (container
+- [x] Apple Developer → Identifiers → `com.shaggspeare.anylink`: turn on App Attest, iCloud (container
       `iCloud.com.shaggspeare.anylink`) and Push Notifications. Automatic signing may already add them on the first
       build to a device.
 
 ### 2. App Store Connect (unblocks purchases)
-- [ ] The Paid Apps agreement, tax and banking, and the Small Business Program.
-- [ ] The app record for `com.shaggspeare.anylink`.
-- [ ] The subscription group "AnyLink Pro", with:
+- [x] The Paid Apps agreement, tax and banking: active on 2026-12-25.
+- [ ] The Small Business Program.
+- [x] The app record for `com.shaggspeare.anylink`.
+- [x] The subscription group "AnyLink Pro" (2026-12-25), with:
   - `com.shaggspeare.anylink.pro.monthly` at $2.99
   - `com.shaggspeare.anylink.pro.yearly` at $19.99, at the same level
-- [ ] The non-consumable `com.shaggspeare.anylink.pro.lifetime` at $49.99.
 - [ ] The V2 server notification URL `https://www.anylink.space/api/billing/apple/notifications`, for production
       and sandbox.
 - [ ] A sandbox tester.
-- [ ] Vercel → Production: set `APPLE_APP_ID`, the numeric Apple ID from App Information. Until it's set,
+- [x] Vercel → Production: set `APPLE_APP_ID`, the numeric Apple ID from App Information. Until it's set,
       production purchases and notifications are refused.
 
 ### 3. Test
@@ -96,6 +97,31 @@ only you can do, in order.
 Vercel preview builds fail because the project has no Preview environment variables. Only production deploys work.
 An unknown share link renders the not-found page with HTTP 200 instead of 404 (a soft 404). That happens when the
 page has already started streaming.
+
+## Without Pro, saves stay on the iPhone (2026-12-25)
+
+**Status:** built on the server, web, iOS and extension, and tested. Not deployed or released.
+
+### Done
+- Pro is on again on both sides: `PRO_FOR_EVERYONE` and `AppConfig.proForEveryone` are `false`. The `-pro-gating` launch
+  argument is gone, because the gates are what ships.
+- **Server:** `createLink`, `createNote`, `createImage`, `createCollection`, `createSmartCollection`, `saveFromShare`,
+  `importLinks`, `uploadLibrary` and `groupInbox` answer `{ ok: false, reason: "pro" }` to an account without Pro.
+  `src/lib/db/actions.test.ts` fails when an action adds links or collections without the check. Editing, moving, deleting
+  and restoring stay open.
+- **Web:** the library store's `canAdd` decides what's offered. Without Pro, every way to add opens the Pro dialog, and an
+  empty library says it's on the iPhone. A visitor's two trial saves wait in the browser until an account with Pro signs in.
+- **iOS:** a save refused because Pro has just ended waits on the iPhone and lands in the local library (D30).
+- **Extension:** says "Saving on the web needs AnyLink Pro."
+- The new texts are in all 14 languages, and the privacy policy describes Pro and purchases again.
+
+### Purchases in the simulator (2026-12-25)
+Run from Xcode, with `AnyLink.storekit` as its App Store: buying both products, restoring, renewing, changing from monthly
+to yearly, and a purchase that belongs to another AnyLink account. All of it worked. Apple's simulator bug FB22237318
+still skips `ProStoreTests` outside Xcode's own window. Refunds are covered by the server's tests only.
+
+### Check by hand
+`docs/pro-qa.md`, on build 14 or later.
 
 ## Phase 8 · Chrome extension
 

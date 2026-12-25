@@ -215,13 +215,60 @@ extension Data {
         #expect(s.toasts.current == nil)
     }
 
+    /// Pro ends while the app is open: what the server refuses waits beside the share extension's saves, its card still on
+    /// screen, and lands in the library this iPhone gets back (S20), once.
+    @Test func savesRefusedWhenProEndsLandInTheLocalLibrary() async throws {
+        APIStub.reset { _, _ in (200, #"{"ok":false,"reason":"pro"}"#) }
+        let cache = try LocalCache(inMemory: true)
+        let s = store()
+        s.shared = cache
+        var refusals = 0
+        s.onProRequired = { refusals += 1 }
+        let link = await s.save(LinkDraft(url: "https://example.com/a", title: "A", tags: ["later"], note: "read it"))
+        let note = await s.saveNote("Call the plumber")
+        #expect(link.flatMap { s.link($0.id) } != nil && note.flatMap { s.link($0.id) } != nil)
+        #expect(refusals == 2)
+        #expect(s.toasts.current == nil)
+
+        // Coming back to the app drains them here first: refused again, and still there once.
+        await s.drainPendingSaves(from: cache)
+        #expect(cache.pendingSaves().count == 2)
+
+        let local = LibraryStore(api: LocalAPI(store: try LocalStore(), crawler: nil))
+        await local.drainPendingSaves(from: cache)
+        #expect(cache.pendingSaves().isEmpty)
+        #expect(local.live.map(\.title).sorted() == ["A", "Call the plumber"])
+        let saved = local.live.first { $0.title == "A" }
+        #expect(saved?.url == "https://example.com/a" && saved?.tags == ["later"] && saved?.note == "read it")
+    }
+
+    /// The same for an image, whose request is built apart from the others'. Its file waits with it.
+    @Test func anImageRefusedWhenProEndsKeepsItsFile() async throws {
+        APIStub.reset { _, _ in (200, #"{"ok":false,"reason":"pro"}"#) }
+        let cache = try LocalCache(inMemory: true)
+        let s = store()
+        s.shared = cache
+        s.onProRequired = {}
+        #expect(await s.saveImage(.gif(), caption: "Cat") != nil)
+        await s.drainPendingSaves(from: cache)
+        #expect(cache.pendingSaves().map(\.title) == ["Cat"])
+
+        let local = LibraryStore(api: LocalAPI(store: try LocalStore(), crawler: nil))
+        await local.drainPendingSaves(from: cache)
+        #expect(cache.pendingSaves().isEmpty)
+        let card = try #require(local.live.first)
+        #expect(card.title == "Cat" && local.live.count == 1)
+        #expect(LocalImages.existing(for: card.id).flatMap { try? Data(contentsOf: $0) } == .gif())
+        LocalImages.remove(card.id)
+    }
+
     @Test func purchasesGoToTheBillingEndpointAndRefusalsDontSignOut() async throws {
         APIStub.reset { _, _ in (200, #"{"ok":true}"#) }
         try await APIStub.api().verifyPurchase("header.payload.signature")
         #expect(APIStub.log.map(\.path) == ["/api/v1/billing/apple"])
         #expect(APIStub.log.first?.body == #"{"jws":"header.payload.signature"}"#)
-        APIStub.reset { _, _ in (403, #"{"ok":false,"reason":"account"}"#) }
-        await #expect(throws: AppError.server(403)) { try await APIStub.api().verifyPurchase("x") }
+        APIStub.reset { _, _ in (409, #"{"ok":false,"reason":"account"}"#) }
+        await #expect(throws: AppError.server(409)) { try await APIStub.api().verifyPurchase("x") }
     }
 
     @Test func queuedProRefusalIsDroppedNotRetried() async {

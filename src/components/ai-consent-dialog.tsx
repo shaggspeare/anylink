@@ -8,13 +8,14 @@ import { useT } from "@/i18n/client";
 /** Pages that aren't the signed-in app: the question waits. */
 const OUTSIDE = /^\/($|login|reset-password|privacy-policy|s\/)/;
 
-/** Asks an account once whether its saves may go to Anthropic. Until it answers, nothing does. iOS twin: AIConsentSheet. */
+/** Asks an account once whether its saves may go to Anthropic. Until it answers, nothing does. Not without Pro, when
+ * nothing is saved here. iOS twin: AIConsentSheet. */
 export function AiConsentDialog() {
-  const { guest, demo, aiConsent, setAiConsent, showToast } = useLibrary();
+  const { guest, demo, canAdd, aiConsent, setAiConsent, showToast } = useLibrary();
   const [busy, setBusy] = useState(false);
   const pathname = usePathname();
   const t = useT();
-  if (guest || demo || aiConsent !== null || OUTSIDE.test(pathname)) return null;
+  if (guest || demo || !canAdd || aiConsent !== null || OUTSIDE.test(pathname)) return null;
 
   const answer = async (allowed: boolean) => {
     setBusy(true);

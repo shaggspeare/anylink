@@ -1,5 +1,9 @@
 # Free libraries stay on their platform; Pro joins them on the server
 
+> **Changed on 2026-12-25 by [ADR 0003](0003-without-pro-saves-stay-on-the-iphone.md):** free web users no longer get a
+> server library. Without Pro, saves stay on the iPhone. iCloud sync is parked since 2026-12-23
+> (`docs/app-store-listing.md` § Parked).
+
 Until the Pro launch, every signed-in user's library lived on the server and synced to iOS for free, so there was nothing worth paying for. From the launch, a free iOS user keeps a local library on the device. It syncs between their Apple devices through iCloud and needs no account. A free web user keeps a server library that isn't connected to iOS. Pro is the only way to join the two: the iOS library moves into the server library, which then serves both apps. Pro is sold only through the App Store, because a second billing system is more operations than a side project should carry.
 
 ## Considered Options

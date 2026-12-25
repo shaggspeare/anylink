@@ -24,9 +24,11 @@ public struct PendingSave: Codable, Identifiable, Equatable, Sendable {
     public var text: String?
     /// Set for a shared image: its `LocalImages` id. `title` is the caption.
     public var imageFile: String?
-    public init(id: UUID = UUID(), url: String, title: String? = nil, note: String? = nil, collectionId: String? = nil, createdAt: Date = .now, text: String? = nil, imageFile: String? = nil) {
+    /// The tags chosen in the app, when Pro ended under the save.
+    public var tags: [String]?
+    public init(id: UUID = UUID(), url: String, title: String? = nil, note: String? = nil, collectionId: String? = nil, createdAt: Date = .now, text: String? = nil, imageFile: String? = nil, tags: [String]? = nil) {
         self.id = id; self.url = url; self.title = title; self.note = note; self.collectionId = collectionId; self.createdAt = createdAt
-        self.text = text; self.imageFile = imageFile
+        self.text = text; self.imageFile = imageFile; self.tags = tags
     }
 }
 

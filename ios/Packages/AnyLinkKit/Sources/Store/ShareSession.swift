@@ -142,7 +142,7 @@ public final class ShareSession {
 }
 
 extension LibraryStore {
-    /// Saves what the share extension left in the App Group, oldest first, then clears them.
+    /// Saves what the share extension left in the App Group, or Pro ending did, oldest first, then clears them.
     public func drainPendingSaves(from cache: LocalCache) async {
         guard !drainingPendingSaves else { return }
         drainingPendingSaves = true
@@ -150,19 +150,19 @@ extension LibraryStore {
         for p in cache.pendingSaves().sorted(by: { $0.createdAt < $1.createdAt }) {
             let saved: LinkItem?
             if let text = p.text {
-                saved = await saveNote(text, collectionId: p.collectionId)
+                saved = await saveNote(text, collectionId: p.collectionId, draining: true)
             } else if let file = p.imageFile {
                 guard let data = LocalImages.existing(for: file).flatMap({ try? Data(contentsOf: $0) }) else {
                     cache.removePendingSaves([p.id])   // the file is gone; nothing left to save
                     continue
                 }
-                saved = await saveImage(data, caption: p.title, collectionId: p.collectionId)
+                saved = await saveImage(data, caption: p.title, collectionId: p.collectionId, draining: true)
                 if let saved {
                     LocalImages.remove(file)
                     if let note = p.note { setNote(saved.id, note) }
                 }
             } else {
-                saved = await save(LinkDraft(url: p.url, title: p.title, collectionId: p.collectionId, note: p.note))
+                saved = await save(LinkDraft(url: p.url, title: p.title, collectionId: p.collectionId, tags: p.tags ?? [], note: p.note), draining: true)
             }
             if saved != nil { cache.removePendingSaves([p.id]) } else { break }
         }

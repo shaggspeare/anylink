@@ -21,7 +21,7 @@ import Link from "next/link";
 import { useT } from "@/i18n/client";
 
 export default function LibraryPage() {
-  const { links, collections, tags, inbox, reorderLinks, moveLinks, tagLinks, archiveLinks, deleteLinks, openAddLink, openPalette } =
+  const { links, collections, tags, inbox, reorderLinks, moveLinks, tagLinks, archiveLinks, deleteLinks, canAdd, openAddLink, openPalette, openPro } =
     useLibrary();
   const router = useRouter();
   const t = useT();
@@ -96,16 +96,28 @@ export default function LibraryPage() {
 
         {links.length === 0 ? (
           <div className="glass-55 mx-4 flex flex-col items-start gap-3 rounded-[27px] p-7 sm:mx-5 lg:mx-6.5">
-            <h2 className="text-title">{t("Start with the links you already have")}</h2>
+            <h2 className="text-title">{canAdd ? t("Start with the links you already have") : t("Your library is on your iPhone")}</h2>
             <p className="max-w-[440px] text-lead text-ink/55">
-              {t("Import your browser bookmarks or your Telegram saved messages. Dead links get stripped out and the rest come back grouped by what you actually care about.")}
+              {canAdd
+                ? t("Import your browser bookmarks or your Telegram saved messages. Dead links get stripped out and the rest come back grouped by what you actually care about.")
+                : t("Without Pro, everything you save stays on your iPhone. With AnyLink Pro, it syncs with the web and you can save here too.")}
             </p>
-            <a
-              href="/start"
-              className="flex h-11 items-center rounded-full bg-ink px-5 text-body font-semibold text-on-ink"
-            >
-              {t("Import my links")}
-            </a>
+            {canAdd ? (
+              <a
+                href="/start"
+                className="flex h-11 items-center rounded-full bg-ink px-5 text-body font-semibold text-on-ink"
+              >
+                {t("Import my links")}
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={openPro}
+                className="flex h-11 items-center rounded-full bg-ink px-5 text-body font-semibold text-on-ink"
+              >
+                {t("See what Pro adds")}
+              </button>
+            )}
           </div>
         ) : (
           /* ponytail: one position per link, so dragging inside a filtered view reshuffles

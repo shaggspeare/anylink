@@ -6,10 +6,9 @@ brackets, against Apple's limits.
 
 ## What's left for 1.0
 
-Pro and the Chrome extension are **parked** for 1.0 (decided 2026-11-15):
-- Every account gets everything Pro has, and nothing is sold.
-- The extension isn't released.
-- The code for both stays. § Parked says how to bring them back.
+**1.0 sells Pro** (decided 2026-12-25, `docs/adr/0003-without-pro-saves-stay-on-the-iphone.md`): $2.99 a month or $19.99 a
+year. § Releasing Pro has the steps, and they come before the rest of step 12. The Chrome extension and iCloud sync stay
+parked (§ Parked).
 
 Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
 
@@ -74,17 +73,18 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
     - [x] Sign in to the demo account, and save an article, a recipe and a product. AI is already allowed there.
     - [x] Upload build 13 and attach it to 1.0 *(Claude)*. Build 12 lost GIFs shared while signed out, got stuck on ones too
       big to upload, and cut them off on their own page.
-    - [ ] On a real iPhone, with build 13: share a GIF of about 20 MB from another app, and check that it's in the library.
-    - [ ] Record the video on build 13 or later.
+    - [ ] § Releasing Pro, up to the submission. App Review gets build 14, the first one that sells Pro.
+    - [ ] On a real iPhone, with build 14: share a GIF of about 20 MB from another app, and check that it's in the library.
+    - [ ] Record the video on build 14 or later. It has to show buying Pro.
     - [ ] After recording, check Supabase's email settings against `docs/auth-setup.md`.
     - [ ] Send the reply with the video's link.
 13. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
     `https://apps.apple.com/app/id6821579363`, and deploy *(Claude)*. "Get the iPhone app"
-    on the landing page then goes to the App Store. The pricing section stays hidden while Pro is parked.
+    on the landing page then goes to the App Store. Its pricing section shows too, once Pro is live on the server.
 
-### TestFlight QA (about 30 minutes)
+### TestFlight QA without Pro (builds 9 to 13, about 30 minutes)
 
-On a real iPhone, with the TestFlight build:
+With Pro on, run `docs/pro-qa.md` instead. On a real iPhone, with the TestFlight build:
 - [ ] A fresh install has no sign-in wall, and Profile has no AnyLink Pro section.
 - [ ] Save three links from Safari's share sheet. Each gets a title, an image and a reading time.
 - [ ] Without an account, Profile says "Stored on this iPhone", and links saved before the update are still there.
@@ -101,34 +101,39 @@ On a real iPhone, with the TestFlight build:
 - [ ] Sign in with an email account, then delete it from Profile.
 - [ ] On the web, Settings shows no plan line and the landing page has no pricing section.
 
+### Releasing Pro
+
+Two switches turn Pro on, and both are on it now: `PRO_FOR_EVERYONE` in `src/lib/plan.ts` for the server and the web, and
+`AppConfig.proForEveryone` in `ios/AnyLink/App/AppConfig.swift` for iOS. `true` parks Pro again.
+
+**The server and the build have to change together.** Builds 9 to 13 think every account has Pro. Once the server has Pro
+on, they move a signed-in account without Pro back to a library on the iPhone, say "Pro has ended", and can't sell Pro. So
+don't deploy this to production until Pro can be bought and a build with it is ready.
+
+Steps marked *(you)* can't be done for you.
+
+1. [x] App Store Connect → Business: the Paid Apps agreement, the bank account and both tax forms are active (seen on
+   2026-12-25). The Small Business Program, which lowers Apple's share, is a separate form *(you)*.
+2. [x] The two products from § In-app purchases (2026-12-25).
+3. [ ] The V2 notification URL for production and sandbox: `https://www.anylink.space/api/billing/apple/notifications`.
+4. [x] Vercel → Production: `APPLE_APP_ID` = `6821579363` (2026-12-25). Without it, real purchases are refused.
+5. [ ] *(you)* A sandbox tester, and its sign-in on your iPhone (`docs/pro-qa.md` § Before you start).
+6. [x] The App Review demo account has Pro without an expiry (2026-12-25). Any other account made since 2026-11-02 stays
+   `free`: it saves on the iPhone only, and can still open, edit and delete what it has on the web. To grandfather more
+   of them, write a migration like `20261102000000_grandfather_pro.sql`.
+7. [ ] Deploy, and upload a build with Pro on *(Claude)*.
+8. [ ] *(you)* Run `docs/pro-qa.md` on that build.
+9. [ ] The listing in all 14 languages, the App Privacy answer about purchases, the review notes and, if it's 1.0, the reply in
+   `docs/app-review-reply.md`, which still says there are no purchases.
+10. [ ] *(you)* Submit the build together with the products: the first ones are reviewed with an app version.
+
 ### Parked
-
-**Pro.** Two switches control it:
-- `PRO_FOR_EVERYONE` in `src/lib/plan.ts`, for the server and the web.
-- `AppConfig.proForEveryone` in `ios/AnyLink/App/AppConfig.swift`, for iOS.
-
-While they're on:
-- Every account counts as Pro, and so do web guests.
-- An iPhone without an account gets Pro's layouts. Anything that needs an account asks it to sign in.
-- The billing code, the paywall and the Pro tests stay as they are. iOS UI tests pass `-pro-gating` to test the
-  gating.
-
-To bring Pro back:
-1. Decide about the accounts made while Pro was parked. They're `free` in the database, so turning the switches off
-   lapses them: their iPhones go back to a local library, and their share links pause.
-   - To keep them on Pro, grandfather them with a migration like `20261102000000_grandfather_pro.sql`.
-   - Otherwise, let them lapse.
-2. Turn both switches off, deploy, and ship an app update. Builds with the switch on never show the paywall.
-3. Put back the Pro parts of this doc: the description, What's New, the Purchases privacy row, the review notes and
-   the in-app purchases. Update the privacy policy to match.
-4. Then follow the App Store Connect and test steps in `docs/pro-progress.md` § Waiting on you.
 
 **iCloud sync.** A library without an account stays on its iPhone. To bring sync back:
 - Make `AppConfig.iCloudSync` `true`, and uncomment the iCloud lines in `ios/project.yml`.
 - Deploy the CloudKit schema to Production first: `docs/pro-qa.md` § Before the TestFlight run. As of 2026-12-23, neither
   Development nor Production has the app's record types.
 - Put iCloud back in the privacy policy, the listing (14 languages) and the review notes.
-- The hidden pricing section on the landing page still says "synced with iCloud".
 
 **Chrome extension.** It's marked TODO in `extension/README.md`. To ship it:
 - Add the Supabase redirect URLs.
@@ -179,25 +184,28 @@ FIND
 
 READ
 • A clean reader view, without the clutter
-• Layouts for articles, videos, recipes and products
 
 FREE, WITH NO ACCOUNT
 Your library lives on your iPhone. It isn't stored on our servers.
 
-SIGN IN FOR MORE, STILL FREE
-Sign in, and your library is one library on your iPhone and the web, with:
+ANYLINK PRO
+One library on your iPhone and the web, always in sync, and more:
 • AI summaries and tags on every save
 • A second read in a full browser when a page won't load
+• Layouts for products, articles, videos and recipes
 • Price history and price alerts
 • Link health checks
 • Share links to your collections
 • Export as HTML, JSON or CSV
 
+Pro is a monthly or yearly subscription. It renews automatically until you cancel in Settings › Apple Account › Subscriptions.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://www.anylink.space/privacy-policy
 ```
 
-(1,530 of 4,000.) There's no Terms of Use link, because 1.0 sells nothing. Apple asks for one once the app sells
-subscriptions, so add it back with Pro: `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`.
+(1,650 of 4,000.) Apple asks for the Terms of Use link whenever an app sells subscriptions, so keep the last two lines.
+Prices aren't in the text, because they differ by country and the App Store shows them.
 
 ## Keywords
 
@@ -214,14 +222,14 @@ later,reader,collection,organizer,article,recipe,price,tracker,wishlist,notes,hi
 The first App Store release of AnyLink.
 • Save links from any app, with their title, image and reading time
 • A free library on your iPhone, with no account
-• Sign in, free, for one library on your iPhone and the web, with AI summaries, price alerts, share links and export
+• AnyLink Pro: one library on your iPhone and the web, with AI summaries, layouts for products, articles, videos and recipes, price alerts, share links and export
 ```
 
 If App Store Connect doesn't show this field for a first version, use the text as TestFlight's "What to Test".
 
 ## App Privacy ("nutrition label")
 
-From the code as of 1.0, with Pro parked. The privacy policy (`src/app/privacy-policy/page.tsx`) says the same in longer form.
+From the code with Pro on (2026-12-25). The privacy policy (`src/app/privacy-policy/page.tsx`) says the same in longer form.
 
 **Do you or your third-party partners collect data from this app?** Yes.
 
@@ -232,14 +240,15 @@ brokers or ad networks. Answer "No" to every "used for tracking" question.
 | --- | --- | --- | --- | --- |
 | Contact Info | Email Address | Yes | App Functionality | The account's sign-in email |
 | Contact Info | Name | Yes | App Functionality | The name Apple or Google may share at sign-in, and the display name on shared collections |
-| User Content | Photos or Videos | Yes | App Functionality | Images saved to an account's library on the server |
+| User Content | Photos or Videos | Yes | App Functionality | Images saved to a Pro library on the server |
 | User Content | Emails or Text Messages | Yes | App Functionality | A Telegram or WhatsApp import keeps the words around each link (`links.import_meta`) |
 | User Content | Other User Content | Yes | App Functionality | Links, notes, highlights, tags and collections in a server library; page text and titles sent for previews, link checks and AI grouping |
-| Identifiers | User ID | Yes | App Functionality | The account id |
+| Identifiers | User ID | Yes | App Functionality | The account id, also sent to Apple as the purchase's `appAccountToken` |
 | Identifiers | Device ID | No | App Functionality | The App Attest key id of an install without an account (`app_attest_keys`), used against abuse |
+| Purchases | Purchase History | Yes | App Functionality | The plan, the Pro product, Apple's purchase number, its expiry and refunds (`users.plan*`) |
 | Usage Data | Product Interaction | Yes | Product Personalization | `user_signals`: moves, and accepted or changed groupings, plus onboarding answers, kept to improve grouping |
 
-Not collected: purchases (1.0 sells nothing; add Purchase History back with Pro), health, financial info, location, sensitive info, contacts, browsing
+Not collected: health, financial info (Apple takes the payment), location, sensitive info, contacts, browsing
 history, search history, diagnostics, and any other data. The app has no analytics or crash-reporting SDK.
 
 Judgment calls, so you can decide differently:
@@ -251,35 +260,37 @@ Judgment calls, so you can decide differently:
 
 ## App Review notes
 
-Fill in the demo account before submitting. Create it on production as a normal email sign-up: while Pro is parked,
-every account has everything.
+Until the reply in `docs/app-review-reply.md` has its video link and replaces them, the notes say this. The demo account's
+email and password are only in the sign-in fields there. It has Pro without an expiry, so the reviewer sees everything.
 
 ```
 AnyLink works without an account: add a link with the + button, or share one to AnyLink from Safari. That library stays on the iPhone.
 
-Signing in is optional and free. It moves the library into the user's AnyLink account, so the same library is on the web at https://www.anylink.space. It also adds AI summaries and tags, price alerts, share links and export. Sign in from the Profile tab, with Sign in with Apple or the demo account below. Without an account, sharing a collection asks you to sign in.
-
-The app has no in-app purchases.
-
-Demo account: <email> / <password>
+AnyLink Pro is the in-app purchase. It keeps the library in the user's AnyLink account, so the same library is on the iPhone and on the web at https://www.anylink.space. Without Pro, people save in the iPhone app only.
+• Open the paywall from the Profile tab › AnyLink Pro. Trying a Pro feature opens it too: share a collection, set a price alert on a product, or export the library.
+• Products: Pro Monthly and Pro Yearly, both auto-renewable, in the group "AnyLink Pro". Restore purchases is on the paywall.
+• Buying needs an account, so the paywall asks you to sign in first. The demo account already has Pro. To try buying, use Sign in with Apple or a new email account.
+• The account turns Pro within a few seconds of buying, and the library moves into it. To see it on the web, sign in there with the same account.
 
 Delete account is in the Profile tab when signed in.
 ```
 
 ## In-app purchases
 
-**Parked: none in 1.0.** Kept for when Pro comes back (§ Parked).
+Created on 2026-12-25 in the subscription group **AnyLink Pro**, which is shown with the app name **AnyLink**. Both are at
+the same level, so changing between them is neither an upgrade nor a downgrade. Family Sharing is off, and businesses and
+schools can't buy them for groups.
 
-The subscription group's display name is **AnyLink Pro**, and the app name shown with it is **AnyLink**.
+| Product id | Type | Name | Description |
+| --- | --- | --- | --- |
+| `com.shaggspeare.anylink.pro.monthly` | Auto-renewable, 1 month, $2.99 | Pro Monthly | Every Pro feature, billed monthly |
+| `com.shaggspeare.anylink.pro.yearly` | Auto-renewable, 1 year, $19.99 | Pro Yearly | Every Pro feature, billed yearly |
 
-| Product id | Type | Reference name | Display name | Description |
-| --- | --- | --- | --- | --- |
-| `com.shaggspeare.anylink.pro.monthly` | Auto-renewable, 1 month, $2.99 | Pro Monthly | Pro Monthly | Every Pro feature, billed monthly |
-| `com.shaggspeare.anylink.pro.yearly` | Auto-renewable, 1 year, $19.99 | Pro Yearly | Pro Yearly | Every Pro feature, billed yearly |
-| `com.shaggspeare.anylink.pro.lifetime` | Non-consumable, $49.99 | Pro Lifetime | Pro Lifetime | Every Pro feature, paid for once |
-
-Display names are 30 characters or fewer and descriptions 45 or fewer, which fits Apple's limits. Each product needs a
-review screenshot: a screenshot of the paywall (S19) does for all three.
+- **Prices:** exactly $2.99 and $19.99 in every country that pays in dollars, and Apple's equivalent in the others, for
+  example €2.99 and €22.99.
+- **Countries:** all 175, although the app itself isn't offered in China mainland.
+- **Names and descriptions:** in all 14 languages. Apple allows 35 and 55 characters.
+- **Review screenshot:** the paywall (S19), the same picture for both. Take it again if the paywall or a price changes.
 
 ## Before you submit
 

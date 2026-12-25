@@ -70,7 +70,7 @@ struct PaywallView: View {
                     }
                     .multilineTextAlignment(.center)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Subscriptions renew automatically until you cancel in Settings › Apple Account › Subscriptions. Lifetime is paid once and includes about 1,000 AI saves a month.")
+                        Text("Subscriptions renew automatically until you cancel in Settings › Apple Account › Subscriptions.")
                             .font(.footnote).foregroundStyle(AL.ink.opacity(AL.Ink.a55))
                         HStack(spacing: 18) {
                             Link("Terms of Use", destination: Self.terms)
@@ -146,19 +146,11 @@ struct PaywallView: View {
     }
 
     private func title(_ id: String) -> LocalizedStringKey {
-        switch id {
-        case ProStore.monthly: "Monthly"
-        case ProStore.lifetime: "Lifetime"
-        default: "Yearly"
-        }
+        id == ProStore.monthly ? "Monthly" : "Yearly"
     }
 
     private func price(_ option: ProStore.Option) -> LocalizedStringKey {
-        switch option.id {
-        case ProStore.monthly: "\(option.price) a month"
-        case ProStore.lifetime: "\(option.price) once"
-        default: "\(option.price) a year"
-        }
+        option.id == ProStore.monthly ? "\(option.price) a month" : "\(option.price) a year"
     }
 
     private var status: LocalizedStringKey? {
@@ -167,6 +159,7 @@ struct PaywallView: View {
         case .pending: "Waiting for approval. Pro turns on as soon as the purchase is approved."
         case .failed: "The purchase didn't go through. Try again."
         case .unconfirmed: "Your purchase went through, but AnyLink couldn't confirm it yet. It tries again each time you open the app, or tap Restore purchases."
+        case .otherAccount: "AnyLink Pro on this Apple Account belongs to another AnyLink account. Sign in to that account to use it."
         case .nothingToRestore: "No AnyLink Pro purchase on this Apple Account."
         case .idle, .buying, .restoring, .done: nil
         }
@@ -232,6 +225,7 @@ private func paywall(_ pro: ProStore) -> some View {
 #Preview("Paywall — Pending") { paywall(.preview(phase: .pending)) }
 #Preview("Paywall — Failed") { paywall(.preview(phase: .failed)) }
 #Preview("Paywall — Not confirmed") { paywall(.preview(phase: .unconfirmed)).preferredColorScheme(.dark) }
+#Preview("Paywall — Another account's") { paywall(.preview(phase: .otherAccount)) }
 #Preview("Paywall — Restoring") { paywall(.preview(phase: .restoring)) }
 #Preview("Paywall — Nothing to restore") { paywall(.preview(phase: .nothingToRestore)) }
 #Preview("Paywall — Sign in first") {

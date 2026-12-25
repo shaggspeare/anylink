@@ -2,16 +2,17 @@ import Testing
 import Foundation
 import StoreKit
 import StoreKitTest
+import Models
 @testable import AnyLink
 
 /// Stands in for the server: records each transaction ProStore posts, or refuses them.
 @MainActor final class Spy {
     var posted: [String] = []
-    var refusing = false
+    var refusal: (any Error)?
     var confirmations = 0
 
     func post(_ jws: String) throws {
-        if refusing { throw URLError(.badServerResponse) }
+        if let refusal { throw refusal }
         posted.append(jws)
     }
 }
@@ -26,10 +27,10 @@ func storeKitTestWorks() async -> Bool {
           let session = try? SKTestSession(contentsOf: url) else { return false }
     session.disableDialogs = true
     defer { session.clearTransactions() }
-    return (try? await session.buyProduct(identifier: ProStore.lifetime)) != nil
+    return (try? await session.buyProduct(identifier: ProStore.monthly)) != nil
 }
 
-/// ProStore against Xcode's local App Store with AnyLink.storekit's three products. Runs in the app on the simulator,
+/// ProStore against Xcode's local App Store with AnyLink.storekit's two products. Runs in the app on the simulator,
 /// which the scheme starts with `-ui-testing`, so nothing reaches a server.
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(1)),
@@ -64,11 +65,20 @@ struct ProStoreTests {
         #expect(condition())
     }
 
-    @Test func loadsTheThreeProductsYearlyFirst() async {
+    /// StoreKit lists a purchase about half a second after it returns it.
+    func waitUntilListed() async throws {
+        for _ in 0..<100 {
+            for await _ in Transaction.currentEntitlements { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        Issue.record("the purchase was never listed")
+    }
+
+    @Test func loadsBothProductsYearlyFirst() async {
         let pro = store(Spy())
         await pro.load()
         #expect(pro.options.map(\.id) == ProStore.productIDs)
-        #expect(pro.options.map(\.price) == ["$19.99", "$2.99", "$49.99"])
+        #expect(pro.options.map(\.price) == ["$19.99", "$2.99"])
         #expect(!pro.loadFailed)
     }
 
@@ -98,16 +108,17 @@ struct ProStoreTests {
 
     @Test func aRefusedPostStaysUnfinishedUntilRestoreDeliversIt() async throws {
         let spy = Spy()
-        spy.refusing = true
+        spy.refusal = AppError.offline
         let pro = store(spy)
         await pro.load()
-        await pro.buy(ProStore.lifetime)
+        await pro.buy(ProStore.yearly)
         #expect(pro.phase == .unconfirmed)
+        try await waitUntilListed()
         var unfinished = 0
         for await _ in Transaction.unfinished { unfinished += 1 }
         #expect(unfinished == 1)
 
-        spy.refusing = false
+        spy.refusal = nil
         await pro.restore()
         #expect(pro.phase == .done)
         #expect(spy.posted.count == 1)
@@ -118,6 +129,7 @@ struct ProStoreTests {
         await first.load()
         await first.buy(ProStore.yearly)
         #expect(first.phase == .done)
+        try await waitUntilListed()
 
         // A fresh install: a ProStore that has posted nothing.
         let spy = Spy()
@@ -125,6 +137,21 @@ struct ProStoreTests {
         await fresh.restore()
         #expect(fresh.phase == .done)
         #expect(try claims(try #require(spy.posted.first))["productId"] as? String == ProStore.yearly)
+    }
+
+    /// The server answers 409 when the purchase carries another AnyLink account's id.
+    @Test func anotherAccountsPurchaseSaysSo() async throws {
+        let first = store(Spy())
+        await first.load()
+        await first.buy(ProStore.yearly)
+        try await waitUntilListed()
+
+        let spy = Spy()
+        spy.refusal = AppError.server(409)
+        let other = store(spy)
+        await other.restore()
+        #expect(other.phase == .otherAccount)
+        #expect(spy.confirmations == 0)
     }
 
     @Test func restoreWithNothingBoughtSaysSo() async {

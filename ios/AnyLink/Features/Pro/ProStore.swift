@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StoreKit
+import Models
 import Networking
 import Store
 
@@ -11,9 +12,8 @@ import Store
 final class ProStore {
     nonisolated static let yearly = "com.shaggspeare.anylink.pro.yearly"
     nonisolated static let monthly = "com.shaggspeare.anylink.pro.monthly"
-    nonisolated static let lifetime = "com.shaggspeare.anylink.pro.lifetime"
     /// The paywall's order. Same ids as `PRODUCTS` in src/lib/billing/apple.ts and AnyLink.storekit.
-    nonisolated static let productIDs = [yearly, monthly, lifetime]
+    nonisolated static let productIDs = [yearly, monthly]
 
     /// What the paywall shows for one product.
     struct Option: Identifiable, Hashable {
@@ -21,7 +21,7 @@ final class ProStore {
         let price: String
     }
 
-    enum Phase: Equatable { case idle, buying, confirming, pending, failed, unconfirmed, restoring, nothingToRestore, done }
+    enum Phase: Equatable { case idle, buying, confirming, pending, failed, unconfirmed, otherAccount, restoring, nothingToRestore, done }
 
     private(set) var options: [Option] = []
     private(set) var loading = false
@@ -92,7 +92,7 @@ final class ProStore {
             switch try await product.purchase(options: [.appAccountToken(account)]) {
             case .success(let result):
                 phase = .confirming
-                phase = await deliver(result) ? .done : .unconfirmed
+                phase = await deliver(result)
             case .pending:
                 phase = .pending
             case .userCancelled:
@@ -110,27 +110,31 @@ final class ProStore {
     func restore() async {
         phase = .restoring
         try? await sync()
-        var found = false, delivered = false
+        var outcome = Phase.nothingToRestore
         for await result in Transaction.currentEntitlements {
-            found = true
-            if await deliver(result) { delivered = true }
+            let delivered = await deliver(result)
+            if outcome != .done { outcome = delivered }
         }
-        phase = delivered ? .done : found ? .unconfirmed : .nothingToRestore
+        phase = outcome
     }
 
     /// Posts a verified transaction, then finishes it. A failed post leaves it unfinished, and StoreKit hands it over
-    /// again at the next launch. True once the server has it.
+    /// again at the next launch. `.done` once the server has it; 409 means it was bought for another AnyLink account.
     @discardableResult
-    private func deliver(_ result: VerificationResult<Transaction>) async -> Bool {
-        guard case .verified(let transaction) = result else { return false }
+    private func deliver(_ result: VerificationResult<Transaction>) async -> Phase {
+        #if DEBUG
+        // A test purchase left in this simulator's App Store would make the mock account Pro in the middle of a UI test.
+        if buysWithoutStore { return .unconfirmed }
+        #endif
+        guard case .verified(let transaction) = result else { return .unconfirmed }
         do {
             try await post(result.jwsRepresentation)
         } catch {
-            return false
+            return (error as? AppError) == .server(409) ? .otherAccount : .unconfirmed
         }
         await transaction.finish()
         await confirmed()
-        return true
+        return .done
     }
 }
 
@@ -169,7 +173,7 @@ extension ProStore {
     }
 
     #if DEBUG
-    static let previewOptions = [Option(id: yearly, price: "$19.99"), Option(id: monthly, price: "$2.99"), Option(id: lifetime, price: "$49.99")]
+    static let previewOptions = [Option(id: yearly, price: "$19.99"), Option(id: monthly, price: "$2.99")]
 
     /// Previews: a paywall in any state, with no App Store behind it.
     static func preview(options: [Option] = previewOptions, phase: Phase = .idle, loading: Bool = false,

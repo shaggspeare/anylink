@@ -23,14 +23,12 @@ enum AppConfig {
     static var isUITesting: Bool {
         CommandLine.arguments.contains("-ui-testing")
     }
-    /// Pro is parked for the first release: every account gets everything Pro has, and nothing is sold. The gating,
-    /// the paywall and StoreKit stay wired up; make this `false` to bring Pro back. Web twin: `PRO_FOR_EVERYONE` in
-    /// src/lib/plan.ts. Meanwhile UI tests pass `-pro-gating` to keep testing the gating.
-    static var proForEveryone: Bool {
-        !(isUITesting && CommandLine.arguments.contains("-pro-gating"))
-    }
-    /// iCloud sync of a local library is parked for the first release: a library without an account stays on this
-    /// iPhone, and signing in syncs it with the web. To bring it back: make this `true`, uncomment the iCloud lines in
+    /// Pro is on (docs/adr/0003): without it a library stays on this iPhone, with it the library lives in the account and
+    /// syncs with the web. `true` parks Pro again: every account gets everything it has, and nothing is sold. Web twin:
+    /// `PRO_FOR_EVERYONE` in src/lib/plan.ts, which must say the same.
+    static let proForEveryone = false
+    /// iCloud sync of a local library is parked for the first release: a library without Pro stays on this iPhone. To
+    /// bring it back: make this `true`, uncomment the iCloud lines in
     /// project.yml, and deploy the CloudKit schema to Production first (docs/app-store-listing.md § Parked).
     static let iCloudSync = false
     /// UI tests and screenshots: the sample library as a free account, kept on this device.

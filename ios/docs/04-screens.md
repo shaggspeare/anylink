@@ -16,12 +16,12 @@ glass where possible. Hide the system navigation title on tab roots so the brand
 
 ## S0 · First launch (no sign-in)
 
-There's no sign-in wall (ADR 0002). A new install opens the Library tab on its **local library**: empty, on this
-iPhone and in the user's iCloud.
+There's no sign-in wall (ADR 0002). A new install opens the Library tab on its **local library**: empty, and on this
+iPhone only while iCloud sync is parked (`AppConfig.iCloudSync`).
 
 - With an empty library and onboarding never finished, the import flow (S2) opens over it first. Its "Start with an
   empty library" closes it onto S6's empty state.
-- On a second device the library can still be arriving from iCloud. The import flow offers itself all the same; the
+- With iCloud sync on, a second device's library can still be arriving from iCloud. The import flow offers itself all the same; the
   library fills in when CloudKit delivers, with no prompt.
 - Sign-in lives in Settings (S18 → **Sign in**, which opens S1).
 
@@ -55,8 +55,8 @@ lines, and the demo's photo takes whatever height is left (56–120). Smaller sc
 **Interactions:**
 - Apple sign-in → `AuthService` → the sheet closes, then the app asks the server for the account's plan:
   - **Pro**: the local library moves into the account's server library (S20), then the app switches to it.
-  - **Free**: the local library stays, with the toast `toast.signedInFree` "Signed in. On Free, your iPhone and web
-    libraries stay separate."
+  - **Free**: the local library stays, with the toast `toast.signedInFree` "Signed in. Without Pro, your library stays
+    on this iPhone."
   - No answer (offline): the local library stays, and the app asks again the next time it becomes active.
 - Signing in with Apple also sends the server Apple's one-time code, so deleting the account can end that grant (S18).
   Nobody waits for it, and a failure shows nothing.
@@ -307,7 +307,8 @@ Activation: a web URL (max 1), or text that contains a URL.
 **Behaviour:**
 - On appear, call `POST /api/links` immediately with the URL plus title and favicon from the extension context.
 - Start the crawl in the background. Keep total memory under the extension limit (no image decoding beyond the thumb).
-- Offline → write a `PendingSave` to the App Group store and show "Saved — it will sync when you're online."
+- Offline, or refused because Pro has just ended → write a `PendingSave` to the App Group store and show "Saved — it will
+  sync when you're online."
 - Auth comes from the shared keychain. The extension saves through the API only when the app uses a server library
   (App Group key `serverLibrary`).
 - **Local library** (the app is signed out, or signed in on Free): no API call and no CloudKit. The save waits as a
@@ -558,11 +559,14 @@ Free accounts see the generic layout (S15) instead.
     in with Apple.
 - Footer: version and build.
 
-**Local library** (signed out, or signed in on Free: `LibraryMode.local`, ADR 0002):
+**Local library** (signed out, or signed in on Free: `LibraryMode.local`, ADR 0002 and 0003):
 - The account card reads "Your library" (or the email when signed in) and "{n} links".
   - Signed out, the card ends with **Sign in** (footnote semibold), and the whole card is the button that opens S1
     as a sheet.
-- An **iCloud sync** row (`icloud`), under the account card, shows "On" or "Off" on the right, and nothing while it checks
+- While iCloud sync is parked: a **Stored on this iPhone** row (`iphone`) under the account card, with the footer
+  `settings.onThisIPhone` "Deleting AnyLink deletes this library. With AnyLink Pro, it's kept in your account and syncs
+  with the web."
+- With iCloud sync on: an **iCloud sync** row (`icloud`) in its place, which shows "On" or "Off" on the right, and nothing while it checks
   (`CKContainer.accountStatus()`, asked each time Settings appears). Its footer:
   - On: `settings.icloudOn` "Your library syncs between your Apple devices through iCloud. AnyLink's server never
     stores it."
@@ -597,13 +601,12 @@ Pro and Sync with web.
   - "Link health checks"
   - "Share links to your collections"
   - "Export as HTML, JSON or CSV"
-- Three plan rows, a radio group with yearly preselected, each showing the product's `displayPrice`:
+- Two plan rows, a radio group with yearly preselected, each showing the product's `displayPrice`:
   - **Yearly** · "{price} a year"
   - **Monthly** · "{price} a month"
-  - **Lifetime** · "{price} once"
 - **Continue** (signal, h52), then **Restore purchases** (plain).
 - Fine print (footnote, ink .55): "Subscriptions renew automatically until you cancel in Settings › Apple Account ›
-  Subscriptions. Lifetime is paid once and includes about 1,000 AI saves a month."
+  Subscriptions."
 - Links: "Terms of Use" (Apple's standard EULA, https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) ·
   "Privacy Policy" (https://www.anylink.space/privacy-policy).
 
@@ -621,17 +624,27 @@ Pro and Sync with web.
 - Failed: "The purchase didn't go through. Try again."
 - Not confirmed: "Your purchase went through, but AnyLink couldn't confirm it yet. It tries again each time you open
   the app, or tap Restore purchases."
+- Another account's (the server answers 409): "AnyLink Pro on this Apple Account belongs to another AnyLink account. Sign
+  in to that account to use it."
 - Restoring: Restore shows progress. Nothing found: "No AnyLink Pro purchase on this Apple Account."
 
 **Done when:** each StoreKit-configuration product turns the account Pro within seconds, Restore works on a fresh
 install, and a Pro refusal anywhere opens this sheet instead of a toast.
 
 **Web counterpart (the Pro dialog, `src/components/pro-dialog.tsx`):** web can't sell Pro, so it reuses this copy:
-- Title "AnyLink Pro", then "Pro is sold in the AnyLink iOS app." and the benefits above.
+- Title "AnyLink Pro", then "Without Pro, everything you save stays on your iPhone. With AnyLink Pro, it syncs with the
+  web and you can save here too.", the benefits above, and "Pro is sold in the AnyLink iOS app."
 - "Get AnyLink on the App Store", linking to the App Store page. Until that page exists: "AnyLink for iPhone is
   coming to the App Store."
-- It opens from every `{ ok: false, reason: "pro" }`, and on Free from the share switch, the price alert, the export
-  buttons and the generic layout's upsell line.
+- Signed out, it ends with **Have Pro? Sign in**, which opens the sign-in dialog.
+- It opens from every `{ ok: false, reason: "pro" }`. Without Pro it also opens from every way to add something (**Add**,
+  N, ⌘V, ⌘S in search, a shared collection's **Save**), the share switch, the price alert, the export buttons and the
+  generic layout's upsell line.
+- Signed out, the first two saves still work, in that browser only. The third opens the dialog.
+- Without Pro, an account's empty library reads "Your library is on your iPhone", with the first sentence above and
+  **See what Pro adds**. New collection, Import links and the settings about saving aren't shown.
+- After Pro ends, the web library stays open to read, edit, tidy and delete. Deleting a collection asks first, because it
+  can't be undone.
 - Web Settings › Account shows "Plan: Pro" with "Manage your subscription in the iOS app.", or "Plan: Free" with
   **See what Pro adds**, which opens the dialog.
 
@@ -639,7 +652,7 @@ install, and a Pro refusal anywhere opens this sheet instead of a toast.
 
 ## S20 · Moving your library (upgrade and lapse)
 
-The app has two libraries (ADR 0002): a local one on Free and the server one on Pro. When the plan changes, the
+The app has two libraries (ADR 0002, ADR 0003): a local one on Free and the server one on Pro. When the plan changes, the
 library moves (`CONTEXT.md`: Upgrade, Lapse), and nothing is deleted on either side.
 
 **When:**
@@ -666,6 +679,8 @@ library moves (`CONTEXT.md`: Upgrade, Lapse), and nothing is deleted on either s
   shows if anything moved.
 
 **Interactions:**
+- A save the server refuses because Pro has just ended keeps its card on screen and waits as a `PendingSave` (S9). The
+  refusal starts a refresh, which finds the lapse below, and the save lands in the local library.
 - The move goes up in batches and remembers what arrived, so a kill or a lost connection carries on where it
   stopped. Sending something twice adds nothing: the server matches links by URL, and notes and images by the id they
   had here.
@@ -710,7 +725,9 @@ the notice once.
 | toast.pro | You're on Pro |
 | share.paused | Paused while you're on Free: viewers get “not found”. Go Pro and this same link works again. Turning sharing off breaks it for good. (Share sheet footer when a free owner's collection still has its link.) |
 | error.invalidURL | That doesn't look like a link — it should start with https:// |
-| toast.signedInFree | Signed in. On Free, your iPhone and web libraries stay separate. (S1, after a free account signs in.) |
+| toast.signedInFree | Signed in. Without Pro, your library stays on this iPhone. (S1, after a free account signs in.) |
+| settings.onThisIPhone | Deleting AnyLink deletes this library. With AnyLink Pro, it's kept in your account and syncs with the web. (S18, a local library while iCloud sync is parked.) |
+| add.tooManyPreviews | Too many previews for now. You can still save this one, with the title guessed from the link. (Add sheet notice, when this iPhone has read as many pages as it may today.) |
 | settings.icloudOn | Your library syncs between your Apple devices through iCloud. AnyLink's server never stores it. |
 | settings.icloudOff | iCloud isn't available, so saves stay on this iPhone. Sign in to iCloud in the Settings app to sync your other devices. |
 | share.local | Title and picture fill in when you open AnyLink. (S9 status line for a local library.) |

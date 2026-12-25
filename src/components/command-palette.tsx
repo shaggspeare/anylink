@@ -23,7 +23,7 @@ function Highlighted({ text, query }: { text: string; query: string }) {
 }
 
 export function CommandPalette() {
-  const { paletteOpen, closePalette, links, tags, collections, saveSmartCollection } = useLibrary();
+  const { paletteOpen, closePalette, links, tags, collections, saveSmartCollection, canAdd, openPro } = useLibrary();
   const router = useRouter();
   const t = useT();
   const [query, setQuery] = useState("");
@@ -108,6 +108,7 @@ export function CommandPalette() {
       if (r) openResult(r, e.metaKey || e.ctrlKey);
     } else if (e.key === "s" && (e.metaKey || e.ctrlKey) && q) {
       e.preventDefault();
+      if (!canAdd) return openPro();
       // Named on the way in — a saved filter you can't recognise in the sidebar is dead weight.
       const name = window.prompt(t("Name this filter"), q);
       if (name === null) return;
@@ -213,7 +214,7 @@ export function CommandPalette() {
             <span className="flex items-center gap-1.5">
               <kbd className="rounded-[5px] bg-ink/6 px-1.5 py-0.5 font-mono text-[10px]">⌘↵</kbd> {t("open original")}
             </span>
-            {q && (
+            {q && canAdd && (
               <span className="ml-auto flex items-center gap-1.5">
                 <kbd className="rounded-[5px] bg-ink/6 px-1.5 py-0.5 font-mono text-[10px]">⌘S</kbd> {t("save as a custom filter")}
               </span>

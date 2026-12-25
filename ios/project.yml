@@ -243,7 +243,7 @@ schemes:
         AnyLinkKeyboard: all
     run:
       config: Debug
-      # Local StoreKit testing: Pro's three products, bought without App Store Connect.
+      # Local StoreKit testing: Pro's two products, bought without App Store Connect.
       storeKitConfiguration: AnyLink/AnyLink.storekit
     test:
       config: Debug

@@ -41,6 +41,7 @@ export function GlobalCaptureListener() {
         else openPalette();
         return;
       }
+      if (document.querySelector("[aria-modal]")) return;
       if (e.key === "Escape") {
         if (paletteOpen) closePalette();
         else if (addLinkOpen) closeAddLink();
@@ -49,7 +50,6 @@ export function GlobalCaptureListener() {
       // Single-key shortcuts, only when nothing else wants the keystroke. N, not ⌘N:
       // browsers keep ⌘N for a new window.
       if (meta || e.altKey || isEditableTarget(e.target) || paletteOpen || addLinkOpen) return;
-      if (document.querySelector("[aria-modal]")) return;
       if (e.key === "/") {
         e.preventDefault();
         openPalette();

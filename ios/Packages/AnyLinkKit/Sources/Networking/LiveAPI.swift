@@ -62,12 +62,16 @@ public struct LiveAPI: AnyLinkAPI {
 
     private struct Refusal: Decodable { let reason: String }
 
-    /// `POST /api/v1/actions/<name>` with `args` as a JSON array. A Pro-only action answers a free account with
-    /// `{ "ok": false, "reason": "pro" }` (a 200, so nobody is signed out), which throws `.proRequired`.
+    /// `POST /api/v1/actions/<name>` with `args` as a JSON array.
     func action(_ name: String, _ args: [any Encodable], timeout: TimeInterval = 30) async throws -> Data {
         let enc = JSONEncoder()
         let parts = try args.map { String(decoding: try enc.encode($0), as: UTF8.self) }
-        let body = Data("[\(parts.joined(separator: ","))]".utf8)
+        return try await action(name, body: Data("[\(parts.joined(separator: ","))]".utf8), timeout: timeout)
+    }
+
+    /// The same with the array already encoded. A Pro-only action answers a free account with
+    /// `{ "ok": false, "reason": "pro" }` (a 200, so nobody is signed out), which throws `.proRequired`.
+    private func action(_ name: String, body: Data, timeout: TimeInterval) async throws -> Data {
         let data = try await send(await request("api/v1/actions/\(name)", body: body, timeout: timeout))
         if (try? JSONDecoder().decode(Refusal.self, from: data))?.reason == "pro" { throw AppError.proRequired }
         return data
@@ -153,13 +157,11 @@ public struct LiveAPI: AnyLinkAPI {
     /// Base64 in the JSON array, like every other action: one dispatcher for both clients. A GIF too big for one request
     /// goes as a still (`LocalImages.outgoing`).
     public func createImage(_ data: Data, collectionId: LinkCollection.ID?, caption: String?, text: String?) async throws -> LinkItem {
-        var r = await request("api/v1/actions/createImage", timeout: 120)
         let rest = [collectionId ?? "", caption ?? "", "ios", text ?? ""]
         let image = LocalImages.outgoing(data, beside: try JSONEncoder().encode(rest).count) ?? data
-        r.httpBody = try JSONEncoder().encode([image.base64EncodedString()] + rest)
-        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        let body = try await send(r)
-        do { return try JSONDecoder().decode(LinkItem.self, from: body) } catch { throw AppError.decoding }
+        let body = try JSONEncoder().encode([image.base64EncodedString()] + rest)
+        let answer = try await action("createImage", body: body, timeout: 120)
+        do { return try JSONDecoder().decode(LinkItem.self, from: answer) } catch { throw AppError.decoding }
     }
 
     public func setNoteText(_ id: LinkItem.ID, _ text: String) async throws {

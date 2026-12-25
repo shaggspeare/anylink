@@ -9,7 +9,7 @@ import type { Priorities } from "./rank/group-links";
 import type { CardSize, Collection, LinkItem } from "./types";
 import { noteTitle } from "./linkify";
 import { IMAGE_IDENTITY, NOTE_IDENTITY } from "./card-identity";
-import { isPro, isProRefusal, PRO_FOR_EVERYONE, proAware, type Plan } from "./plan";
+import { isPro, isProRefusal, PRO_FOR_EVERYONE, PRO_REQUIRED, proAware, type Plan } from "./plan";
 import { Refusal, refusalText } from "./refusal";
 import { AuthDialog } from "@/components/auth-panel";
 import { useT } from "@/i18n/client";
@@ -72,6 +72,9 @@ type LibraryContextValue = {
   setAiConsent: (allowed: boolean) => Promise<void>;
   /** From the server; guests are free. */
   plan: Plan;
+  /** Whether saves have somewhere to go from here: a Pro account's library, or this browser for a guest and the demo.
+   * Without Pro an account's saves stay on its iPhone (docs/adr/0003), and Add opens the Pro dialog. */
+  canAdd: boolean;
   /** The Pro dialog: for Pro controls on a free account. A Pro refusal from any action opens it on its own. */
   openPro: () => void;
   /** A viewer's Save from a shared collection: `linkIds` to the inbox, or all of it as a new collection. */
@@ -106,7 +109,7 @@ const LibraryContext = createContext<LibraryContextValue | null>(null);
 /** The biggest image file that reaches the server: Vercel stops a request at 4.5 MB. */
 const MAX_IMAGE_BYTES = 4_400_000;
 
-/** Saves a guest can make before being asked to create an account. */
+/** Saves a guest can make, to try AnyLink out, before being asked for Pro. */
 export const GUEST_LIMIT = 2;
 const GUEST_KEY = "anylink:guest";
 type GuestLibrary = { links: LinkItem[]; trashed: LinkItem[]; collections: Collection[] };
@@ -216,6 +219,7 @@ export function LibraryProvider({
   const t = useT();
   // While Pro is parked, guests and the demo get its layouts too.
   const plan: Plan = PRO_FOR_EVERYONE ? "pro" : serverPlan;
+  const canAdd = demo || guest || isPro(plan);
   const [proOpen, setProOpen] = useState(false);
   // Every Pro refusal opens the Pro dialog, whichever call site it came from.
   const api = useMemo(() => proAware(demo || guest ? LOCAL_ACTIONS : actions, () => setProOpen(true)), [demo, guest]);
@@ -232,6 +236,12 @@ export function LibraryProvider({
   const [signUpOpen, setSignUpOpen] = useState(false);
   const [guestLoaded, setGuestLoaded] = useState(false);
   const guestFull = guest && [...links, ...trashed].filter(isGuestItem).length >= GUEST_LIMIT;
+
+  /** What an add answered, or its Pro refusal thrown, so callers handle it like any other failed save. */
+  function orRefuse<T>(result: T) {
+    if (isProRefusal(result)) throw new Refusal(t("Saving on the web needs AnyLink Pro."));
+    return result as Exclude<T, typeof PRO_REQUIRED>;
+  }
 
   // A guest's own saves live in localStorage, on top of the demo library from the server.
   useEffect(() => {
@@ -264,8 +274,9 @@ export function LibraryProvider({
 
   // First load after signing in: what they saved as a guest moves into the account.
   // Demo collections don't exist there, so their items land in Unsorted.
+  // Without Pro the account can't take them, so they wait in this browser until it can.
   useEffect(() => {
-    if (guest || demo) return;
+    if (guest || demo || !canAdd) return;
     const raw = localStorage.getItem(GUEST_KEY);
     const saved = readGuest();
     // Removed up front so a second mount (Strict Mode) can't import it twice.
@@ -276,9 +287,11 @@ export function LibraryProvider({
       const ids = new Map<string, string>();
       const created: Collection[] = [];
       for (const c of saved.collections) {
-        const made = c.isSmart
-          ? await actions.createSmartCollection(c.smartQuery ?? "", c.name)
-          : await actions.createCollection(c.name, c.color, c.icon);
+        const made = orRefuse(
+          c.isSmart
+            ? await actions.createSmartCollection(c.smartQuery ?? "", c.name)
+            : await actions.createCollection(c.name, c.color, c.icon)
+        );
         ids.set(c.id, made.id);
         created.push(made);
       }
@@ -286,11 +299,13 @@ export function LibraryProvider({
       for (const l of saved.links) {
         const collectionId = ids.get(l.collectionId) ?? inboxId;
         added.push(
-          l.contentType === "note"
-            ? await actions.createNote(l.excerpt, collectionId)
-            : l.contentType === "image"
-              ? await actions.createImage(await (await fetch(l.url)).blob(), collectionId, l.title)
-              : await actions.createLink({ ...l, collectionId })
+          orRefuse(
+            l.contentType === "note"
+              ? await actions.createNote(l.excerpt, collectionId)
+              : l.contentType === "image"
+                ? await actions.createImage(await (await fetch(l.url)).blob(), collectionId, l.title)
+                : await actions.createLink({ ...l, collectionId })
+          )
         );
       }
       setCollections((prev) => [...prev, ...created]);
@@ -324,20 +339,20 @@ export function LibraryProvider({
       inbox: collections.find((c) => c.isInbox),
       addLink: async (input) => {
         if (guestFull) throw guestLimitHit();
-        const link = await api.createLink(input);
+        const link = orRefuse(await api.createLink(input));
         setLinks((prev) => [link, ...prev]);
         return link;
       },
       addNote: async (text, collectionId) => {
         if (guestFull) throw guestLimitHit();
-        const note = await api.createNote(text, collectionId);
+        const note = orRefuse(await api.createNote(text, collectionId));
         setLinks((prev) => [note, ...prev]);
         return note;
       },
       addImage: async (file, collectionId, caption) => {
         if (guestFull) throw guestLimitHit();
         if (file.size > MAX_IMAGE_BYTES) throw new Refusal(t("That image is too large ({max} MB max).", { max: 4 }));
-        const image = await api.createImage(file, collectionId, caption);
+        const image = orRefuse(await api.createImage(file, collectionId, caption));
         setLinks((prev) => [image, ...prev]);
         return image;
       },
@@ -455,12 +470,12 @@ export function LibraryProvider({
         api.setNote(id, note).catch(console.error);
       },
       addCollection: async (name, color, icon) => {
-        const collection = await api.createCollection(name, color, icon);
+        const collection = orRefuse(await api.createCollection(name, color, icon));
         setCollections((prev) => [...prev, collection]);
         return collection;
       },
       saveSmartCollection: async (query, name) => {
-        const collection = await api.createSmartCollection(query, name);
+        const collection = orRefuse(await api.createSmartCollection(query, name));
         setCollections((prev) => [...prev, collection]);
         return collection;
       },
@@ -497,7 +512,8 @@ export function LibraryProvider({
                 name: collection.name,
                 count: memberIds.length,
               }),
-          undo: async () => {
+          // Recreating it is an add, so without Pro there's no Undo to offer.
+          undo: canAdd ? async () => {
             const lib = latest.current;
             if (collection.isSmart) {
               await lib.saveSmartCollection(collection.smartQuery ?? "", collection.name);
@@ -505,7 +521,7 @@ export function LibraryProvider({
             }
             const recreated = await lib.addCollection(collection.name, collection.color, collection.icon);
             if (memberIds.length) lib.moveLinks(memberIds, recreated.id);
-          },
+          } : undefined,
           key: Date.now(),
         });
       },
@@ -558,16 +574,16 @@ export function LibraryProvider({
         // Not through `api`: a refusal here means the plan changed, which isn't worth a dialog over a link opening.
         startTransition(async () => {
           const link = await actions.enrichLink(id).catch(() => null);
-          if (link && !isProRefusal(link)) setLinks((prev) => prev.map((l) => (l.id === id ? (link as LinkItem) : l)));
+          if (link && !isProRefusal(link)) setLinks((prev) => prev.map((l) => (l.id === id ? link : l)));
         });
       },
       importLinks: async (items) => {
-        const result = await api.importLinks(items);
+        const result = orRefuse(await api.importLinks(items));
         setLinks((prev) => [...result.links, ...prev]);
         return result;
       },
       groupInbox: async (priorities) => {
-        const results = await api.groupInbox(priorities);
+        const results = orRefuse(await api.groupInbox(priorities));
         const moves = new Map(
           results.flatMap((r) => r.linkIds.map((id) => [id, r.collection.id] as const))
         );
@@ -598,9 +614,10 @@ export function LibraryProvider({
         enriched.current.clear();
       },
       plan,
+      canAdd,
       openPro: () => setProOpen(true),
       saveFromShare: async (token, linkIds) => {
-        const result = await api.saveFromShare(token, linkIds);
+        const result = orRefuse(await api.saveFromShare(token, linkIds));
         if (result.collection) setCollections((prev) => [...prev, result.collection!]);
         setLinks((prev) => [...result.links, ...prev]);
         return result;
@@ -608,8 +625,8 @@ export function LibraryProvider({
       addLinkOpen,
       addLinkPrefill,
       openAddLink: (prefill) => {
-        if (guestFull) {
-          setSignUpOpen(true);
+        if (!canAdd || guestFull) {
+          setProOpen(true);
           return;
         }
         setAddLinkPrefill(prefill);
@@ -630,13 +647,13 @@ export function LibraryProvider({
       email,
       openSignUp: () => setSignUpOpen(true),
     }),
-    // guestFull is derived from links/trashed; guestLimitHit only sets state.
+    // guestFull is derived from links/trashed, canAdd from plan; guestLimitHit only sets state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [links, trashed, collections, addLinkOpen, addLinkPrefill, paletteOpen, menuOpen, api, demo, guest, email, displayName, aiConsent, plan, t]
   );
   function guestLimitHit() {
-    setSignUpOpen(true);
-    return new Refusal(t("Create a free account to save more."));
+    setProOpen(true);
+    return new Refusal(PRO_FOR_EVERYONE ? t("Create a free account to save more.") : t("Saving on the web needs AnyLink Pro."));
   }
 
   useEffect(() => {
@@ -648,7 +665,22 @@ export function LibraryProvider({
       {children}
       {signUpOpen && <AuthDialog onClose={() => setSignUpOpen(false)} />}
       {/* While Pro is parked every account has it, so a Pro gate only means there's no account yet. */}
-      {proOpen && (PRO_FOR_EVERYONE ? <AuthDialog onClose={() => setProOpen(false)} /> : <ProDialog onClose={() => setProOpen(false)} />)}
+      {proOpen &&
+        (PRO_FOR_EVERYONE ? (
+          <AuthDialog onClose={() => setProOpen(false)} />
+        ) : (
+          <ProDialog
+            onClose={() => setProOpen(false)}
+            onSignIn={
+              guest
+                ? () => {
+                    setProOpen(false);
+                    setSignUpOpen(true);
+                  }
+                : undefined
+            }
+          />
+        ))}
       {toast && (
         <div
           key={toast.key}

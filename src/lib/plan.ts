@@ -1,13 +1,14 @@
-/** An account's plan (docs/adr/0002). `users.plan` on the server is the only source of truth; both apps read it
- * from the library (`getLibraryData`). */
+/** An account's plan (docs/adr/0002, docs/adr/0003). `users.plan` on the server is the only source of truth; both apps
+ * read it from the library (`getLibraryData`). */
 export type Plan = "free" | "pro";
 
 /** The plan as `users` stores it. `planExpiresAt` is when Pro ends; none means lifetime. */
 export type PlanRow = { plan: string | null; planExpiresAt?: Date | null };
 
-/** Pro is parked for the first release: every account gets everything Pro has, and nothing is sold. The gating, billing
- * and paywall all stay wired up; set this to false to bring Pro back. iOS twin: `AppConfig.proForEveryone`. */
-export const PRO_FOR_EVERYONE = true;
+/** Parks Pro: when true, every account gets everything Pro has, and nothing is sold. Off means Pro is on sale: without
+ * it, saves stay on the iPhone; with it, the library is on the server and syncs with the web (docs/adr/0003). iOS twin:
+ * `AppConfig.proForEveryone`; a build and the server it talks to must agree. */
+export const PRO_FOR_EVERYONE = false;
 
 /** The one rule for who gets Pro: plan "pro", and either no expiry (lifetime, grandfathered) or one still ahead.
  * Anything else is free: no account, no row, an unknown value, a lapsed subscription. A bare plan string, like the
@@ -113,7 +114,7 @@ export function planAfter(row: StoredPlan, event: PlanEvent): StoredPlan | null 
 export const PRO_REQUIRED = { ok: false, reason: "pro" } as const;
 
 /** Whether an action answered `PRO_REQUIRED`. */
-export function isProRefusal(result: unknown): boolean {
+export function isProRefusal(result: unknown): result is typeof PRO_REQUIRED {
   return typeof result === "object" && result !== null && (result as { reason?: unknown }).reason === "pro";
 }
 

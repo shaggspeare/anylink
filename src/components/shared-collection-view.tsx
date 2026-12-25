@@ -15,20 +15,20 @@ import { useLocale, useT } from "@/i18n/client";
 /** `?save=all` means the whole collection, any other value a link id. */
 const ALL = "all";
 
-/** What a viewer sees at /s/<token>: read-only cards, each with Save, and Save all. Signed-out
- * viewers sign in first and come back to a `?save=` that finishes the job. */
+/** What a viewer sees at /s/<token>: read-only cards, each with Save, and Save all. Saving needs Pro, so anyone else
+ * gets the Pro dialog; signing in from it comes back to a `?save=` that finishes the job. */
 export function SharedCollectionView({ token, shared, iOS }: { token: string; shared: SharedCollection; iOS: boolean }) {
-  const { guest, demo, inbox, saveFromShare, showToast, openSignUp } = useLibrary();
+  const { guest, demo, canAdd, inbox, saveFromShare, showToast, openPro } = useLibrary();
   const signedIn = !guest && !demo;
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const t = useT();
 
   const save = async (key: string) => {
-    if (!signedIn) {
+    if (!signedIn || !canAdd) {
       // The auth round trip comes back to this URL, query included.
-      history.replaceState(null, "", `?save=${encodeURIComponent(key)}`);
-      openSignUp();
+      if (!signedIn) history.replaceState(null, "", `?save=${encodeURIComponent(key)}`);
+      openPro();
       return;
     }
     setBusy(true);

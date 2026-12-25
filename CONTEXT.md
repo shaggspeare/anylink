@@ -49,15 +49,15 @@ Whether an account is Free or Pro, as recorded on the server, which is the only 
 _Avoid_: Tier, membership
 
 **Pro**:
-The paid plan, bought only in the iOS app, that joins web and iOS into one server library and unlocks the features the server pays for.
-_Avoid_: Premium, Plus, subscription (a subscription is one way to buy Pro; lifetime is another)
+The paid plan, bought only in the iOS app, that keeps one server library for iOS and web and unlocks the features the server pays for.
+_Avoid_: Premium, Plus, subscription (that's how Pro is bought; some accounts have it without one)
 
 **Local library**:
-A free iOS user's library, kept on the device and synced between their Apple devices through iCloud, never stored on AnyLink's server.
+The library of anyone without Pro, kept on their iPhone and never stored on AnyLink's server.
 _Avoid_: iCloud library, offline library, guest library
 
 **Server library**:
-A library stored on AnyLink's server: every web account has one, and a Pro user's iOS app uses it too.
+A Pro user's library, stored on AnyLink's server and shared by their iPhone and the web. After Pro ends it stays there to open, tidy and delete, and takes no new saves.
 _Avoid_: Cloud library, account library
 
 **Upgrade**:
@@ -65,7 +65,7 @@ Moving a local library into the server library when an account becomes Pro, merg
 _Avoid_: Migration, sync-up
 
 **Lapse**:
-Pro ending without renewal, after which iOS falls back to a local library copied from the server library, and nothing is deleted.
+Pro ending without renewal, after which iOS falls back to a local library copied from the server library, the web takes no new saves, and nothing is deleted.
 _Avoid_: Downgrade, cancellation
 
 ### Link detail

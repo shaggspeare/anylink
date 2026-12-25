@@ -107,7 +107,7 @@ struct RootView: View {
         do {
             let answer = try await AppEnvironment.serverPlan()
             if answer == "pro" { return await moveToServer() }
-            if plan.isEmpty { env.store.toasts.show(String(localized: "Signed in. On Free, your iPhone and web libraries stay separate.")) }
+            if plan.isEmpty { env.store.toasts.show(String(localized: "Signed in. Without Pro, your library stays on this iPhone.")) }
             plan = answer
             upgrade = nil
         } catch AppError.unauthorized {

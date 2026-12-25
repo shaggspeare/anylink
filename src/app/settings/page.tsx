@@ -37,7 +37,7 @@ const SHORTCUTS: [string, string][] = [
 /** Web Settings, after iOS S18. iOS's "Open links in" (in-app browser vs Safari) has no
  * web counterpart. */
 export default function SettingsPage() {
-  const { links, trashed, collections, guest, email, openSignUp, displayName, setDisplayName, aiConsent, setAiConsent, showToast, plan, openPro } =
+  const { links, trashed, collections, guest, email, openSignUp, displayName, setDisplayName, aiConsent, setAiConsent, showToast, plan, canAdd, openPro } =
     useLibrary();
   const [theme, setTheme] = useLocalSetting<Theme>(THEME_KEY, "light");
   const [, setDefaultCollection] = useLocalSetting<string>(DEFAULT_COLLECTION_KEY, "");
@@ -122,7 +122,8 @@ export default function SettingsPage() {
             </a>
           </Section>
 
-          {!guest && (
+          {/* Without Pro nothing here goes to AI, but a yes given earlier can still be taken back. */}
+          {!guest && (canAdd || aiConsent) && (
             <Section title={t("AI")}>
               <label className="flex items-center justify-between gap-4">
                 <span className="text-body text-ink">{t("Summaries, tags and grouping")}</span>
@@ -145,31 +146,35 @@ export default function SettingsPage() {
               {linkCount(live, t)} · {t("{count} collection|{count} collections", { count: folders.length })} ·{" "}
               {t("{count} in Trash", { count: trashed.length })}
             </p>
-            <a href="/start" className="text-body font-semibold text-ink underline-offset-2 hover:underline">
-              {t("Import links from bookmarks or Telegram")}
-            </a>
+            {canAdd && (
+              <a href="/start" className="text-body font-semibold text-ink underline-offset-2 hover:underline">
+                {t("Import links from bookmarks or Telegram")}
+              </a>
+            )}
             <ExportLibrary />
           </Section>
 
-          <Section title={t("Capture")}>
-            <label className="flex items-center justify-between gap-4">
-              <span className="text-body text-ink">{t("New links go to")}</span>
-              <select
-                value={defaultCollectionId}
-                onChange={(e) => setDefaultCollection(e.target.value)}
-                className="h-10 min-w-0 rounded-full border border-rim/90 bg-surface/70 px-3.5 text-body text-ink"
-              >
-                {folders.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="text-meta text-ink/60">
-              {t("On your phone, add AnyLink to the home screen and it shows up in the share sheet.")}
-            </p>
-          </Section>
+          {canAdd && (
+            <Section title={t("Capture")}>
+              <label className="flex items-center justify-between gap-4">
+                <span className="text-body text-ink">{t("New links go to")}</span>
+                <select
+                  value={defaultCollectionId}
+                  onChange={(e) => setDefaultCollection(e.target.value)}
+                  className="h-10 min-w-0 rounded-full border border-rim/90 bg-surface/70 px-3.5 text-body text-ink"
+                >
+                  {folders.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="text-meta text-ink/60">
+                {t("On your phone, add AnyLink to the home screen and it shows up in the share sheet.")}
+              </p>
+            </Section>
+          )}
 
           <Section title={t("Appearance")}>
             <div role="radiogroup" aria-label={t("Appearance")} className="grid grid-cols-3 gap-3">
@@ -208,7 +213,8 @@ export default function SettingsPage() {
 
           <Section title={t("Keyboard")}>
             <dl className="flex flex-col gap-2">
-              {SHORTCUTS.map(([keys, what]) => (
+              {/* The first two save. */}
+              {SHORTCUTS.slice(canAdd ? 0 : 2).map(([keys, what]) => (
                 <div key={keys} className="flex items-center justify-between gap-4">
                   <dt className="text-body text-ink">{t(what)}</dt>
                   <dd>

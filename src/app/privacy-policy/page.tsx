@@ -8,10 +8,8 @@ export const metadata = {
   description: "What AnyLink collects, why, who processes it, and how to delete it.",
 };
 
-// Pro is parked (PRO_FOR_EVERYONE in src/lib/plan.ts): every account has its features, and nothing is sold. When Pro
-// comes back, restore the "AnyLink Pro" and "Purchases" text from the November 1, 2026 version in git history.
 // TODO: when iCloud sync comes back, restore the iCloud text from the November 15, 2026 version in git history.
-const UPDATED = "December 24, 2026";
+const UPDATED = "December 25, 2026";
 const CONTACT = "privacy@anylink.space";
 
 /** Plain, specific and true to the code: Google's OAuth review and the App Store both read it. */
@@ -38,7 +36,7 @@ export default function PrivacyPolicyPage() {
           <P>
             The short version: we collect what you need to sign in and what you choose to save. We use it only to run
             AnyLink for you. We don&apos;t sell it, we don&apos;t show ads, and we don&apos;t use analytics or tracking
-            tools. On iPhone you don&apos;t need an account at all: without one, your library stays on your
+            tools. On iPhone you don&apos;t need an account at all: without Pro, your library stays on your
             iPhone, not on our servers.
           </P>
         </header>
@@ -67,7 +65,7 @@ export default function PrivacyPolicyPage() {
 
           <H3>Content you save</H3>
           <P>
-            With an account, on the website or signed in on iPhone, your library is stored on our servers. It holds
+            With AnyLink Pro, your library is stored on our servers, so your iPhone and the website share it. It holds
             what you put in it:
           </P>
           <Ul>
@@ -81,7 +79,10 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>price alert thresholds you set on product links.</li>
           </Ul>
-          <P>On iPhone without an account, your library stays on your iPhone instead (section 2).</P>
+          <P>
+            Without Pro, your library stays on your iPhone instead (section 2), and an account holds only the details
+            above.
+          </P>
 
           <H3>Information we fetch about the links you save</H3>
           <P>
@@ -89,9 +90,18 @@ export default function PrivacyPolicyPage() {
             servers, we store what we read there: the title, the page&apos;s description, the article text, the main
             image (copied to our storage), the content type, and for products the price, availability and
             specifications, along with an AI summary and suggested tags (section 3). When you import links, we check
-            each one once to see whether it still works. For a library on our servers, we also re-check saved links
-            periodically, and re-check product pages to track price changes. These requests come from our servers, not
-            from your device.
+            each one once to see whether it still works. With Pro, we also re-check saved links periodically, and
+            re-check product pages to track price changes. These requests come from our servers, not from your device.
+          </P>
+
+          <H3>Purchases</H3>
+          <P>
+            AnyLink Pro is bought in the iPhone app, and Apple handles the payment: we never see your card or any other
+            payment details. When you buy, the app attaches your AnyLink account ID to the purchase (Apple calls it an
+            &ldquo;app account token&rdquo;). The app then sends us Apple&apos;s signed record of the purchase, and
+            Apple tells us directly when it renews, ends or is refunded. We store on your account your plan, the Pro
+            product you bought (monthly or yearly), Apple&apos;s number for the purchase, when Pro ends or
+            last ended, and any refund. We don&apos;t keep Apple&apos;s records themselves.
           </P>
 
           <H3>How you use AnyLink</H3>
@@ -118,19 +128,19 @@ export default function PrivacyPolicyPage() {
           </P>
         </Section>
 
-        <Section title="2. Using AnyLink without an account">
+        <Section title="2. Using AnyLink without Pro">
           <H3>On the website</H3>
           <P>
             You can try AnyLink without signing in. The demo library and up to two items of your own are stored only in
-            your browser&apos;s local storage. If you then create an account, those items are uploaded to it; otherwise
-            they never leave your browser, except that a link you paste is sent to our servers so we can build its
-            preview.
+            your browser&apos;s local storage. If you then sign in to an account with Pro, those items are uploaded to
+            it; otherwise they never leave your browser, except that a link you paste is sent to our servers so we can
+            build its preview. Saving on the website beyond that needs Pro.
           </P>
 
           <H3>On iPhone: your local library</H3>
           <P>
-            On iPhone you don&apos;t need an account. Without one, your library (links, collections, notes and images)
-            is kept on your iPhone. It doesn&apos;t sync to your other devices, and our servers never store a local library.
+            On iPhone you don&apos;t need an account. Without Pro, signed in or not, your library (links, collections,
+            notes and images) is kept on your iPhone. It doesn&apos;t sync to your other devices, and our servers never store a local library.
             If you back up your iPhone, for example with iCloud Backup, the backup can include it: Apple stores that
             backup under its own privacy policy, and we can&apos;t see it.
           </P>
@@ -163,14 +173,11 @@ export default function PrivacyPolicyPage() {
           </P>
         </Section>
 
-        <Section title="3. Signing in">
-          <P>
-            Signing in is free. It joins your iPhone and the web into one library on our servers, and adds features that
-            run there:
-          </P>
+        <Section title="3. AnyLink Pro">
+          <P>Pro joins your iPhone and the web into one library on our servers, and adds features that run there:</P>
           <Ul>
             <li>
-              <b>One library:</b> when you sign in on iPhone, the app uploads your local library to your AnyLink account
+              <b>One library:</b> when you go Pro on iPhone, the app uploads your local library to your AnyLink account
               and merges it with anything already there. From then on, it&apos;s stored like any library on our servers
               (section 1). The copy on your device isn&apos;t deleted.
             </li>
@@ -187,18 +194,23 @@ export default function PrivacyPolicyPage() {
               pages for price changes.
             </li>
             <li>
+              <b>Videos:</b> YouTube and Vimeo videos play in place, in YouTube&apos;s privacy-enhanced mode or with
+              Vimeo&apos;s do-not-track setting. The player loads from YouTube or Vimeo, under their own privacy
+              policies. On iPhone, it loads only when you tap play, and keeps no cookies.
+            </li>
+            <li>
               <b>Share links:</b> anyone with a collection&apos;s share link can see its name, its links with their
               titles, images and notes, and your display name if you set one. Turning sharing off breaks the link for
-              good.
+              good. While you&apos;re not on Pro, it reads as not found.
             </li>
             <li>
               <b>Export:</b> you can download your whole library as a file.
             </li>
           </Ul>
           <P>
-            With or without an account, YouTube and Vimeo videos play in place, in YouTube&apos;s privacy-enhanced mode
-            or with Vimeo&apos;s do-not-track setting. The player loads from YouTube or Vimeo, under their own privacy
-            policies. On iPhone, it loads only when you tap play, and keeps no cookies.
+            If Pro ends, nothing on our servers is deleted. Your iPhone goes back to a library of its own, copied from
+            your account, and new saves stay there. On the website you can still open, edit and delete what you saved,
+            but not add to it.
           </P>
           <P>
             If you sign out on iPhone, nothing on our servers is deleted, and the app goes back to the library on your
@@ -209,9 +221,10 @@ export default function PrivacyPolicyPage() {
         <Section title="4. How we use information">
           <Ul>
             <li>To create and secure your account and sign you in.</li>
-            <li>To store your library and, when you sign in on iPhone, keep it in sync between the website and the iOS app.</li>
+            <li>With Pro, to store your library and keep it in sync between the website and the iOS app.</li>
             <li>To build link previews, summaries and reader views, to check links for breakage, and to track prices you asked us to watch.</li>
             <li>To suggest collections when you import or tidy a large set of links.</li>
+            <li>To record your Pro purchase and keep your plan up to date.</li>
             <li>To send sign-in emails. We do not send marketing emails.</li>
             <li>To prevent abuse (for example, with the device checks in section 2), keep the service running and fix problems.</li>
           </Ul>
@@ -255,8 +268,7 @@ export default function PrivacyPolicyPage() {
               any time in Settings, or in Profile in the iOS app. With your permission, Anthropic receives the text of
               web pages you save to a library on our servers, so it can write a summary, suggest tags and structure the
               card, and the images you save there, so it can write a caption, read the words in them and suggest tags.
-              When you ask AnyLink to group your links, with or without an
-              account, Anthropic also receives the
+              When you ask AnyLink to group your links, with or without Pro, Anthropic also receives the
               titles, domains and folder names of those links (for a chat, the words written around each link), and
               your answers about what matters to you. Your notes and account details are not sent to Anthropic.
               Under Anthropic&apos;s commercial terms, data sent through the API is not used to train its models.
@@ -269,8 +281,8 @@ export default function PrivacyPolicyPage() {
               <b>Resend</b> delivers sign-in emails, so it receives your email address.
             </li>
             <li>
-              <b>Google</b> and <b>Apple</b> handle the sign-in, if you choose them. <b>Apple</b> also handles the App
-              Attest device checks (section 2).
+              <b>Google</b> and <b>Apple</b> handle the sign-in, if you choose them. <b>Apple</b> also handles payments
+              for AnyLink Pro, and the App Attest device checks (section 2).
             </li>
           </Ul>
           <P>
@@ -316,10 +328,10 @@ export default function PrivacyPolicyPage() {
               Shortcuts can find them. This index stays on the device.
             </li>
             <li>
-              <b>Local library:</b> without an account, your library lives on the device (section 2).
+              <b>Local library:</b> without Pro, your library lives on the device (section 2).
             </li>
             <li>
-              <b>Offline copy:</b> when you&apos;re signed in, a copy of your library and your images is kept on the
+              <b>Offline copy:</b> with Pro, a copy of your library and your images is kept on the
               device, so the app works offline. Signing out clears that copy; deleting the app removes everything it
               stored.
             </li>
@@ -328,7 +340,7 @@ export default function PrivacyPolicyPage() {
 
         {/* TODO: the Chrome extension is parked (not in the first release). Keep this section only if it ships. */}
         <Section title="10. The Chrome extension">
-          <P>The AnyLink extension for Chrome saves the tab you&apos;re on to your library. It needs an AnyLink account.</P>
+          <P>The AnyLink extension for Chrome saves the tab you&apos;re on to your library. It needs an AnyLink account with Pro.</P>
           <Ul>
             <li>
               When you open it, it reads the title and address of the current tab, and loads your collections from
@@ -351,10 +363,11 @@ export default function PrivacyPolicyPage() {
           <P>
             We keep your account and library for as long as you have an account. Items you delete go to Trash, where
             they stay until you empty it or delete them permanently. When you delete your account, your account, your
-            entire library and your stored images are permanently deleted straight away. If you signed in
-            with Apple in the iOS app, we also ask Apple to end AnyLink&apos;s access to your Apple
-            Account. Our hosting provider&apos;s
-            server logs and our database backups expire within 30 days.
+            plan details, your entire library and your stored images are permanently deleted straight away. If you
+            signed in with Apple in the iOS app, we also ask Apple to end AnyLink&apos;s access to your Apple Account.
+            Deleting your account doesn&apos;t cancel a Pro subscription: Apple keeps billing it until you cancel it in
+            your Apple Account&apos;s subscription settings. Our hosting provider&apos;s server logs and our database
+            backups expire within 30 days.
           </P>
           <P>
             A local library stays on your iPhone until you delete it. Deleting the app deletes the library too, except for
@@ -374,8 +387,8 @@ export default function PrivacyPolicyPage() {
               <b>Settings → Delete account</b> on the website or <b>Profile → Delete account</b> in the iOS app, or email us.
             </li>
             <li>
-              <b>Export:</b> with an account, export your library as HTML, JSON or CSV from Settings. Or email us, and
-              we will send you a copy of your data.
+              <b>Export:</b> with Pro, export your library as HTML, JSON or CSV from Settings. With or without Pro, email
+              us and we will send you a copy of the data we hold.
             </li>
             <li>
               <b>Google and Apple access:</b> you can disconnect AnyLink at any time, from{" "}

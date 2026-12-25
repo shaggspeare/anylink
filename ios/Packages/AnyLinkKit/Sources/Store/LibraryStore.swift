@@ -30,6 +30,8 @@ public final class LibraryStore {
     @ObservationIgnored public var onUnauthorized: (@MainActor () -> Void)?
     /// Set by the app: a Pro refusal (`AppError.proRequired`) opens the paywall. Unset, it's a toast.
     @ObservationIgnored public var onProRequired: (@MainActor () -> Void)?
+    /// Set by the app: where the share extension leaves its saves. One refused because Pro just ended waits there too.
+    @ObservationIgnored public var shared: LocalCache?
     /// Set by the app: runs after each (debounced) library save, with or without a cache. Feeds the widgets.
     @ObservationIgnored public var onSave: (@MainActor () -> Void)?
     /// First retry delay for a failing outbox call; doubles each attempt, 5 attempts.
@@ -343,9 +345,9 @@ public final class LibraryStore {
 
     // MARK: - Link intents
 
-    /// Shows the link at once, then replaces it with the server's copy.
+    /// Shows the link at once, then replaces it with the server's copy. `draining`: it's already a PendingSave.
     @discardableResult
-    public func save(_ draft: LinkDraft, stillReading: Bool = false) async -> LinkItem? {
+    public func save(_ draft: LinkDraft, stillReading: Bool = false, draining: Bool = false) async -> LinkItem? {
         let cr = draft.crawl
         let host = URL(string: draft.url)?.host() ?? draft.url
         let temp = LinkItem(
@@ -359,11 +361,14 @@ public final class LibraryStore {
             status: cr == nil ? .crawling : .ready, createdAt: Date().formatted(.iso8601),
             source: "ios", note: draft.note, product: cr?.product, templateData: cr?.templateData
         )
-        return await insert(temp, stillReading: stillReading) { try await self.api.createLink(draft) }
+        let pending = PendingSave(url: draft.url, title: draft.title, note: draft.note, collectionId: draft.collectionId, tags: draft.tags)
+        return await insert(temp, stillReading: stillReading, pending: draining ? nil : pending) { try await self.api.createLink(draft) }
     }
 
-    /// Shows `temp` at once, swaps in the server's copy, or takes it back out and says why.
-    private func insert(_ temp: LinkItem, stillReading: Bool = false, create: @escaping @MainActor () async throws -> LinkItem) async -> LinkItem? {
+    /// Shows `temp` at once, swaps in the server's copy, or takes it back out and says why. `pending` is the same save the
+    /// way the share extension would leave it, nil when it did.
+    private func insert(_ temp: LinkItem, stillReading: Bool = false, pending: PendingSave?,
+                        create: @escaping @MainActor () async throws -> LinkItem) async -> LinkItem? {
         links[temp.id] = temp
         order.insert(temp.id, at: 0)
         let attempt = Task { @MainActor in try await create() }
@@ -383,6 +388,12 @@ public final class LibraryStore {
             undo.register(stillReading ? String(localized: "Saved to \(name) — still reading the page") : String(localized: "Saved to \(name)")) { [weak self] in self?.trash([saved.id], announce: false) }
             return saved
         } catch {
+            if (error as? AppError) == .proRequired, let pending, let shared {
+                // Pro ended a moment ago. The save waits for the library this iPhone gets back (S20), its card on screen.
+                shared.upsertPendingSave(pending)
+                report(error)
+                return temp
+            }
             links[temp.id] = nil
             order.removeAll { $0 == temp.id }
             report(error)
@@ -393,7 +404,7 @@ public final class LibraryStore {
     // MARK: - Notes and images
 
     @discardableResult
-    public func saveNote(_ text: String, collectionId: LinkCollection.ID? = nil) async -> LinkItem? {
+    public func saveNote(_ text: String, collectionId: LinkCollection.ID? = nil, draining: Bool = false) async -> LinkItem? {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }
         let temp = LinkItem(
@@ -402,13 +413,14 @@ public final class LibraryStore {
             collectionId: collectionId ?? inboxID, tags: [], size: .M, status: .ready,
             createdAt: Date().formatted(.iso8601), source: "ios"
         )
-        return await insert(temp) { try await self.api.createNote(text, collectionId: collectionId) }
+        let pending = PendingSave(url: "", collectionId: collectionId, text: text)
+        return await insert(temp, pending: draining ? nil : pending) { try await self.api.createNote(text, collectionId: collectionId) }
     }
 
     /// Keeps a JPEG on the device first, so the card shows instantly and stays viewable offline,
     /// then uploads it. The local file follows the link to its server id.
     @discardableResult
-    public func saveImage(_ raw: Data, caption: String? = nil, collectionId: LinkCollection.ID? = nil) async -> LinkItem? {
+    public func saveImage(_ raw: Data, caption: String? = nil, collectionId: LinkCollection.ID? = nil, draining: Bool = false) async -> LinkItem? {
         guard let jpeg = LocalImages.prepare(raw) else {
             toasts.show(String(localized: "That image couldn't be read."))
             return nil
@@ -424,7 +436,10 @@ public final class LibraryStore {
             collectionId: collectionId ?? inboxID, tags: [], size: .M, status: .crawling,
             createdAt: Date().formatted(.iso8601), source: "ios"
         )
-        let saved = await insert(temp) { try await self.api.createImage(jpeg, collectionId: collectionId, caption: caption, text: text.nilIfEmpty) }
+        let pending = PendingSave(url: "", title: caption, collectionId: collectionId, imageFile: tempID)
+        let saved = await insert(temp, pending: draining ? nil : pending) {
+            try await self.api.createImage(jpeg, collectionId: collectionId, caption: caption, text: text.nilIfEmpty)
+        }
         if let saved { LocalImages.rename(tempID, to: saved.id) } else { LocalImages.remove(tempID) }
         return saved
     }

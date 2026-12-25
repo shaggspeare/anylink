@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     } else {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
       if (guestLimited(ip)) {
-        return Response.json({ error: "Too many previews. Sign in to keep going." }, { status: 429 });
+        return Response.json({ error: "Too many previews for now. Try again later." }, { status: 429 });
       }
     }
   }

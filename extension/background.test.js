@@ -112,3 +112,12 @@ test("a rejected refresh token or a 401 signs out; being offline doesn't", async
   assert.match((await send({ type: "library" })).error, /Couldn't reach AnyLink/);
   assert.equal(store.session.refreshToken, "r0");
 });
+
+test("a save refused without Pro says so instead of showing it as saved", async () => {
+  store.session = { ...expired(), expiresAt: Date.now() + 3_600_000 };
+  routes = (url) => url === `${API}/api/v1/actions/createLink` && [200, { ok: false, reason: "pro" }];
+  assert.deepEqual(await send({ type: "save", url: "https://www.example.com/a", title: "", collectionId: "c1" }), {
+    error: "Saving on the web needs AnyLink Pro.",
+  });
+  assert.ok(store.session, "still signed in");
+});

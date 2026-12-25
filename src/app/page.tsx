@@ -58,6 +58,10 @@ const hand = Caveat({ subsets: ["latin"], weight: ["500", "600"], variable: "--f
  * preview. Nowhere while Pro is parked. */
 const SHOW_PRICING = !PRO_FOR_EVERYONE && (APP_STORE_URL !== null || process.env.NODE_ENV !== "production");
 
+/** Where "Get started" goes. Without Pro, saves stay on the iPhone, so it's the App Store, or the library to try out
+ * until the listing is live. While Pro is parked, it's importing on the web. */
+const GET_STARTED = PRO_FOR_EVERYONE ? "/start" : (APP_STORE_URL ?? "/app");
+
 const NAV = [
   { label: msg("Features"), href: "#features" },
   { label: msg("Collections"), href: "#collections" },
@@ -119,16 +123,13 @@ const STEPS = [
   },
 ];
 
-// The Free column of "What ships" in docs/pro-build-plan.md. Pro's column is PRO_BENEFITS, the paywall's list.
+// Free is the iPhone app on its own (docs/adr/0003). Pro's column is PRO_BENEFITS, the paywall's list.
 const FREE = [
-  msg("A library on your iPhone, synced with iCloud"),
-  msg("Or a library on the web, with a free account"),
+  msg("Everything you save, kept on your iPhone"),
   msg("Collections, tags, notes, images and highlights"),
   msg("Reader view, search and smart collections"),
   msg("Import your bookmarks, grouped by AI"),
   msg("Share sheet, widgets, Shortcuts and Spotlight"),
-  // TODO: the Chrome extension is parked (not in the first release); drop this line if pricing ships before it does.
-  msg("Save from Chrome, with a web account"),
   msg("Title, image and reading time on every save"),
 ];
 
@@ -202,7 +203,7 @@ export default async function LandingPage() {
             <Link className="signin" href="/login">
               {t("Sign in")}
             </Link>
-            <Link className="btn btn-acc" href="/start">
+            <Link className="btn btn-acc" href={GET_STARTED}>
               {t("Get started")}
             </Link>
           </div>
@@ -231,7 +232,7 @@ export default async function LandingPage() {
                 )}
               </p>
               <div className="btns">
-                <Link className="btn btn-acc" href="/start">
+                <Link className="btn btn-acc" href={GET_STARTED}>
                   {t("Get started")} {ARROW}
                 </Link>
                 {/* Starts the app's guided tour; it navigates to /app itself. */}
@@ -447,7 +448,7 @@ export default async function LandingPage() {
               </h2>
               <p className="lead">
                 {t(
-                  "AnyLink is free on your iPhone and on the web. Pro joins the two into one library, and reads every page more closely.",
+                  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.",
                 )}
               </p>
             </div>
@@ -473,7 +474,7 @@ export default async function LandingPage() {
                 <p className="plan-price">
                   <b>$2.99</b> {t("a month")}
                 </p>
-                <p className="plan-sub">{t("or {yearly} a year · {lifetime} lifetime", { yearly: "$19.99", lifetime: "$49.99" })}</p>
+                <p className="plan-sub">{t("or {yearly} a year", { yearly: "$19.99" })}</p>
                 <p className="plan-eb">{t("Everything in Free, plus")}</p>
                 <ul>
                   {PRO_BENEFITS.map((b) => (
@@ -488,7 +489,7 @@ export default async function LandingPage() {
             <div className="plans-foot">
               <p>
                 {t(
-                  "Pro is bought in the AnyLink iPhone app, and works on the web with the same account. Lifetime includes about 1,000 AI saves a month.",
+                  "Pro is bought in the AnyLink iPhone app, and works on the web with the same account.",
                 )}
               </p>
               {APP_STORE_URL ? (
@@ -514,7 +515,7 @@ export default async function LandingPage() {
             </h2>
             <p className="lead">{t("Save, organise and rediscover your favourite links — whenever inspiration strikes.")}</p>
             <div className="btns">
-              <Link className="btn btn-acc" href="/start">
+              <Link className="btn btn-acc" href={GET_STARTED}>
                 {t("Get started for free")} {ARROW}
               </Link>
               <Link className="btn btn-glass" href="/app">

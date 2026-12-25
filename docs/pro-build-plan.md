@@ -4,8 +4,10 @@ Work **one phase per Claude Code session**, in order, unless a phase says it can
 **gate**: its acceptance list passes, the checks below are green, and a summary is appended to
 `docs/pro-progress.md`. Create that file in Phase 1, using the section layout of `ios/docs/progress.md`.
 
-The decision behind this plan is `docs/adr/0002-free-libraries-stay-on-their-platform.md`. The terms are in
-`CONTEXT.md` § Plans and § Link detail.
+The decisions behind this plan are `docs/adr/0002-free-libraries-stay-on-their-platform.md` and, since 2026-12-25,
+`docs/adr/0003-without-pro-saves-stay-on-the-iphone.md`, which ends the free web library. The table below is up to date.
+The phases further down are as they were built, so where they give free web accounts a library, ADR 0003 wins. The terms
+are in `CONTEXT.md` § Plans and § Link detail.
 
 > Prompt: *"Read docs/pro-build-plan.md and do Phase N. Stop at the gate."*
 
@@ -13,17 +15,20 @@ The decision behind this plan is `docs/adr/0002-free-libraries-stay-on-their-pla
 
 | | Free | Pro |
 | --- | --- | --- |
-| Library | Local library on iOS (iCloud, no account), or a server library on web (account) | One server library for web and iOS |
-| Saving, collections, tags, notes, images, highlights, reader view, smart collections, import with AI grouping, share extension, widgets, Shortcuts, Spotlight, Chrome extension (needs a web account) | Yes | Yes |
+| Library | Local library on the iPhone, no account needed | One server library for web and iOS |
+| Saving, collections, tags, notes, images, highlights, reader view, smart collections, import with AI grouping | On the iPhone | On the iPhone and the web |
+| Share extension, widgets, Shortcuts, Spotlight | Yes | Yes |
+| Chrome extension | No | Yes |
 | Save enrichment | Title, hero image, reading time, content type without AI | Adds AI summary and tags, and the headless-browser retry |
 | Link detail | Generic layout | Templates: e-commerce (price history and price alert), article, video, recipe |
 | Link health checks, share links, export as HTML, JSON or CSV | No | Yes |
 
-Pro costs $2.99 a month, $19.99 a year or $49.99 lifetime. Lifetime has a fair-use cap of about 1,000 AI saves a
-month. Pro is sold only in the App Store:
+Pro costs $2.99 a month or $19.99 a year. It's sold only in the App Store: `com.shaggspeare.anylink.pro.monthly` and
+`com.shaggspeare.anylink.pro.yearly`, in one subscription group.
 
-- `com.shaggspeare.anylink.pro.monthly` and `com.shaggspeare.anylink.pro.yearly`, in one subscription group
-- `com.shaggspeare.anylink.pro.lifetime`, a non-consumable
+This plan first had a lifetime purchase too, for $49.99 with a fair-use cap of about 1,000 AI saves a month. Since
+2026-12-25 it isn't sold in 1.0. The server still knows it, because grandfathered accounts count as lifetime, and so it can
+be added later.
 
 Existing accounts are grandfathered to Pro.
 
@@ -65,7 +70,7 @@ Start these early. The phase that needs each one is in brackets.
       if automatic signing doesn't turn them on (2, 3).
 - [ ] Test on a real iPhone: App Attest doesn't run in the simulator (2, 3, 5).
 - [ ] App Store Connect (4):
-  - [ ] the Paid Apps agreement, tax and banking
+  - [x] the Paid Apps agreement, tax and banking
   - [ ] the Small Business Program
   - [ ] the app record and the three products
   - [ ] the server notification URL
@@ -286,7 +291,7 @@ plan, and web points people to the iOS app.
 
 **Gate:**
 - In the simulator, with the StoreKit configuration:
-  - buying monthly, yearly or lifetime each turns the account Pro within seconds
+  - buying monthly or yearly turns the account Pro within seconds
   - Restore works on a fresh install
 - In the sandbox on a real iPhone:
   - an accelerated renewal keeps Pro
@@ -302,7 +307,6 @@ plan, and web points people to the iOS app.
 - the Small Business Program
 - the app record
 - the subscription group "AnyLink Pro", with monthly at $2.99 and yearly at $19.99
-- lifetime at $49.99
 - the notification URL `https://www.anylink.space/api/billing/apple/notifications`, for production and sandbox
 - a sandbox tester
 

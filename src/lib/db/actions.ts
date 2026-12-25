@@ -98,8 +98,11 @@ async function addTags(uid: string, linkId: string, names: string[]) {
   }
 }
 
-export async function createLink(input: NewLinkInput): Promise<LinkItem> {
+/** Pro only, like every action that adds to a server library: without Pro, saves stay on the iPhone (docs/adr/0003).
+ * What's already here can still be edited, moved and deleted on Free. */
+export async function createLink(input: NewLinkInput): Promise<LinkItem | typeof PRO_REQUIRED> {
   const uid = await currentUserId();
+  if (!isPro(await currentPlan())) return PRO_REQUIRED;
   // Last stop before the DB: every save path (add-link form, bookmark import)
   // lands here, so the tracking-param strip belongs here rather than per caller.
   const url = cleanUrl(input.url);
@@ -294,8 +297,14 @@ async function cleanNoteText(text: unknown): Promise<string> {
   return text.trim();
 }
 
-export async function createNote(text: string, collectionId?: string, source = "manual"): Promise<LinkItem> {
+/** Pro only, like `createLink`. */
+export async function createNote(
+  text: string,
+  collectionId?: string,
+  source = "manual"
+): Promise<LinkItem | typeof PRO_REQUIRED> {
   const uid = await currentUserId();
+  if (!isPro(await currentPlan())) return PRO_REQUIRED;
   const body = await cleanNoteText(text);
   const [row] = await db
     .insert(schema.links)
@@ -339,15 +348,17 @@ function firstLine(text: string): string {
 
 /** The web sends the file itself: React turns away an action with over a million characters of text in its arguments,
  * which in base64 is any image past 750 KB. The iOS app sends base64, as its arguments are JSON (api/v1/actions). `text`
- * is what the device already read off the image (iOS runs Vision on save); the model's read replaces it when it answers. */
+ * is what the device already read off the image (iOS runs Vision on save); the model's read replaces it when it answers.
+ * Pro only, like `createLink`. */
 export async function createImage(
   image: Blob | string,
   collectionId?: string,
   caption?: string,
   source = "manual",
   text?: string
-): Promise<LinkItem> {
+): Promise<LinkItem | typeof PRO_REQUIRED> {
   const uid = await currentUserId();
+  if (!isPro(await currentPlan())) return PRO_REQUIRED;
   const t = await getT();
   if (!(image instanceof Blob) && (typeof image !== "string" || !image)) throw new Refusal(t("No image to save."));
   const bytes =
@@ -521,8 +532,10 @@ export async function purgeLinks(ids: string[]) {
   await Promise.all(purged.map(({ id }) => deleteHeroImage(id).catch(() => {})));
 }
 
+/** Pro only, like `createLink`. */
 export async function createCollection(name: string, color: string, icon?: string | null) {
   const uid = await currentUserId();
+  if (!isPro(await currentPlan())) return PRO_REQUIRED;
   // One emoji, maybe with modifiers; anything longer isn't an icon.
   const safeIcon = icon && [...icon].length <= 8 ? icon : null;
   const [row] = await db
@@ -533,9 +546,10 @@ export async function createCollection(name: string, color: string, icon?: strin
 }
 
 /** A custom filter: a saved query under a name of the user's choosing. Unnamed ones keep
- * the raw query as their label, which is what the palette used to save. */
+ * the raw query as their label, which is what the palette used to save. Pro only, like `createLink`. */
 export async function createSmartCollection(query: string, name?: string) {
   const uid = await currentUserId();
+  if (!isPro(await currentPlan())) return PRO_REQUIRED;
   const [row] = await db
     .insert(schema.collections)
     .values({
@@ -634,12 +648,13 @@ export async function setAiConsent(allowed: boolean): Promise<boolean> {
 
 /** A viewer's Save from a shared collection: `linkIds` go to their inbox; no ids copies the
  * whole collection into a new one of the same name. Copies keep the crawled data and the
- * current price but not the owner's note, and owe the original nothing (docs/adr/0001). */
+ * current price but not the owner's note, and owe the original nothing (docs/adr/0001). Pro only, like `createLink`. */
 export async function saveFromShare(
   token: string,
   linkIds?: string[] | null
-): Promise<{ links: LinkItem[]; collection?: Collection }> {
+): Promise<{ links: LinkItem[]; collection?: Collection } | typeof PRO_REQUIRED> {
   const uid = await currentUserId();
+  if (!isPro(await currentPlan())) return PRO_REQUIRED;
   const shared = await sharedCollectionRows(token);
   const t = await getT();
   if (!shared) throw new Refusal(t("This collection isn't shared any more."));
@@ -770,9 +785,10 @@ export type ImportLinksResult = {
  * Crawling here is what made importing a real bookmarks file unusable — a fetch, a
  * possible headless-browser retry and an LLM call per link, serially. The export
  * already carries a title, a folder and a date, which is enough to check, rank and
- * group on; enrichment is a background job afterwards (see V1-DECLUTTER-RANK.md). */
-export async function importLinks(items: ImportedLink[]): Promise<ImportLinksResult> {
+ * group on; enrichment is a background job afterwards (see V1-DECLUTTER-RANK.md). Pro only, like `createLink`. */
+export async function importLinks(items: ImportedLink[]): Promise<ImportLinksResult | typeof PRO_REQUIRED> {
   const uid = await currentUserId();
+  if (!isPro(await currentPlan())) return PRO_REQUIRED;
   if (items.length === 0) return { links: [], skipped: 0 };
 
   const collectionId = await ensureInbox();
@@ -1115,10 +1131,12 @@ export type GroupedResult = { collection: Collection; linkIds: string[]; reasoni
 
 /** The onboarding payoff: everything sitting unsorted gets read against what the user
  * said matters and comes back as a few named collections. Dead links are left out —
- * they've already been checked by this point and nobody wants them ranked. Free and Pro
- * alike: import grouping keeps its AI pass for everyone, and GROUP_LIMIT caps the cost. */
-export async function groupInbox(priorities: Priorities): Promise<GroupedResult[]> {
+ * they've already been checked by this point and nobody wants them ranked. GROUP_LIMIT caps
+ * the cost. Pro only, like `createLink`; without Pro, an iPhone groups its own library through
+ * `/api/v1/local/group`. */
+export async function groupInbox(priorities: Priorities): Promise<GroupedResult[] | typeof PRO_REQUIRED> {
   const uid = await currentUserId();
+  if (!isPro(await currentPlan())) return PRO_REQUIRED;
   const inboxId = await ensureInbox();
 
   const rows = await db

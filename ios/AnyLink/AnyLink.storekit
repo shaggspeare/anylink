@@ -14,21 +14,7 @@
 
   ],
   "products" : [
-    {
-      "displayPrice" : "49.99",
-      "familyShareable" : false,
-      "internalID" : "6B1F0A03",
-      "localizations" : [
-        {
-          "description" : "Every Pro feature, paid once.",
-          "displayName" : "AnyLink Pro Lifetime",
-          "locale" : "en_US"
-        }
-      ],
-      "productID" : "com.shaggspeare.anylink.pro.lifetime",
-      "referenceName" : "Pro Lifetime",
-      "type" : "NonConsumable"
-    }
+
   ],
   "settings" : {
     "_askToBuyEnabled" : false,

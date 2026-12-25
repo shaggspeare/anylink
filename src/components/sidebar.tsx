@@ -90,6 +90,7 @@ export function Sidebar() {
     menuOpen,
     setMenuOpen,
     guest,
+    canAdd,
     openSignUp,
   } = useLibrary();
   const pathname = usePathname();
@@ -204,34 +205,38 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-1 flex-1 overflow-y-auto">
-        {creating ? (
-          <NewCollectionForm
-            onCreate={async (name, color, icon) => {
-              await addCollection(name, color, icon);
-              setCreating(false);
-            }}
-            onCancel={() => setCreating(false)}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setCreating(true)}
-            className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-body text-ink/50 hover:bg-ink/6 hover:text-ink"
-          >
-            <RowIcon name="plus" />
-            {t("New collection")}
-          </button>
+        {canAdd && (
+          <>
+            {creating ? (
+              <NewCollectionForm
+                onCreate={async (name, color, icon) => {
+                  await addCollection(name, color, icon);
+                  setCreating(false);
+                }}
+                onCancel={() => setCreating(false)}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCreating(true)}
+                className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-body text-ink/50 hover:bg-ink/6 hover:text-ink"
+              >
+                <RowIcon name="plus" />
+                {t("New collection")}
+              </button>
+            )}
+            {/* A full page load: /start imports, checks and re-groups, so the library it
+                comes back to has to be read fresh from the database. */}
+            <a
+              href="/start"
+              data-tour="import"
+              className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-body text-ink/50 hover:bg-ink/6 hover:text-ink"
+            >
+              <RowIcon name="arrow-down" />
+              {t("Import links")}
+            </a>
+          </>
         )}
-        {/* A full page load: /start imports, checks and re-groups, so the library it
-            comes back to has to be read fresh from the database. */}
-        <a
-          href="/start"
-          data-tour="import"
-          className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-body text-ink/50 hover:bg-ink/6 hover:text-ink"
-        >
-          <RowIcon name="arrow-down" />
-          {t("Import links")}
-        </a>
 
         {filters.length > 0 && (
           <div data-tour="filters">
@@ -268,7 +273,7 @@ export function Sidebar() {
           </div>
         )}
 
-        {themes.length > 0 && (
+        {canAdd && themes.length > 0 && (
           <div data-tour="themes">
             <div className="mt-4 px-3 py-1.5 text-eyebrow text-ink/40">{t("Suggested collections")}</div>
             {themes.map((theme) => (
@@ -454,7 +459,11 @@ function NewCollectionForm({
   const submit = async () => {
     if (!name.trim() || saving) return;
     setSaving(true);
-    await onCreate(name.trim(), color, icon);
+    try {
+      await onCreate(name.trim(), color, icon);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -536,7 +545,7 @@ function CollectionRow({
   dragging?: boolean;
   dragProps?: ReturnType<ReturnType<typeof useDragReorder>["item"]>;
 }) {
-  const { links, renameCollection, deleteCollection, moveLinks } = useLibrary();
+  const { links, renameCollection, deleteCollection, moveLinks, canAdd } = useLibrary();
   const router = useRouter();
   // A card dragged over a folder lights it up; dropping it there moves the link.
   const [dropTarget, setDropTarget] = useState(false);
@@ -554,7 +563,12 @@ function CollectionRow({
     setRenaming(false);
   };
 
+  const removal =
+    collection.isSmart || count === 0 ? t("Delete") : t("Dissolve — {links} go back to Unsorted", { links: linkCount(count, t) });
+
   const handleDelete = async () => {
+    // Without Pro a collection can't be made again, so there's no Undo afterwards: ask first.
+    if (!canAdd && !window.confirm(`${collection.name}\n${removal}`)) return;
     setError(null);
     try {
       await deleteCollection(collection.id, true);
@@ -649,7 +663,7 @@ function CollectionRow({
               handleDelete();
             }}
             aria-label={t("Delete")}
-            title={collection.isSmart || count === 0 ? t("Delete") : t("Dissolve — {links} go back to Unsorted", { links: linkCount(count, t) })}
+            title={removal}
             className="flex h-6 w-6 items-center justify-center rounded-full text-ink/45 hover:bg-surface hover:text-ink"
           >
             <Icon name="close" size={11} />

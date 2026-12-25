@@ -8,7 +8,6 @@ final class AnyLinkUITests: XCTestCase {
     }
 
     @MainActor
-    /// Pro is parked (`AppConfig.proForEveryone`), so tests of its gating pass `-pro-gating` to turn it back on.
     private func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"] + extra
@@ -91,7 +90,7 @@ final class AnyLinkUITests: XCTestCase {
     /// Under -ui-testing the paywall shows fixed prices: no test ever reaches the App Store.
     @MainActor
     func testFreeOpensThePaywallFromSettingsAndSignsInFirst() throws {
-        let app = launch(["-signed-out", "-pro-gating"])                        // a local library: Free, and no account yet
+        let app = launch(["-signed-out"])                        // a local library: Free, and no account yet
         app.tabBars.buttons["Profile"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AnyLink Pro'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 3))
@@ -102,7 +101,7 @@ final class AnyLinkUITests: XCTestCase {
         let yearly = app.buttons.matching(NSPredicate(format: "label CONTAINS '$19.99 a year'")).firstMatch
         XCTAssertTrue(yearly.exists)
         XCTAssertTrue(yearly.isSelected)
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS '$49.99 once'")).firstMatch.exists)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS '$2.99 a month'")).firstMatch.exists)
 
         app.buttons["Continue"].tap()
         XCTAssertTrue(app.staticTexts["Sign in to buy Pro"].waitForExistence(timeout: 3))
@@ -180,7 +179,7 @@ final class AnyLinkUITests: XCTestCase {
         XCTAssertTrue(noodles.isSelected)
         app.terminate()
 
-        let free = launch(["-free", "-pro-gating"])
+        let free = launch(["-free"])
         free.buttons["tile-ramen"].tap()
         // The upsell line is a button that opens the paywall (S19).
         let upsell = free.buttons["Pro turns this into a recipe: ingredients to tick off, numbered steps and the times."]
@@ -235,6 +234,7 @@ final class AnyLinkUITests: XCTestCase {
     func testAppearanceAppliesImmediately() throws {
         let app = launch()
         app.tabBars.buttons["Profile"].tap()
+        app.swipeUp()   // the Pro rows push it below the first screen
         app.buttons["Dark"].tap()
         XCTAssertTrue(app.buttons["Dark"].isSelected)
         app.buttons["System"].tap()
@@ -245,7 +245,7 @@ final class AnyLinkUITests: XCTestCase {
         let app = launch()
         app.tabBars.buttons["Profile"].tap()
         let export = app.buttons["Export library"]
-        if !export.waitForExistence(timeout: 2) { app.swipeUp() }
+        for _ in 0..<6 where !export.isHittable { app.swipeUp() }
         export.tap()
         app.buttons["Everything (JSON)"].tap()
         // The Files save sheet only opens once the file is written.
@@ -301,7 +301,7 @@ final class AnyLinkUITests: XCTestCase {
     /// library (S20), and the app switches to it.
     @MainActor
     func testSignInFromSettingsOpensTheProLibrary() throws {
-        let app = launch(["-signed-out", "-pro-gating"])
+        let app = launch(["-signed-out"])
         read("www.theverge.com/2026/10/one", in: app)
         let save = app.buttons["Save to Unsorted"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
@@ -351,7 +351,7 @@ final class AnyLinkUITests: XCTestCase {
     /// Settings shows Pro. Under -ui-testing the purchase skips the App Store.
     @MainActor
     func testBuyingProMovesTheLocalLibrary() throws {
-        let app = launch(["-free", "-pro-gating"])
+        let app = launch(["-free"])
         XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(app.staticTexts["Stored on this iPhone"].waitForExistence(timeout: 3), "a free account's library is on this iPhone")
@@ -370,7 +370,7 @@ final class AnyLinkUITests: XCTestCase {
     /// with a notice once.
     @MainActor
     func testProEndingKeepsTheLibraryOnThisIPhone() throws {
-        let app = launch(["-pro-ends", "-pro-gating"])
+        let app = launch(["-pro-ends"])
         let nasa = app.buttons["tile-nasa"]
         XCTAssertTrue(nasa.waitForExistence(timeout: 5))
         let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
@@ -388,6 +388,26 @@ final class AnyLinkUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Delete account…"].exists, "a signed-in local library can delete the account")
     }
 
+    /// Pro ends while a link is being saved: the server refuses it, the library comes back to this iPhone (S20), and the
+    /// link is in it.
+    @MainActor
+    func testASaveRefusedWhenProEndsLandsOnThisIPhone() throws {
+        let app = launch(["-pro-ends"])
+        read("www.theverge.com/2026/10/one", in: app)
+        let save = app.buttons["Save to Unsorted"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        let notice = app.alerts["Pro has ended"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        notice.buttons["OK"].tap()
+        XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5), "the library is on this iPhone")
+        let saved = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Designing tab bars for iOS 26"))
+        XCTAssertTrue(saved.firstMatch.waitForExistence(timeout: 5), "with the link in it")
+        XCTAssertEqual(saved.count, 1)
+        app.tabBars.buttons["Profile"].tap()
+        XCTAssertTrue(app.staticTexts["Stored on this iPhone"].waitForExistence(timeout: 3))
+    }
+
     /// App Store 5.1.1(v): a signed-in account on a local library deletes itself from Settings too (S18). The account
     /// and its web library go; the library on this iPhone stays.
     @MainActor
@@ -396,10 +416,8 @@ final class AnyLinkUITests: XCTestCase {
         XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(app.staticTexts["Stored on this iPhone"].waitForExistence(timeout: 3), "a local library")
-        app.swipeUp()
-        app.swipeUp()
         let delete = app.buttons["Delete account…"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 3))
+        for _ in 0..<6 where !delete.isHittable { app.swipeUp() }
         delete.tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "The library on this iPhone stays.")).firstMatch
             .waitForExistence(timeout: 3))
@@ -407,12 +425,14 @@ final class AnyLinkUITests: XCTestCase {
         let notNow = app.buttons["Not now"]
         XCTAssertTrue(notNow.waitForExistence(timeout: 5), "the sign-in page")
         notNow.tap()
-        // Profile kept its place near the bottom; the account card is at the top.
-        app.swipeDown()
-        app.swipeDown()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Sign in")).firstMatch.waitForExistence(timeout: 3),
-                      "signed out")
-        app.tabBars.buttons["Library"].tap()
+        // The account card is at the top of Profile.
+        let signIn = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Sign in")).firstMatch
+        for _ in 0..<6 where !signIn.isHittable { app.swipeDown() }
+        XCTAssertTrue(signIn.exists, "signed out")
+        // Scrolling down collapsed the tab bar to its selected tab; a tap opens it.
+        let library = app.tabBars.buttons["Library"]
+        if !library.exists { app.tabBars.buttons["Profile"].tap() }
+        library.tap()
         XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5), "the library on this iPhone stays")
     }
 
@@ -674,7 +694,7 @@ final class AnyLinkUITests: XCTestCase {
     }
 
     /// Labels the audit calls "partially unsupported" although they grow (system Toggle/Picker labels, eyebrows).
-    static let verifiedScaling: Set<String> = ["Clipboard suggestions", "New links go to", "NASA.GOV · 6 MIN READ", "SUMMARY", AnyLinkUITests.shareFooter, "Summaries, tags and grouping", AnyLinkUITests.aiFooter]
+    static let verifiedScaling: Set<String> = ["Manage Subscription", "Clipboard suggestions", "New links go to", "NASA.GOV · 6 MIN READ", "SUMMARY", AnyLinkUITests.shareFooter, "Summaries, tags and grouping", AnyLinkUITests.aiFooter]
     static let aiFooter = "When this is on, AnyLink sends what you save to Anthropic, as the Privacy Policy describes. When it's off, nothing goes to Anthropic."
     static let shareFooter = "To save from Safari, tap Share, scroll the app row, tap More and pin AnyLink."
 
@@ -690,7 +710,7 @@ final class AnyLinkUITests: XCTestCase {
             out["SUMMARY"] = app.staticTexts["SUMMARY"].frame.height
             app.navigationBars.buttons.firstMatch.tap()
             app.tabBars.buttons["Profile"].tap()
-            for l in ["Clipboard suggestions", "New links go to", Self.shareFooter, "Summaries, tags and grouping", Self.aiFooter] {
+            for l in ["Manage Subscription", "Clipboard suggestions", "New links go to", Self.shareFooter, "Summaries, tags and grouping", Self.aiFooter] {
                 let t = app.staticTexts.matching(NSPredicate(format: "label == %@", l)).firstMatch   // subscripts stop at 128 characters
                 if !t.exists { app.swipeUp() }
                 out[l] = t.frame.height

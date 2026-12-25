@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { PRO_FOR_EVERYONE } from "@/lib/plan";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Logo } from "@/components/logo";
 import { useT } from "@/i18n/client";
@@ -158,29 +159,37 @@ export function AuthPanel({ title, subtitle }: { title?: string; subtitle?: stri
   );
 }
 
-/** The guest limit's prompt: same panel, over whatever they were doing. */
+/** Signing in over whatever they were doing. While Pro is parked, it's also the guest limit's prompt. */
 export function AuthDialog({ onClose }: { onClose: () => void }) {
   const t = useT();
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={t("Create an account")}
+      aria-label={PRO_FOR_EVERYONE ? t("Create an account") : t("Sign in")}
       className="fixed inset-0 z-[70] grid items-end sm:place-items-center sm:p-4"
       style={{ background: "rgba(13,14,16,.42)", backdropFilter: "blur(6px)" }}
       onClick={onClose}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") return;
+        e.stopPropagation();
+        onClose();
+      }}
     >
       <div
         className="glass-70 relative flex justify-center rounded-t-[28px] p-7 pb-[max(28px,env(safe-area-inset-bottom))] sm:rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" onClick={onClose} aria-label={t("Close")} className="absolute right-5 top-5 text-ink/50 hover:text-ink">
+        <button type="button" onClick={onClose} aria-label={t("Close")} className="absolute end-5 top-5 text-ink/50 hover:text-ink">
           ✕
         </button>
         <AuthPanel
-          title={t("Keep everything you save")}
-          subtitle={t("Create a free account to save more. What you've added so far comes with you.")}
+          title={PRO_FOR_EVERYONE ? t("Keep everything you save") : undefined}
+          subtitle={
+            PRO_FOR_EVERYONE
+              ? t("Create a free account to save more. What you've added so far comes with you.")
+              : t("Have Pro? Sign in to see the same library here and on your iPhone.")
+          }
         />
       </div>
     </div>

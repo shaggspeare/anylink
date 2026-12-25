@@ -1,11 +1,15 @@
 "use client";
 
+import { useLibrary } from "@/lib/store";
 import { useT } from "@/i18n/client";
 
 /** ⌘V is the main way links get in, so the hint shows up twice: quietly in the
- *  sidebar, and as a wide strip under the mosaic where the eye ends up. */
+ *  sidebar, and as a wide strip under the mosaic where the eye ends up. Not without Pro,
+ *  when nothing can be saved here. */
 export function PasteHint({ wide = false }: { wide?: boolean }) {
+  const { canAdd } = useLibrary();
   const t = useT();
+  if (!canAdd) return null;
   return (
     <div
       className={

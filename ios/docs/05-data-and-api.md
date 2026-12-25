@@ -126,11 +126,12 @@ and write to its user in app code: the server talks to Postgres directly, so RLS
 `public.users` gets its row from a trigger on `auth.users` (same id). `deleteAccount` deletes the user, their
 library and their stored images (App Store 5.1.1(v)).
 
-**Local library.** Signed out, or signed in on Free, the app keeps a local library (ADR 0002, D28,
-`AppEnvironment.local()`): `LocalAPI` over `LocalStore`, synced through the user's iCloud, with no account calls.
+**Local library.** Signed out, or signed in on Free, the app keeps a local library (ADR 0002, ADR 0003, D28,
+`AppEnvironment.local()`): `LocalAPI` over `LocalStore`, on this iPhone only while iCloud sync is parked, with no account
+calls. The server refuses new links and collections from an account without Pro.
 `LibraryMode(signedIn:plan:)` picks it. Signing in asks the server for the plan (`AppEnvironment.serverPlan()`): Pro
 switches to that account's server library; Free keeps the local one. Moving a local library into the server library
-is Pro phase 5 (Upgrade).
+is the upgrade (`LibraryMove`, D29).
 
 **Installs without an account** sign their server calls with Apple's App Attest instead of a session
 (`AppAttestClient`, one per process: `AppEnvironment.attest`). It registers one key per install, keeps the key id in

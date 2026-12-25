@@ -237,12 +237,12 @@ struct SettingsView: View {
         .padding(.vertical, 4)
     }
 
-    /// While iCloud sync is parked, a local library is on this iPhone alone: say so, and what signing in adds.
+    /// While iCloud sync is parked, a local library is on this iPhone alone: say so, and what Pro adds.
     private var onThisIPhone: some View {
         Section {
             Label("Stored on this iPhone", systemImage: "iphone")
         } footer: {
-            Text("Deleting AnyLink deletes this library. Sign in to keep it in your account and sync it with the web.")
+            Text("Deleting AnyLink deletes this library. With AnyLink Pro, it's kept in your account and syncs with the web.")
                 .foregroundStyle(AL.ink.opacity(AL.Ink.a60))
         }
     }
@@ -296,7 +296,7 @@ struct SettingsView: View {
     /// Shows where Pro stands; on Free it opens the paywall (S19).
     @ViewBuilder
     private func proRow(_ title: LocalizedStringKey, value: LocalizedStringKey, systemImage: String) -> some View {
-        let content = LabeledContent { Text(value) } label: { Label(title, systemImage: systemImage).foregroundStyle(.primary) }
+        let content = LabeledContent { Text(value).foregroundStyle(AL.ink.opacity(AL.Ink.a60)) } label: { Label(title, systemImage: systemImage).foregroundStyle(.primary) }
         if pro {
             content
         } else {

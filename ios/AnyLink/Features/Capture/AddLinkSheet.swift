@@ -183,7 +183,7 @@ struct AddLinkSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if model.phase == .failed {
                         Notice(model.failure?.reason == "rate-limited"
-                            ? String(localized: "Too many previews. Sign in to keep going — or save this one with the title guessed from the link.")
+                            ? String(localized: "Too many previews for now. You can still save this one, with the title guessed from the link.")
                             : String(localized: "The page wouldn't open (\(model.failure?.reason ?? "unknown")) — the title is guessed from the link. Edit it and save; nothing else is needed."))
                     } else if model.isExcerptOnly {
                         Notice(String(localized: "The site wouldn't give up the full page — this card is built from its metadata and written up by AI. Worth a glance before you save."))

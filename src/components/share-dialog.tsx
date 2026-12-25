@@ -47,13 +47,17 @@ export function ShareDialog({ collection, onClose }: { collection: Collection; o
       className="fixed inset-0 z-[55] grid items-end sm:place-items-center sm:p-4"
       style={{ background: "rgba(13,14,16,.42)", backdropFilter: "blur(6px)" }}
       onClick={close}
-      onKeyDown={(e) => e.key === "Escape" && close()}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") return;
+        e.stopPropagation();
+        close();
+      }}
     >
       <div
         className="glass-70 relative flex w-full flex-col gap-4 rounded-t-[28px] p-7 pb-[max(28px,env(safe-area-inset-bottom))] sm:max-w-md sm:rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" onClick={close} aria-label={t("Close")} className="absolute right-5 top-5 text-ink/50 hover:text-ink">
+        <button type="button" onClick={close} aria-label={t("Close")} className="absolute end-5 top-5 text-ink/50 hover:text-ink">
           ✕
         </button>
         <h2 className="text-title text-[22px]">{t("Share “{name}”", { name: collection.name })}</h2>

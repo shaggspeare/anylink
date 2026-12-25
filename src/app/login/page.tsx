@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AmbientOrbs } from "@/components/ambient-orbs";
 import { AuthPanel } from "@/components/auth-panel";
 import { currentUser } from "@/lib/db/current-user";
+import { PRO_FOR_EVERYONE } from "@/lib/plan";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -22,7 +23,9 @@ export default async function LoginPage(props: PageProps<"/login">) {
           subtitle={
             error
               ? t("That link didn't work — links only open in the browser that asked for them, and only once. If you just confirmed your email, sign in with your password; otherwise ask for a new link.")
-              : undefined
+              : PRO_FOR_EVERYONE
+                ? undefined
+                : t("Have Pro? Sign in to see the same library here and on your iPhone.")
           }
         />
       </div>
