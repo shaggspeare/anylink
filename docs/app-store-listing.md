@@ -74,8 +74,8 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
     - [x] Upload build 13 and attach it to 1.0 *(Claude)*. Build 12 lost GIFs shared while signed out, got stuck on ones too
       big to upload, and cut them off on their own page.
     - [x] Upload build 14, the first one that sells Pro, and attach it to 1.0 *(Claude)*.
-    - [ ] Upload build 15 and attach it to 1.0 *(Claude)*. In build 14, deleting an account with Pro leaves the library from
-      before Pro on the iPhone, although the app says it's deleted from every device.
+    - [x] Upload build 15 and attach it to 1.0 *(Claude, 2026-12-25)*. In build 14, deleting an account with Pro leaves the
+      library from before Pro on the iPhone, although the app says it's deleted from every device.
     - [ ] § Releasing Pro, up to the submission.
     - [ ] On a real iPhone, with build 15: share a GIF of about 20 MB from another app, and check that it's in the library.
     - [ ] Record the video on build 15 or later. It has to show buying Pro.
@@ -125,7 +125,7 @@ Steps marked *(you)* can't be done for you.
 6. [x] The App Review demo account has Pro without an expiry (2026-12-25). Any other account made since 2026-11-02 stays
    `free`: it saves on the iPhone only, and can still open, edit and delete what it has on the web. To grandfather more
    of them, write a migration like `20261102000000_grandfather_pro.sql`.
-7. [x] Deploy, and upload a build with Pro on *(Claude, 2026-12-25: `83e80a9`, build 14)*.
+7. [x] Deploy, and upload a build with Pro on *(Claude, 2026-12-25: `83e80a9`, build 14; then `8b9592b`, build 15)*.
 8. [ ] *(you)* Run `docs/pro-qa.md` on the build App Review gets.
 9. [x] The listing in all 14 languages, the App Privacy answer about purchases, the review notes, and the reply in
    `docs/app-review-reply.md` *(Claude, 2026-12-25)*.

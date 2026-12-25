@@ -94,6 +94,7 @@ only you can do, in order.
 | 2026-11-01 early | Production deploy of Phase 5 (`main` at `51ff676`) | Smoke test passed. Signed-out `uploadLibrary` and `enrichLink` get 401 |
 | 2026-11-15 | Production deploy of parked Pro (`main` at `0428ec1`) | Smoke test passed: `/`, `/app` and `/privacy-policy` return 200, `/api/v1/library` returns 401, and there's no pricing section. `/api/attest/challenge` answers now that `APP_ATTEST_SECRET` is set |
 | 2026-12-25 13:23 | Production deploy with Pro on (`main` at `83e80a9`) | Smoke test passed: the pages return 200, `/api/v1/library` returns 401, a signed-out purchase gets 403 `signed-out`, and a forged notification gets 403 `invalid`. The pricing section stays hidden while `APP_STORE_URL` is null. The demo account shows "Plan: Pro" |
+| 2026-12-25 16:42 | Production deploy (`main` at `8b9592b`): a deleted account's purchase can move to another one, and the privacy policy says what stays on the iPhone | Smoke test passed: the pages return 200, `/api/v1/library` returns 401, a signed-out purchase gets 403 `signed-out`, and a forged notification gets 403 `invalid`. The demo account still shows "Plan: Pro" |
 
 Vercel preview builds fail because the project has no Preview environment variables. Only production deploys work.
 An unknown share link renders the not-found page with HTTP 200 instead of 404 (a soft 404). That happens when the
