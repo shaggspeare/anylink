@@ -130,16 +130,26 @@ export function transactionEvent(tx: JWSTransactionDecodedPayload, from: From = 
   return f.revokedAt ? end(f, from, f.revokedAt, f.until, f.signedAt, true) : grant(f, from, f.until);
 }
 
-/** `retry`: Apple's revocation check couldn't be reached. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The account a transaction was bought for: its `appAccountToken`, which ties a purchase to one account, so nobody can
+ * claim someone else's (`purchaseOwner`, ../plan.ts). Renewals keep it, even once that account is deleted. */
+function accountOf(tx: JWSTransactionDecodedPayload): string | undefined {
+  const token = tx.appAccountToken?.toLowerCase();
+  return token && UUID.test(token) ? token : undefined;
+}
+
+/** What a transaction or a notification does, and the account its purchase was made for. */
+type Bought = { boughtFor: string; event: PlanEvent };
+
+/** `retry`: Apple's revocation check couldn't be reached. `account`: not bought for an AnyLink account. */
 export type PurchaseRefusal = "environment" | "invalid" | "retry" | "account" | "product";
 
-/** A transaction the app sent for `userId`: after a purchase, for a renewal it saw, or on Restore. It must carry their
- * id as its `appAccountToken`, which ties a purchase to one account, so nobody can claim someone else's. */
+/** A transaction the signed-in app sent: after a purchase, for a renewal it saw, or on Restore. */
 export async function purchaseEvent(
   jws: string,
-  userId: string,
   verifierFor: (jws: string) => Verifier | null = appleVerifier
-): Promise<PlanEvent | PurchaseRefusal> {
+): Promise<Bought | PurchaseRefusal> {
   const verifier = verifierFor(jws);
   if (!verifier) return "environment";
   let tx: JWSTransactionDecodedPayload;
@@ -149,25 +159,24 @@ export async function purchaseEvent(
     const retry = error instanceof VerificationException && error.status === VerificationStatus.RETRYABLE_VERIFICATION_FAILURE;
     return retry ? "retry" : "invalid";
   }
-  if (tx.appAccountToken?.toLowerCase() !== userId.toLowerCase()) return "account";
-  return transactionEvent(tx) ?? "product";
+  const boughtFor = accountOf(tx);
+  if (!boughtFor) return "account";
+  const event = transactionEvent(tx);
+  return event ? { boughtFor, event } : "product";
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** What a verified notification does, and to which account: its transaction's `appAccountToken`. Any client can set
- * that token, so the events only touch the purchase the account is already on (`planAfter`). Null for the types
- * nothing acts on, and for purchases made without a token. */
+/** What a verified notification does. Any client can set an `appAccountToken`, so the events only touch the purchase an
+ * account is already on (`planAfter`). Null for the types nothing acts on, and for purchases made without a token. */
 export async function notificationEvent(
   n: ResponseBodyV2DecodedPayload,
   verifier: Verifier,
   now = new Date()
-): Promise<{ userId: string; event: PlanEvent } | null> {
+): Promise<Bought | null> {
   if (!n.data?.signedTransactionInfo) return null;
   const tx = await verifier.verifyAndDecodeTransaction(n.data.signedTransactionInfo);
   const f = facts(tx);
-  const userId = tx.appAccountToken?.toLowerCase();
-  if (!f || !userId || !UUID.test(userId)) return null;
+  const boughtFor = accountOf(tx);
+  if (!f || !boughtFor) return null;
   const signedAt = n.signedDate ?? f.signedAt;
   const graceEnd = async () => {
     const signed = n.data?.signedRenewalInfo;
@@ -206,7 +215,7 @@ export async function notificationEvent(
       event = end(f, "apple", f.revokedAt ?? now, f.until, signedAt, true);
       break;
   }
-  return event && { userId, event };
+  return event && { boughtFor, event };
 }
 
 /** App Store Server Notifications V2. Returns the status to answer Apple with: 200 once the notification verifies,
@@ -215,7 +224,7 @@ export async function notificationEvent(
  * Apple resend too. */
 export async function handleNotification(
   signedPayload: string,
-  apply: (userId: string, event: PlanEvent) => Promise<void>,
+  apply: (boughtFor: string, event: PlanEvent) => Promise<unknown>,
   verifierFor: (jws: string) => Verifier | null = appleVerifier
 ): Promise<200 | 403 | 503> {
   const verifier = verifierFor(signedPayload);
@@ -234,6 +243,6 @@ export async function handleNotification(
     console.info("App Store notification ignored", n.notificationType, n.subtype ?? "");
     return 200;
   }
-  await apply(change.userId, change.event);
+  await apply(change.boughtFor, change.event);
   return 200;
 }

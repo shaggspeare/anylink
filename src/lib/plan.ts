@@ -109,6 +109,27 @@ export function planAfter(row: StoredPlan, event: PlanEvent): StoredPlan | null 
   return { ...row, planRevoked: log, plan: "free", planExpiresAt: event.at };
 }
 
+/** How recently Apple must have signed a purchase for `purchaseOwner` to hand it to another account. The refund log goes
+ * with a deleted account, and only a copy signed after a refund shows it, so an old copy won't do.
+ * ponytail: ask the App Store Server API instead, once the server has a key for it. */
+const TAKEOVER_MS = 24 * 60 * 60 * 1000;
+
+/** Which of `accounts` a purchase belongs to: the one it was bought for, for as long as that exists, or else the one on
+ * it (`planTransaction`). When neither exists, the signed-in account that posts it takes it over, so deleting an account
+ * doesn't strand a subscription that's still paid for. Undefined when it isn't the signed-in account's. */
+export function purchaseOwner<A extends { id: string; planTransaction: string | null }>(
+  boughtFor: string,
+  event: PlanEvent,
+  accounts: A[],
+  signedIn?: string,
+  now = Date.now()
+): A | undefined {
+  const owner = accounts.find((a) => a.id === boughtFor) ?? accounts.find((a) => a.planTransaction === event.purchase);
+  if (!signedIn) return owner;
+  const unclaimed = !owner && now - event.signedAt < TAKEOVER_MS;
+  return accounts.find((a) => a.id === signedIn && (unclaimed || a === owner));
+}
+
 /** What a gated action returns to a free account, the way `setPinned` reports the pin limit. Never thrown:
  * production builds hide a Server Action's error text, and iOS signs out on a 401. */
 export const PRO_REQUIRED = { ok: false, reason: "pro" } as const;

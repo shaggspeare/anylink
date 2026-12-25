@@ -75,7 +75,7 @@ final class ProStore {
         loading = false
     }
 
-    /// Buys with the account's id as `appAccountToken`: the server puts Pro on that account and no other.
+    /// Buys with the account's id as `appAccountToken`: the server puts Pro on that account.
     func buy(_ id: String) async {
         #if DEBUG
         if buysWithoutStore, account() != nil {
@@ -119,7 +119,7 @@ final class ProStore {
     }
 
     /// Posts a verified transaction, then finishes it. A failed post leaves it unfinished, and StoreKit hands it over
-    /// again at the next launch. `.done` once the server has it; 409 means it was bought for another AnyLink account.
+    /// again at the next launch. `.done` once the server has it; 409 means it belongs to another AnyLink account.
     @discardableResult
     private func deliver(_ result: VerificationResult<Transaction>) async -> Phase {
         #if DEBUG

@@ -6,10 +6,11 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { VerificationException, VerificationStatus } from "@apple/app-store-server-library";
 import { appleVerifier, handleNotification, PRODUCTS, purchaseEvent, type Verifier } from "./apple.ts";
-import { isPro, planAfter, PRO_FOR_EVERYONE, type PlanEvent, type StoredPlan } from "../plan.ts";
+import { isPro, planAfter, PRO_FOR_EVERYONE, purchaseOwner, type PlanEvent, type StoredPlan } from "../plan.ts";
 
 const USER = "0b6f4a1e-9c2d-4f7a-8e3b-5d1c2a9f7e60";
 const OTHER = "7f3e2d1c-0b9a-4c8d-9e7f-6a5b4c3d2e1f";
+const THIRD = "3c9d8e7f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
 const PURCHASE = "2000000000000001";
 const TRANSACTION = "2000000000000002";
 const bought = Date.UTC(2026, 10, 1);
@@ -19,7 +20,8 @@ const refunded = Date.UTC(2026, 10, 9);
 /** When Apple signed the transaction, and when it signed the notification carrying it. */
 const signed = Date.UTC(2026, 10, 1, 12);
 const sent = Date.UTC(2026, 10, 20);
-const week = 7 * 24 * 60 * 60 * 1000;
+const day = 24 * 60 * 60 * 1000;
+const week = 7 * day;
 
 /** The stub's "signed" data is plain JSON: verifying it is parsing it. */
 const stub = (fail?: VerificationStatus): Verifier => ({
@@ -143,19 +145,20 @@ test("notifications: unverified is a 403, an unreachable revocation check a 503,
   await assert.rejects(failing, /database down/);
 });
 
-test("purchases: only the account in appAccountToken gets Pro, and the app may move it onto the purchase", async () => {
+test("purchases: what a transaction does, and the account it was bought for", async () => {
   const verify = () => stub();
-  assert.deepEqual(await purchaseEvent(tx(), USER, verify), grant("app", expires));
-  assert.deepEqual(await purchaseEvent(tx(), USER.toUpperCase(), verify), grant("app", expires), "token case doesn't matter");
-  assert.equal(await purchaseEvent(tx(), OTHER, verify), "account");
-  assert.equal(await purchaseEvent(tx({ appAccountToken: undefined }), USER, verify), "account");
-  assert.equal(await purchaseEvent(tx({ productId: "com.example.coins" }), USER, verify), "product");
-  assert.equal(await purchaseEvent(tx({ expiresDate: undefined }), USER, verify), "product", "a subscription needs an expiry");
-  assert.equal(await purchaseEvent(tx({ transactionId: undefined }), USER, verify), "product", "a transaction needs its ids");
-  assert.deepEqual(await purchaseEvent(lifetimeTx(), USER, verify), grant("app", null, lifetime));
+  const mine = (event: PlanEvent) => ({ boughtFor: USER, event });
+  assert.deepEqual(await purchaseEvent(tx(), verify), mine(grant("app", expires)));
+  assert.deepEqual(await purchaseEvent(tx({ appAccountToken: USER.toUpperCase() }), verify), mine(grant("app", expires)), "token case doesn't matter");
+  assert.equal(await purchaseEvent(tx({ appAccountToken: undefined }), verify), "account");
+  assert.equal(await purchaseEvent(tx({ appAccountToken: "not-a-uuid" }), verify), "account");
+  assert.equal(await purchaseEvent(tx({ productId: "com.example.coins" }), verify), "product");
+  assert.equal(await purchaseEvent(tx({ expiresDate: undefined }), verify), "product", "a subscription needs an expiry");
+  assert.equal(await purchaseEvent(tx({ transactionId: undefined }), verify), "product", "a transaction needs its ids");
+  assert.deepEqual(await purchaseEvent(lifetimeTx(), verify), mine(grant("app", null, lifetime)));
   assert.deepEqual(
-    await purchaseEvent(tx({ revocationDate: refunded }), USER, verify),
-    end("app", expires, refunded, { refund: true }),
+    await purchaseEvent(tx({ revocationDate: refunded }), verify),
+    mine(end("app", expires, refunded, { refund: true })),
     "a refunded transaction the app saw ends Pro and goes on the log"
   );
   const failing = (status: VerificationStatus): Verifier => ({
@@ -164,38 +167,49 @@ test("purchases: only the account in appAccountToken gets Pro, and the app may m
       throw new VerificationException(status);
     },
   });
-  assert.equal(await purchaseEvent(tx(), USER, () => failing(VerificationStatus.VERIFICATION_FAILURE)), "invalid");
-  assert.equal(await purchaseEvent(tx(), USER, () => failing(VerificationStatus.RETRYABLE_VERIFICATION_FAILURE)), "retry");
-  assert.equal(await purchaseEvent(tx(), USER, () => null), "environment");
+  assert.equal(await purchaseEvent(tx(), () => failing(VerificationStatus.VERIFICATION_FAILURE)), "invalid");
+  assert.equal(await purchaseEvent(tx(), () => failing(VerificationStatus.RETRYABLE_VERIFICATION_FAILURE)), "retry");
+  assert.equal(await purchaseEvent(tx(), () => null), "environment");
 });
 
 test("purchases: sandbox is labelled, and a sandbox lifetime lasts a week from its purchase", async () => {
   const verify = () => stub();
   assert.deepEqual(
-    await purchaseEvent(tx({ environment: "Sandbox" }), USER, verify),
-    grant("app", expires, { product: `sandbox:${PRODUCTS.monthly}` })
+    await purchaseEvent(tx({ environment: "Sandbox" }), verify),
+    { boughtFor: USER, event: grant("app", expires, { product: `sandbox:${PRODUCTS.monthly}` }) }
   );
   const sandboxLifetime = grant("app", bought + week, { ...lifetime, product: `sandbox:${PRODUCTS.lifetime}` });
-  assert.deepEqual(await purchaseEvent(lifetimeTx({ environment: "Sandbox" }), USER, verify), sandboxLifetime);
+  assert.deepEqual(await purchaseEvent(lifetimeTx({ environment: "Sandbox" }), verify), { boughtFor: USER, event: sandboxLifetime });
   // Posting it again later, newly signed, can't stretch the week.
-  assert.deepEqual(await purchaseEvent(lifetimeTx({ environment: "Sandbox", signedDate: sent }), USER, verify), {
-    ...sandboxLifetime,
-    signedAt: sent,
+  assert.deepEqual(await purchaseEvent(lifetimeTx({ environment: "Sandbox", signedDate: sent }), verify), {
+    boughtFor: USER,
+    event: { ...sandboxLifetime, signedAt: sent },
   });
 });
 
-/** One account's plan, changed the way the routes change it: the app's posts and Apple's notifications, in order. */
-function account() {
-  let row: StoredPlan = { plan: "free", planProduct: null, planExpiresAt: null, planTransaction: null, planRevoked: [] };
-  const apply = async (_userId: string, event: PlanEvent) => {
-    row = planAfter(row, event) ?? row;
+const free: StoredPlan = { plan: "free", planProduct: null, planExpiresAt: null, planTransaction: null, planRevoked: [] };
+
+/** Accounts' plans, changed the way the routes change them: the app's posts and Apple's notifications, in order. */
+function accounts(...ids: string[]) {
+  const rows = new Map(ids.map((id) => [id, free]));
+  /** `applyPlanEvent` (db/plan.ts) without the database. */
+  const apply = async (boughtFor: string, event: PlanEvent, signedIn?: string, now?: number) => {
+    const read = [...rows].map(([id, row]) => ({ id, ...row }));
+    const theirs = read.filter((a) => a.id === boughtFor || a.id === signedIn || a.planTransaction === event.purchase);
+    const owner = purchaseOwner(boughtFor, event, theirs, signedIn, now);
+    if (!owner) return false;
+    const { id, ...row } = owner;
+    rows.set(id, planAfter(row, event) ?? row);
+    return true;
   };
   return {
-    row: () => row,
-    post: async (jws: string) => {
-      const event = await purchaseEvent(jws, USER, () => stub());
-      assert.notEqual(typeof event, "string", String(event));
-      await apply(USER, event as PlanEvent);
+    row: (id = USER) => rows.get(id)!,
+    remove: (id: string) => rows.delete(id),
+    /** The signed-in account `id` posts a transaction at `now`. Whether the server took it. */
+    post: async (jws: string, id = USER, now?: number) => {
+      const result = await purchaseEvent(jws, () => stub());
+      if (typeof result === "string") assert.fail(result);
+      return apply(result.boughtFor, result.event, id, now);
     },
     notify: async (payload: string) => assert.equal(await handleNotification(payload, apply, () => stub()), 200),
   };
@@ -203,7 +217,7 @@ function account() {
 
 // While Pro is parked every account reads as Pro, so a refund can't show; nothing is sold then either.
 test("end to end (H1): a refunded lifetime's old receipt never brings Pro back", { skip: PRO_FOR_EVERYONE && "Pro is parked" }, async () => {
-  const a = account();
+  const a = accounts(USER);
   const receipt = lifetimeTx();
   await a.post(receipt);
   assert.equal(isPro(a.row(), new Date(bought)), true);
@@ -215,14 +229,14 @@ test("end to end (H1): a refunded lifetime's old receipt never brings Pro back",
   assert.equal(a.row().planTransaction, "3000000000000001");
   assert.equal(isPro(a.row(), new Date(bought + 2 * week)), false);
   // Refunded before the app ever posted it: the receipt grants nothing either.
-  const b = account();
+  const b = accounts(USER);
   await b.notify(notification("REFUND", { signedTransactionInfo: lifetimeTx({ revocationDate: refunded }) }));
   await b.post(receipt);
   assert.equal(isPro(b.row(), new Date(refunded)), false);
 });
 
 test("end to end (M1): Apple's news only touches the purchase the account is on", async () => {
-  const a = account();
+  const a = accounts(USER);
   // The first notification can beat the app's post; it's ignored, and the post then grants.
   await a.notify(notification("SUBSCRIBED", {}, "INITIAL_BUY"));
   assert.equal(a.row().plan, "free");
@@ -240,6 +254,39 @@ test("end to end (M1): Apple's news only touches the purchase the account is on"
   // Its own refund does.
   await a.notify(notification("REFUND", { signedTransactionInfo: tx({ ...renewal, revocationDate: expires + 1 }) }));
   assert.equal(a.row().plan, "free");
+});
+
+test("end to end: a purchase moves to another account only once the one it was bought for is deleted", async () => {
+  const a = accounts(USER, OTHER, THIRD);
+  assert.equal(await a.post(tx()), true);
+  assert.equal(await a.post(tx(), OTHER, signed), false, "it's USER's");
+
+  a.remove(USER);
+  assert.equal(await a.post(tx(), OTHER, signed + day), false, "a day-old copy");
+  assert.deepEqual(a.row(OTHER), free);
+  assert.equal(await a.post(tx(), OTHER, signed + day - 1), true);
+  assert.deepEqual([a.row(OTHER).plan, a.row(OTHER).planTransaction], ["pro", PURCHASE]);
+  assert.equal(await a.post(tx(), THIRD, signed), false, "one account at a time");
+  assert.deepEqual(a.row(THIRD), free);
+
+  // What follows still names USER. It reaches OTHER from Apple, and from OTHER's app however old the copy.
+  const second = { transactionId: "2000000000000003", purchaseDate: expires, expiresDate: expires + 4 * week };
+  await a.notify(notification("DID_RENEW", { signedTransactionInfo: tx(second) }));
+  assert.equal(a.row(OTHER).planExpiresAt?.getTime(), expires + 4 * week);
+  const third = { transactionId: "2000000000000004", purchaseDate: expires + 4 * week, expiresDate: expires + 8 * week };
+  assert.equal(await a.post(tx(third), OTHER, expires + 5 * week), true);
+  assert.equal(a.row(OTHER).planExpiresAt?.getTime(), expires + 8 * week);
+  await a.notify(notification("REFUND", { signedTransactionInfo: tx({ ...third, revocationDate: expires + 5 * week }) }));
+  assert.equal(a.row(OTHER).plan, "free");
+  // Refunded, it's still OTHER's: nobody else gets Pro from a copy from before the refund.
+  assert.equal(await a.post(tx(third), THIRD, signed), false);
+});
+
+test("end to end: Apple's news about a purchase no account has changes nothing", async () => {
+  const a = accounts(OTHER);
+  await a.notify(notification("DID_RENEW"));
+  await a.notify(notification("REFUND", { signedTransactionInfo: tx({ revocationDate: refunded }) }));
+  assert.deepEqual(a.row(OTHER), free);
 });
 
 /** A JWS shaped like a StoreKit transaction, with `chain` in its header and a signature nobody made. */
@@ -281,21 +328,24 @@ test("the real verifier: which environments are accepted", () =>
     await withEnv({ APPLE_APP_ID: "6740000000", APP_STORE_ALLOW_XCODE: "1" }, async () => {
       assert.ok(appleVerifier(forged("Production")));
       // Nothing checks Xcode's signature, so a development server takes it only with the flag, labelled, for a week.
-      assert.deepEqual(await purchaseEvent(forged("Xcode"), USER), {
-        from: "app",
-        purchase: PURCHASE,
-        refundKey: PURCHASE,
-        product: `xcode:${PRODUCTS.lifetime}`,
-        signedAt: bought,
-        kind: "grant",
-        until: new Date(bought + week),
-        purchasedAt: new Date(bought),
+      assert.deepEqual(await purchaseEvent(forged("Xcode")), {
+        boughtFor: USER,
+        event: {
+          from: "app",
+          purchase: PURCHASE,
+          refundKey: PURCHASE,
+          product: `xcode:${PRODUCTS.lifetime}`,
+          signedAt: bought,
+          kind: "grant",
+          until: new Date(bought + week),
+          purchasedAt: new Date(bought),
+        },
       });
       // A production build (any deployment, previews included) never takes it, flag or not.
       await withEnv({ NODE_ENV: "production" }, async () => {
         assert.equal(appleVerifier(forged("Xcode")), null);
         assert.equal(appleVerifier(forged("LocalTesting")), null);
-        assert.equal(await purchaseEvent(forged("Xcode"), USER), "environment");
+        assert.equal(await purchaseEvent(forged("Xcode")), "environment");
       });
     });
   }));
@@ -304,7 +354,7 @@ test("the real verifier: a forged Sandbox transaction is refused, even with Appl
   const root = readFileSync("src/lib/billing/apple-roots/AppleRootCA-G3.cer").toString("base64");
   const refused = async (jws: string, status: VerificationStatus) => {
     await assert.rejects(appleVerifier(jws)!.verifyAndDecodeTransaction(jws), (e: VerificationException) => e.status === status);
-    assert.equal(await purchaseEvent(jws, USER), "invalid");
+    assert.equal(await purchaseEvent(jws), "invalid");
   };
   // Apple's root is no App Store signing certificate, so the chain fails before any revocation check goes online.
   await refused(forged("Sandbox", [root, root, root]), VerificationStatus.VERIFICATION_FAILURE);

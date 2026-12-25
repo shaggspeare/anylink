@@ -159,6 +159,10 @@ Check each on A and on the web, both as QA-M.
 - [ ] Cancel QA-M's yearly subscription on A, so it stops renewing.
 - [ ] On A, signed out, save a link. Sign in as QA-M, which has Pro until the period ends, and the link moves to its library.
       Delete the account from Profile, and tap **Not now** on the sign-in page: the library is empty (build 15 or later).
+- [ ] Straight after that, while the yearly period still runs, make a new account on A, then Profile → AnyLink Pro → Restore
+      purchases: "You're on Pro". The account that bought it is gone, so Pro moves to this one. In Vercel Logs, "Purchase of
+      another account recorded signed …" says when Apple signed what Restore sent. Note how long before the restore that
+      was: the server refuses a copy older than a day, so Restore has to send a fresh one.
 - [ ] On A, sign out of the sandbox tester (Settings → Developer → Sandbox Apple Account), and sign back in under
       Media & Purchases.
 
@@ -175,6 +179,9 @@ From earlier phases' "Check by hand":
       snapshots (Phase 1).
 - [ ] Export the JSON of a big library, and check the hosting size limit doesn't cut it off (Phase 7).
 - [ ] In Vercel Logs, a free account's `POST /api/crawl` makes no call to api.anthropic.com (Phase 1).
+- [ ] After a subscription has ended, buy Pro from a second AnyLink account with the same sandbox tester, and keep the first
+      account. Pro goes to the second. Some developers report that the sandbox keeps the first account's id on such a
+      purchase; the paywall would then say it belongs to another account.
 
 ---
 

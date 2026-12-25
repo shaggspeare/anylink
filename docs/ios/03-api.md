@@ -141,22 +141,26 @@ Numbers are whole. Pass the crawl's `templateData` back in `createLink`. Apply
 
 Pro is bought only in the iOS app, through StoreKit 2: `com.shaggspeare.anylink.pro.monthly` and `.yearly`, the
 subscription group "AnyLink Pro". The server also takes `com.shaggspeare.anylink.pro.lifetime`, which isn't on sale. Every
-purchase sets `appAccountToken` to the signed-in Supabase user id, and that's how the server ties a purchase to an account.
+purchase sets `appAccountToken` to the signed-in Supabase user id, and that's how the server ties a purchase to an account
+(`purchaseOwner`, below).
 
 | Call | What it does |
 |---|---|
-| `POST /api/v1/billing/apple { "jws": "<Transaction.jwsRepresentation>" }` | Signed in. Verifies the transaction against Apple's root certificates and records it: `{ "ok": true }`. It's the only call that moves an account onto a purchase. A refusal is never a 401: 403 `{ "ok": false, "reason" }` with `signed-out`, `environment` (Production without `APPLE_APP_ID` on the server; Xcode/LocalTesting anywhere but a `next dev` server with `APP_STORE_ALLOW_XCODE=1`), `invalid` (didn't verify) or `product`; 409 `account` (its `appAccountToken` is another user's, and the paywall says so); or 503 `retry` when Apple's revocation check couldn't be reached. A refunded or revoked transaction ends Pro. |
-| `POST /api/billing/apple/notifications` | **From Apple:** App Store Server Notifications V2, for production and sandbox. Renewals, expiry, billing grace periods, refunds, revokes and reversed refunds reach the account in the transaction's `appAccountToken`, but only change the purchase that account is on. Any other verified type is logged and answered 200. |
+| `POST /api/v1/billing/apple { "jws": "<Transaction.jwsRepresentation>" }` | Signed in. Verifies the transaction against Apple's root certificates and records it: `{ "ok": true }`. It's the only call that moves an account onto a purchase. A refusal is never a 401: 403 `{ "ok": false, "reason" }` with `signed-out`, `environment` (Production without `APPLE_APP_ID` on the server; Xcode/LocalTesting anywhere but a `next dev` server with `APP_STORE_ALLOW_XCODE=1`), `invalid` (didn't verify) or `product`; 409 `account` (it belongs to another account, or was bought without one, and the paywall says so); or 503 `retry` when Apple's revocation check couldn't be reached. A refunded or revoked transaction ends Pro. |
+| `POST /api/billing/apple/notifications` | **From Apple:** App Store Server Notifications V2, for production and sandbox. Renewals, expiry, billing grace periods, refunds, revokes and reversed refunds reach the account the purchase belongs to, but only change the purchase that account is on. Any other verified type is logged and answered 200. |
 
 The plan is `users.plan`, `plan_product` and `plan_expires_at`: an account is Pro while `plan` is `pro` and
 `plan_expires_at` is empty (lifetime, or grandfathered) or still ahead. `GET /api/v1/library`'s `plan` already has the
 expiry applied. A lifetime account that has saved 1,000 links this calendar month gets free crawls until the month
-turns. The rules are `planAfter` in `src/lib/plan.ts`:
+turns. The rules are `planAfter` and `purchaseOwner` in `src/lib/plan.ts`:
 
 - `plan_transaction` is the purchase (StoreKit's `originalTransactionId`, the same across renewals and upgrades) Pro
   comes from. Only the signed-in post sets it, so a notification under someone else's chosen token can't change an
   account. A notification that beats the app's post is ignored, and the post then grants. Grandfathered accounts have
   none, and no App Store event touches them.
+- A purchase belongs to the account it was bought for, and its renewals keep that account's id. Once that account is
+  deleted, it belongs to the one whose `plan_transaction` it is. If there's none, the signed-in account that posts it
+  takes it over, as long as Apple signed the transaction within the last day.
 - `plan_revoked` remembers every refund, posted or notified, whatever it did to Pro: per transaction for a
   subscription, per purchase for lifetime. A refunded purchase never grants again, however often its old receipt is
   posted. A refund and its reversal can arrive in either order; the one Apple signed later wins.

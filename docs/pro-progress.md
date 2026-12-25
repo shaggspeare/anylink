@@ -118,6 +118,8 @@ version 1.0.
 - The new texts are in all 14 languages, and the privacy policy describes Pro and purchases again.
 - **Deleting an account with Pro** on iPhone also deletes the backup the upgrade left there, and the files of saved images,
   from build 15 on. Another iPhone on the same account keeps its own backup.
+- **A deleted account's purchase** moves to the next signed-in account that posts it, from Restore for example, if Apple
+  signed it within the last day (`purchaseOwner`). Before, it stayed with the deleted account until the subscription ended.
 
 ### Purchases in the simulator (2026-12-25)
 Run from Xcode, with `AnyLink.storekit` as its App Store: buying both products, restoring, renewing, changing from monthly

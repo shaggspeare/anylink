@@ -627,7 +627,7 @@ Pro and Sync with web.
 - Not confirmed: "Your purchase went through, but AnyLink couldn't confirm it yet. It tries again each time you open
   the app, or tap Restore purchases."
 - Another account's (the server answers 409): "AnyLink Pro on this Apple Account belongs to another AnyLink account. Sign
-  in to that account to use it."
+  in to that account to use it." Once that account is deleted, Restore moves Pro to this one instead.
 - Restoring: Restore shows progress. Nothing found: "No AnyLink Pro purchase on this Apple Account."
 
 **Done when:** each StoreKit-configuration product turns the account Pro within seconds, Restore works on a fresh
