@@ -41,6 +41,42 @@ const page = (head: string, body = `<article><p>${filler}</p><p>${filler}</p></a
   `<html><head><title>T</title>${head}</head><body>${body}</body></html>`;
 const jsonLd = (node: object) => `<script type="application/ld+json">${JSON.stringify(node)}</script>`;
 
+/** What the reader shows for a piece of article markup. */
+const read = (markup: string) =>
+  parseHtml(page("", `<article><p>${filler}</p>${markup}<p>${filler}</p></article>`), "https://example.com/post").articleText.slice(1, -1);
+
+test("a <br> is a space in text and a new line in code", () => {
+  assert.deepEqual(read("<p>First line of the address<br>Second line of the address</p>"), ["First line of the address Second line of the address"]);
+  assert.deepEqual(read("<ul><li>One<br><br>Two</li></ul>"), ["One Two"]);
+  assert.deepEqual(read("<pre>a<br>b<br><br>c</pre>"), ["a\nb\nc"]);
+  assert.deepEqual(read("<pre><code><div>f() {<br></div><div>  g()<br></div><div>}<br></div></code></pre>"), ["f() {\n  g()\n}"], "Docusaurus: one new line each");
+  assert.deepEqual(read("<p>H<span><sup></sup><br><sub>2</sub></span>O</p>"), ["H2O"], "Wikipedia stacks its formulas with one");
+});
+
+test("neighbouring elements get a space where the page shows them apart", () => {
+  assert.deepEqual(read("<h1><span>Свіжий хліб</span><b>щоранку о восьмій.</b></h1>"), ["Свіжий хліб щоранку о восьмій."]);
+  assert.deepEqual(read("<ul><li><b>12+</b>видів<br>хліба</li><li><b>01</b><!----><span>Замовлення</span></li></ul>"), ["12+ видів хліба", "01 Замовлення"]);
+  assert.deepEqual(read("<ul><li><p>One.</p><p>Two.</p></li></ul>"), ["One. Two."]);
+  assert.deepEqual(read("<blockquote><p>Quote.</p><cite>Ann</cite></blockquote>"), ["Quote. Ann"]);
+  const list = `<article><p>${filler}</p>${"<p>word</p>".repeat(600)}</article>`;
+  assert.equal(parseHtml(page("", list), "https://example.com/post").readingTimeMinutes, 3, "each word counts");
+});
+
+test("words, punctuation and code stay whole", () => {
+  for (const [markup, text] of [
+    ["<b>W</b>ord", "Word"],
+    ["<b>W</b><span>ord</span>", "Word"],
+    ["<span>Data f</span><span>rom</span>", "Data from"],
+    ["<b>15</b>th", "15th"],
+    ["<b>15</b><span>th</span>", "15th"],
+    ["<b>Word</b><i>, then</i> (<a href='/a'>link</a>)<b>.</b>", "Word, then (link)."],
+    ["<a href='/a'>Smith</a><sup>12</sup>", "Smith12"],
+    ["<a href='/a'>北京</a><a href='/b'>大学</a>", "北京大学"],
+    ["<code><span>get</span><span>Name</span></code>", "getName"],
+  ]) assert.deepEqual(read(`<p>${markup}</p>`), [text]);
+  assert.deepEqual(read("<pre><span>const</span> <span>a1</span>=<span>get</span><span>Name</span>\n<b>12</b>px</pre>"), ["const a1=getName\n12px"]);
+});
+
 test("Recipe JSON-LD makes a recipe: ingredients, steps from sections, times and yield", () => {
   const html = page(
     jsonLd({
@@ -84,6 +120,8 @@ test("recipe instructions as one blob read a step per line; without a Recipe it 
   assert.deepEqual(r.templateData?.steps, ["Mix.", "Shape.", "Bake."]);
   assert.deepEqual(r.templateData?.ingredients, ["1 loaf"]);
   assert.equal(r.templateData?.yield, "8");
+  const html = parseHtml(page(jsonLd({ "@type": "Recipe", recipeInstructions: "<p>Mix.</p><p>Shape.<br>Bake.</p>" })), "https://bread.example/loaf");
+  assert.deepEqual(html.templateData?.steps, ["Mix. Shape. Bake."]);
   assert.equal(parseHtml(page(""), "https://blog.example/post").contentType, "article");
 });
 
