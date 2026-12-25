@@ -76,9 +76,11 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
     - [x] Upload build 14, the first one that sells Pro, and attach it to 1.0 *(Claude)*.
     - [x] Upload build 15 and attach it to 1.0 *(Claude, 2026-12-25)*. In build 14, deleting an account with Pro leaves the
       library from before Pro on the iPhone, although the app says it's deleted from every device.
+    - [x] Upload build 16 and attach it to 1.0 *(Claude, 2026-12-25)*. In build 15, a reinstalled app buys and restores Pro
+      without asking to sign in, for the account from before.
     - [ ] § Releasing Pro, up to the submission.
-    - [ ] On a real iPhone, with build 15: share a GIF of about 20 MB from another app, and check that it's in the library.
-    - [ ] Record the video on build 15 or later. It has to show buying Pro.
+    - [ ] On a real iPhone, with build 16: share a GIF of about 20 MB from another app, and check that it's in the library.
+    - [ ] Record the video on build 16 or later. It has to show buying Pro.
     - [ ] After recording, check Supabase's email settings against `docs/auth-setup.md`.
     - [ ] Send the reply with the video's link.
 13. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
@@ -126,7 +128,8 @@ Steps marked *(you)* can't be done for you.
 6. [x] The App Review demo account has Pro without an expiry (2026-12-25). Any other account made since 2026-11-02 stays
    `free`: it saves on the iPhone only, and can still open, edit and delete what it has on the web. To grandfather more
    of them, write a migration like `20261102000000_grandfather_pro.sql`.
-7. [x] Deploy, and upload a build with Pro on *(Claude, 2026-12-25: `83e80a9`, build 14; then `8b9592b`, build 15)*.
+7. [x] Deploy, and upload a build with Pro on *(Claude, 2026-12-25: `83e80a9`, build 14; `8b9592b`, build 15; then `b474ace`,
+   build 16)*.
 8. [ ] *(you)* Run `docs/pro-qa.md` on the build App Review gets. Buying works: on 2026-12-25 a Pro Monthly purchase in build 15
    reached the server from Apple and from the iPhone, and the library moved to the account without duplicates. Still to try:
    Restore on a new account, after deleting the one that bought Pro.
