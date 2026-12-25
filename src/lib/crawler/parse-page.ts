@@ -19,29 +19,36 @@ const AS_IS = "pre, code, sub, sup, math";
 function withGaps(doc: Document, html: string): Element {
   const root = doc.createElement("div");
   root.innerHTML = html;
+  // Marks go inside the elements: to put one between siblings, jsdom counts every sibling before it.
   root.querySelectorAll(EDGES).forEach((el) => {
-    el.before("\f");
-    el.after("\f");
+    el.prepend("\f");
+    el.append("\f");
   });
   root.querySelectorAll("br").forEach((br) => {
     // Wikipedia stacks the 2 of H₂O with one: <sup></sup><br><sub>2</sub>
     const stacked = br.previousSibling?.nodeName === "SUP" && br.nextSibling?.nodeName === "SUB";
-    if (!stacked) br.before("\n");
+    if (!stacked) br.append("\n");
   });
   // Elements side by side: only the stylesheet says whether they're shown apart, and it isn't here.
   // ponytail: a space only where two whole words meet or a number ends an element ("<b>12+</b>years"), so
   // never in "<b>W</b>ord" or "<b>15</b>th". Right in 177 of 179 places on 303 real pages; it misses
   // "<b>Label</b>Text", which computed styles would catch. Cased letters only: Chinese and Japanese have
   // no spaces, Korean and Arabic attach particles.
-  root.querySelectorAll("*").forEach((el) => {
-    let next = el.nextSibling;
-    while (next && (next.nodeType === next.COMMENT_NODE || !next.textContent)) next = next.nextSibling;
-    const [left, right] = [el.textContent ?? "", next?.textContent ?? ""];
-    const words = /^(\p{LC}{2}|\p{Nd})/u.test(right) && /[\p{LC}\p{Nd}]\p{LC}[.,:;!?…)]*$/u.test(left);
-    const number = /^\p{LC}{3}/u.test(right) && /\p{Nd}[.,:;!?…)%+]*$/u.test(left);
-    if (!number && !(words && next?.nodeType === el.ELEMENT_NODE)) return;
-    if (!el.closest(AS_IS) && !(next as Element).closest?.(AS_IS)) el.after(" ");
-  });
+  for (const parent of [root, ...root.querySelectorAll("*")]) {
+    // Last to first, so each is read once, however many empty ones follow it. An `el` without a tagName is text.
+    let next: Element | null = null;
+    let right = "";
+    for (let el = parent.lastChild as Element | null; el; el = el.previousSibling as Element | null) {
+      const left = el.nodeType === el.COMMENT_NODE ? "" : el.textContent;
+      if (!left) continue;
+      const words = /^(\p{LC}{2}|\p{Nd})/u.test(right) && /[\p{LC}\p{Nd}]\p{LC}[.,:;!?…)]*$/u.test(left);
+      const number = /^\p{LC}{3}/u.test(right) && /\p{Nd}[.,:;!?…)%+]*$/u.test(left);
+      const apart = el.tagName && (number || (words && next?.tagName));
+      if (apart && !el.closest(AS_IS) && !next?.closest?.(AS_IS)) el.append(" ");
+      next = el;
+      right = left;
+    }
+  }
   return root;
 }
 

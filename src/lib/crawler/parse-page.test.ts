@@ -77,6 +77,23 @@ test("words, punctuation and code stay whole", () => {
   assert.deepEqual(read("<pre><span>const</span> <span>a1</span>=<span>get</span><span>Name</span>\n<b>12</b>px</pre>"), ["const a1=getName\n12px"]);
 });
 
+test("a long run of elements reads as fast as short ones", () => {
+  // Measured against itself, not a clock, and in three tries, so a slow or busy machine doesn't fail it. When each
+  // element walked or counted the others, 5,000 in a row took 14 times as long or more. A recipe skips Readability.
+  const ms = (el: string, run: number) => {
+    const ingredient = `<div>Flour ${el.repeat(run)} and salt</div>`.repeat(5_000 / run);
+    const html = page(jsonLd({ "@type": "Recipe", name: "Bread", recipeIngredient: [ingredient] }));
+    const start = performance.now();
+    const { templateData } = parseHtml(html, "https://example.com/bread");
+    const took = performance.now() - start;
+    assert.match(templateData?.ingredients?.[0] ?? "", /^Flour/);
+    return took;
+  };
+  for (const el of ["<i></i>", "a<br>", "<p>a</p>"]) {
+    assert.ok([1, 2, 3].some(() => 4 * ms(el, 50) > ms(el, 5_000)), `5,000 ${el} in a row are slow`);
+  }
+});
+
 test("Recipe JSON-LD makes a recipe: ingredients, steps from sections, times and yield", () => {
   const html = page(
     jsonLd({
