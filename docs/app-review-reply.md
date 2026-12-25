@@ -1,10 +1,14 @@
 # Reply to App Review: Guideline 2.1, Information Needed (1.0)
 
+**Sent on 2026-12-25**, with the video, as the reply and in the review notes. Version 1.0 (build 18) went in right after,
+together with the AnyLink Pro group, Pro Monthly and Pro Yearly. If Apple asks again, start from here.
+
 Paste the text below in two places in App Store Connect: the reply to App Review, and App Review Information → Notes,
 where it replaces the current notes. The demo account's email and password stay in the sign-in fields there.
 
-Replace `<VIDEO LINK>` first. In the reply you can attach the video instead; Notes needs a link that opens without a
-login. Notes holds 4,000 bytes, which leaves about 110 characters for the link.
+Attach the video in both places: App Review Information has an Attachment field for one file (.mp4 works), and the reply
+has Attach File. This repository is public, so the video never goes in here. Notes holds 4,000 bytes, and the text has
+3,987.
 
 ## The text
 
@@ -12,8 +16,10 @@ login. Notes holds 4,000 bytes, which leaves about 110 characters for the link.
 Hello, and thank you for the review. Here is the information you asked for. We also attached a newer build with our in-app subscription, AnyLink Pro (see 7).
 
 1. SCREEN RECORDING
-<VIDEO LINK>
-Recorded on a physical iPhone, from launching the app: saving links, reading, collections, search, registration, buying and using AnyLink Pro, sharing a collection, sign-in and account deletion.
+Attached: two recordings from a physical iPhone, joined, private details covered.
+0:00 Launch, AnyLink Pro and its prices, registration, Pro turned on (already subscribed in TestFlight).
+0:41 Registration, saving, reading, collections, search, account deletion.
+Signing in uses the same screen.
 
 2. PURPOSE AND AUDIENCE
 AnyLink is a personal bookmark manager for people who save articles, recipes, videos and products and can't find them again, because the links end up scattered across browser tabs, chats and notes. It keeps them in one library, gives each a title, image and reading time, and lets people organise, search and read them.
@@ -57,6 +63,8 @@ When Pro ends, nothing is deleted. The library stays on the iPhone.
 ```
 
 ## The recording
+
+Only for a new take, if Apple asks for one.
 
 Record build 17 or later, the build that's attached to the submission, on your iPhone with the latest iOS. Turn on Do Not
 Disturb, and use a library you don't mind Apple seeing. Start from the Home Screen with AnyLink deleted and reinstalled,

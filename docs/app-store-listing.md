@@ -80,11 +80,14 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
       without asking to sign in, for the account from before.
     - [x] Upload build 17 and attach it to 1.0 *(Claude, 2026-12-25)*. In build 16, New link can open a black screen on
       iOS 27, and the page of an image that's still uploading says "This link is gone" once it's saved.
-    - [ ] § Releasing Pro, up to the submission.
-    - [ ] On a real iPhone, with build 17: share a GIF of about 20 MB from another app, and check that it's in the library.
-    - [ ] Record the video on build 17 or later. It has to show buying Pro.
+    - [x] Upload build 18 and attach it to 1.0 *(Claude, 2026-12-25)*. It's build 17 with the new icon.
+    - [x] § Releasing Pro, up to the submission.
+    - [ ] On a real iPhone, with build 17 or later: share a GIF of about 20 MB from another app, and check that it's in
+      the library.
+    - [x] Record the video: two recordings of build 17, joined. Pro turns on in it without Apple's payment sheet, and it
+      doesn't show signing in to an existing account.
     - [ ] After recording, check Supabase's email settings against `docs/auth-setup.md`.
-    - [ ] Send the reply with the video's link.
+    - [x] Send the reply with the video attached *(Claude, 2026-12-25)*.
 13. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
     `https://apps.apple.com/app/id6821579363`, and deploy *(Claude)*. "Get the iPhone app"
     on the landing page then goes to the App Store. Its pricing section shows too, once Pro is live on the server.
@@ -131,14 +134,15 @@ Steps marked *(you)* can't be done for you.
    `free`: it saves on the iPhone only, and can still open, edit and delete what it has on the web. To grandfather more
    of them, write a migration like `20261102000000_grandfather_pro.sql`.
 7. [x] Deploy, and upload a build with Pro on *(Claude, 2026-12-25: `83e80a9`, build 14; `8b9592b`, build 15; `b474ace`,
-   build 16; then `204b48a`, build 17)*.
+   build 16; `204b48a`, build 17; then `c1fe58c`, build 18)*.
 8. [ ] *(you)* Run `docs/pro-qa.md` on the build App Review gets. Buying works: on 2026-12-25 a Pro Monthly purchase in build 15
    reached the server from Apple and from the iPhone, and the library moved to the account without duplicates. Still to try:
    Restore on a new account, after deleting the one that bought Pro.
 9. [x] The listing in all 14 languages, the App Privacy answer about purchases, the review notes, and the reply in
    `docs/app-review-reply.md` *(Claude, 2026-12-25)*.
-10. [ ] Submit the build together with the products, because the first ones are reviewed with an app version. The version, the
-    group "AnyLink Pro" and both products go in the same submission: on each product, Add for Review.
+10. [x] Submit the build together with the products, because the first ones are reviewed with an app version *(Claude,
+    2026-12-25)*. The version, the group "AnyLink Pro" and both products go in the same submission: on each product, Add
+    for Review.
 
 ### Parked
 
