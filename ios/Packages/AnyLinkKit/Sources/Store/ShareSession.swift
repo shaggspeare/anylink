@@ -152,7 +152,7 @@ extension LibraryStore {
             if let text = p.text {
                 saved = await saveNote(text, collectionId: p.collectionId)
             } else if let file = p.imageFile {
-                guard let data = try? Data(contentsOf: LocalImages.url(for: file)) else {
+                guard let data = LocalImages.existing(for: file).flatMap({ try? Data(contentsOf: $0) }) else {
                     cache.removePendingSaves([p.id])   // the file is gone; nothing left to save
                     continue
                 }

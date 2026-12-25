@@ -45,6 +45,15 @@ final class APIStub: URLProtocol, @unchecked Sendable {
     }
 }
 
+extension Data {
+    /// A real GIF (1×1), with bytes after its end to make it `count` long.
+    static func gif(_ count: Int = 43) -> Data {
+        let one: [UInt8] = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0x80, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff,
+                            0x21, 0xf9, 4, 0, 0, 0, 0, 0, 0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0, 0x3b]
+        return Data(one) + Data(count: count - one.count)
+    }
+}
+
 @MainActor
 @Suite(.serialized) struct SyncTests {
     func store(cache: LocalCache? = nil) -> LibraryStore {
@@ -290,6 +299,25 @@ final class APIStub: URLProtocol, @unchecked Sendable {
             #expect(body.contains(key), "missing \(key) in \(body)")
         }
     }
+
+    /// A GIF too big for one request saves all the same: a still goes up, and the one that moves stays on this device.
+    @Test func aGIFTooBigToSendStillSaves() async throws {
+        let card = LibraryRules.image(caption: "Cat", collectionId: "unsorted")
+        let answer = String(decoding: try JSONEncoder().encode(card), as: UTF8.self)
+        // The host in front of the server turns a bigger request away.
+        APIStub.reset { _, body in body.count > 4_500_000 ? (413, "") : (200, answer) }
+        defer { LocalImages.remove(card.id) }
+        func sent() throws -> Data? {
+            Data(base64Encoded: try JSONDecoder().decode([String].self, from: Data((APIStub.log.last?.body ?? "").utf8))[0])
+        }
+
+        let fits = Data.gif(3_300_000), long = Data.gif(3_400_000)
+        _ = try await APIStub.api().createImage(fits, collectionId: nil, caption: nil, text: nil)
+        #expect(try sent() == fits, "one that fits keeps moving on the web too")
+        #expect(await store().saveImage(long)?.id == card.id)
+        #expect(try sent()?.starts(with: [0xFF, 0xD8]) == true, "a JPEG")
+        #expect(LocalImages.existing(for: card.id).flatMap { try? Data(contentsOf: $0) } == long)
+    }
 }
 
 @MainActor
@@ -328,6 +356,29 @@ final class APIStub: URLProtocol, @unchecked Sendable {
         #expect(cache.pendingSaves().isEmpty)
         let added = store.live.first!
         #expect(added.url == url.absoluteString && added.collectionId == "ios" && added.note == "tab bars")
+    }
+
+    /// Shared signed out, then offline: a GIF waits for the app in a `.gif`, and still moves once it's in the library.
+    @Test func aSharedGIFArrivesAndStillMoves() async throws {
+        let cache = try LocalCache(inMemory: true)
+        let offline = MockAPI.fixtures(latency: false)
+        await offline.failNext(.offline)
+        for api in [nil, offline] {
+            let s = ShareSession(api: api, cache: cache)
+            await s.start(.image(.gif()))
+            #expect(s.mode == .pending && s.kind == .image)
+        }
+
+        let store = LibraryStore(api: MockAPI.fixtures(latency: false), snapshot: Fixtures.library)
+        let before = store.live.count
+        await store.drainPendingSaves(from: cache)
+        #expect(cache.pendingSaves().isEmpty)
+        let arrived = store.live.prefix(store.live.count - before)
+        #expect(arrived.count == 2)
+        for card in arrived {
+            #expect(LocalImages.existing(for: card.id).flatMap { try? Data(contentsOf: $0) } == .gif())
+            LocalImages.remove(card.id)
+        }
     }
 
     /// A card is on screen before its save returns; a change made then reaches the server under the real id.

@@ -6,9 +6,9 @@ kept as it came, searchable by the words on it, and one tap from the clipboard o
 ## What changed
 
 **Kept as uploaded.** `uploadImage` stores the original (`<id>.gif|png|jpg|webp`) as the link's `url` beside the
-`<id>.webp` preview in `heroImage`. A GIF keeps moving: the web detail view and the iOS detail view (a `WebView`)
-play the original; Copy and Share hand out the original; the card shows the preview. iOS keeps GIFs as `.gif` in the
-App Group too (`LocalImages`). Purge and the shared-collection copy clean up or copy every variant.
+`<id>.webp` preview in `heroImage`. A GIF keeps moving: the web detail view and the iOS detail view
+(`ImageLoader.play`) play the original; Copy and Share hand out the original; the card shows the preview. iOS keeps
+GIFs as `.gif` in the App Group too (`LocalImages`). Purge and the shared-collection copy clean up or copy every variant.
 
 **Read on save.**
 - iOS runs Vision (`LocalImages.text`) before the card appears, on every plan, offline. The words go into

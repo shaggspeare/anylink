@@ -84,6 +84,37 @@ import Fixtures
         #expect(local.links().count == 251, "the local store stays as it was")
     }
 
+    /// The host in front of the server turns away a request over 4.5 MB, and a GIF that didn't fit stopped the move there
+    /// for good. It goes up as a still now, and the one that moves stays here.
+    @Test func aGIFTooBigToSendDoesntStopTheMove() async throws {
+        let fits = Data.gif(3_300_000), long = Data.gif(3_400_000)
+        local.save([link("before", type: .note), link("after", type: .note, second: 3)])
+        local.save(link("fits", type: .image, second: 1), image: fits)
+        local.save(link("long", type: .image, second: 2), image: long)
+        var sent: [LibraryUpload.Link] = []
+        let send: (LibraryUpload) async throws -> Void = { upload in
+            // Off the main actor, like the real request.
+            let size = try await Task.detached { try JSONEncoder().encode([upload]).count }.value
+            if size > 4_500_000 { throw AppError.server(413) }
+            sent += upload.links
+        }
+        let jpeg: [UInt8] = [0xFF, 0xD8]
+
+        defaults.set(["before"], forKey: LibraryMove.progressKey("a"))   // stuck since an earlier build
+        try await LibraryMove.upgrade(local, account: "a", defaults: defaults, send: send)
+        #expect(sent.map(\.item.id) == ["fits", "long", "after"])
+        #expect(sent.first?.image == fits, "one that fits keeps moving on the web too")
+        #expect(sent.first { $0.item.id == "long" }?.image?.starts(with: jpeg) == true)
+        #expect(local.image(for: "long") == long, "the local store stays as it was")
+
+        // Every request carries every collection: beside 100 KB of them, the other GIF doesn't fit either.
+        local.save([LinkCollection(id: "c", name: String(repeating: "c", count: 100_000), color: "#FFF")])
+        sent = []
+        try await LibraryMove.upgrade(local, account: "b", defaults: defaults, send: send)
+        #expect(sent.count == 4)
+        #expect(sent.first { $0.item.id == "fits" }?.image?.starts(with: jpeg) == true)
+    }
+
     @Test func upgradingTwiceDoublesNothing() async throws {
         let server = MockAPI.fixtures(latency: false)
         let nasa = try #require(Fixtures.links.first { $0.id == "nasa" })

@@ -71,8 +71,13 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
       redeploy. The first try, on 2026-12-24, used an App Store Connect API key, and Apple refused it.
     - [x] On a real iPhone, with build 12: sign in with Apple, delete the account, and check that the sign-in page opens
       and AnyLink is gone from Settings → Apple Account → Sign in with Apple.
-    - [ ] Sign in to the demo account, and save an article, a recipe and a product. AI is already allowed there.
-    - [ ] Record the video on build 12 or later, then send the reply.
+    - [x] Sign in to the demo account, and save an article, a recipe and a product. AI is already allowed there.
+    - [x] Upload build 13 and attach it to 1.0 *(Claude)*. Build 12 lost GIFs shared while signed out, got stuck on ones too
+      big to upload, and cut them off on their own page.
+    - [ ] On a real iPhone, with build 13: share a GIF of about 20 MB from another app, and check that it's in the library.
+    - [ ] Record the video on build 13 or later.
+    - [ ] After recording, check Supabase's email settings against `docs/auth-setup.md`.
+    - [ ] Send the reply with the video's link.
 13. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
     `https://apps.apple.com/app/id6821579363`, and deploy *(Claude)*. "Get the iPhone app"
     on the landing page then goes to the App Store. The pricing section stays hidden while Pro is parked.

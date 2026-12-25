@@ -35,7 +35,7 @@ public enum ImageLibrary {
 
     /// The image's bytes: this device's file, the local library's copy, or the uploaded original (a GIF stays a GIF).
     public static func data(for link: LinkItem) async -> Data? {
-        if let file = LocalImages.existing(for: link.id), let data = try? Data(contentsOf: file) { return data }
+        if let file = LocalImages.existing(for: link), let data = try? Data(contentsOf: file) { return data }
         if !showsServerLibrary, let data = LocalStore.appGroupReader()?.image(for: link.id) { return data }
         guard let url = URL(string: link.url.isEmpty ? link.heroImage ?? "" : link.url), url.scheme?.hasPrefix("http") == true else { return nil }
         return try? await URLSession.shared.data(from: url).0

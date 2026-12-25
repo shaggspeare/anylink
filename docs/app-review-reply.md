@@ -53,21 +53,21 @@ None. Version 1.0 is free, with no purchases or subscriptions.
 
 ## The recording
 
-Record build 12 or later: before it, deleting an account opened Apple's sign-in again. Use your iPhone on the
-latest iOS, with the build that's attached to the submission. Turn on Do Not Disturb, and use a
-library you don't mind Apple seeing. Start from the Home Screen with AnyLink deleted and reinstalled, so the first
-launch shows.
+Record build 13 or later. Use your iPhone on the latest iOS, with the build that's attached to the submission. Turn on
+Do Not Disturb, and use a library you don't mind Apple seeing. Start from the Home Screen with AnyLink deleted and
+reinstalled, so the first launch shows.
 
 **Delete a throwaway account, never the demo account.** App Review needs the demo account to keep working. The
-throwaway needs a real mailbox, because email sign-up sends a confirmation.
+throwaway needs a real mailbox, in case sign-up sends a confirmation. If no email comes, the account already works.
 
 1. Start Screen Recording from Control Center, then open AnyLink. Go through the first-launch screens without an account.
 2. Tap +, paste an article's address, and save it.
-3. In Safari, open a recipe or product page, tap Share → AnyLink, and go back to the app.
+3. In Safari, open a recipe or product page, tap Share → AnyLink, and go back to the app. One that shows everything:
+   https://www.kingarthurbaking.com/recipes/banana-bread-recipe
 4. Open the article and scroll through the reader.
 5. In Collections, make a collection and move a link into it. Then find that link in Search.
-6. In Profile, tap the card at the top and create the throwaway account by email. Confirm it. When the app asks about AI, pause on
-   the question so it can be read, then tap Allow. Show the library synced.
+6. In Profile, tap the card at the top and create the throwaway account by email. Confirm it if an email comes. When the
+   app asks about AI, pause on the question so it can be read, then tap Allow. Show the library synced.
 7. Save one more link, and show its AI summary and tags.
 8. Open the collection, turn on its share link, and open that link in Safari. Then turn sharing off.
 9. In Profile, sign out and sign in again.

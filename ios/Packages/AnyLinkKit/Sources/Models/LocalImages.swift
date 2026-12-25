@@ -24,10 +24,20 @@ public enum LocalImages {
         [url(for: id, gif: true), url(for: id)].first { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) }
     }
 
+    /// The same for a card, wherever its image plays, or is copied or shared. Moving the library to an account gives
+    /// each card a new id there, and its file here keeps the old one.
+    public static func existing(for link: LinkItem) -> URL? {
+        existing(for: link.id) ?? link.clientId.flatMap { existing(for: $0) }
+    }
+
     public static func isGIF(_ data: Data) -> Bool { data.starts(with: Array("GIF8".utf8)) }
 
-    /// The server takes an original up to this size; a bigger GIF is flattened to a JPEG like any other image.
+    /// A GIF is kept as it came up to this size; a bigger one is flattened to a JPEG like any other image.
     public static let maxGIFBytes = 25 << 20
+
+    /// The host in front of the server turns away a request over 4,500,000 bytes (413). A little less, for the
+    /// punctuation between a request's parts.
+    static let maxRequestBytes = 4_499_000
 
     @discardableResult
     public static func write(_ data: Data, id: String) -> URL? {
@@ -45,11 +55,25 @@ public enum LocalImages {
     }
 
     /// Any image (HEIC, PNG, …) → a JPEG no longer than `maxPixels` on its long side, orientation applied.
-    /// The server can't read HEIC, and a phone photo doesn't need 48 MP to be remembered. A GIF the server
-    /// would keep passes through untouched. Uses ImageIO's thumbnailer, so the share extension never decodes
-    /// the full bitmap.
+    /// The server can't read HEIC, and a phone photo doesn't need 48 MP to be remembered. A GIF passes through
+    /// untouched, up to `maxGIFBytes`. Uses ImageIO's thumbnailer, so the share extension never decodes the full
+    /// bitmap.
     public static func prepare(_ data: Data, maxPixels: Int = 2400) -> Data? {
-        if isGIF(data), data.count <= maxGIFBytes { return data }
+        isGIF(data) && data.count <= maxGIFBytes ? data : jpeg(data, maxPixels: maxPixels)
+    }
+
+    /// What goes up for an image: the image itself when it fits in one request (in base64, beside the request's `other`
+    /// bytes), a smaller still when it doesn't. That's a long GIF, nearly always, and the file on this device goes on
+    /// moving. Nil when the image can't be read to make the still.
+    public static func outgoing(_ image: Data, beside other: Int) -> Data? {
+        // Base64 takes 4/3 of the bytes, and one more for each slash the encoder escapes: what could fit gets measured.
+        if image.count < maxRequestBytes * 3 / 4, let json = try? JSONEncoder().encode(image),
+           json.count + other <= maxRequestBytes { return image }
+        // BACKEND: a signed upload straight to storage, past the host's limit, would keep a big GIF moving on the web too.
+        return jpeg(image, maxPixels: 1600)
+    }
+
+    private static func jpeg(_ data: Data, maxPixels: Int) -> Data? {
         guard let src = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
               let image = CGImageSourceCreateThumbnailAtIndex(src, 0, [
                   kCGImageSourceCreateThumbnailFromImageAlways: true,

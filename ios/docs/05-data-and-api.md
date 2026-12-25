@@ -107,7 +107,13 @@ and 3 once `done` arrives.
 
 `heroImage` is either the original site URL or a public WebP. Use one shared `ImageLoader` with a URLCache-backed
 memory and disk cache. iOS decodes WebP natively. Downsample to the display size; `AsyncImage` alone isn't enough
-for grids.
+for grids. An image's page plays a GIF with `ImageLoader.play`, in the same view as a still, so it's placed and zoomed
+like one.
+
+A saved image goes up in base64 inside the request's JSON, and the host answers a request over 4.5 MB with a 413, so
+about 3.3 MB of image is the most that fits. `LocalImages.outgoing` sends a bigger one as a still JPEG, for a save
+(`createImage`) and for the move at sign-in (`uploadLibrary`) alike. That's a long GIF, nearly always: the file on this
+iPhone goes on moving, and the web and other devices show the still.
 
 ## 3. Auth
 

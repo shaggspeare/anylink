@@ -27,6 +27,9 @@ struct LinkDetailView: View {
                 ContentUnavailableView("This link is gone", systemImage: "link")
             }
         }
+        // A widget or Spotlight can swap one card's page for another's. Each starts fresh: no text half typed for the
+        // last card, no frame of its GIF.
+        .id(id)
         // Saved without its AI step: on Pro, the summary and tags arrive now.
         .task(id: id) { await store.enrichIfPending(id) }
     }

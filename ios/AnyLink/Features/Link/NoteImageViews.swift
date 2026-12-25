@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
-import WebKit
 import DesignSystem
 import Models
 import Store
@@ -118,37 +117,27 @@ struct ImageDetailView: View {
     let link: LinkItem
     @Environment(LibraryStore.self) private var store
     @Environment(Router.self) private var router
-    @Environment(\.displayScale) private var displayScale
     @State private var image: CGImage?
     @State private var failed = false
     @State private var zoom: CGFloat = 1
     @GestureState private var pinch: CGFloat = 1
 
     /// The local copy when this device has one, the uploaded file otherwise.
-    private var source: URL? { LocalImages.existing(for: link.id) ?? link.heroImage.flatMap(URL.init(string:)) }
+    private var source: URL? { LocalImages.existing(for: link) ?? link.heroImage.flatMap(URL.init(string:)) }
     private var remote: URL? { link.url.isEmpty ? nil : URL(string: link.url) }
-    /// A GIF plays from its original (local or uploaded) in a web view: SwiftUI's Image shows one frame.
-    private var gif: URL? { [LocalImages.existing(for: link.id), remote].compactMap { $0 }.first { $0.pathExtension.lowercased() == "gif" } }
+    /// A GIF plays from its original (local or uploaded): `image` is only its first frame.
+    private var gif: URL? { [LocalImages.existing(for: link), remote].compactMap { $0 }.first { $0.pathExtension.lowercased() == "gif" } }
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
                 AL.docShell
-                if let gif {
-                    WebView(url: gif)
-                        .scrollDisabled(true)
-                        .accessibilityLabel(link.title)
-                        .accessibilityAddTraits(.isImage)
-                } else if let image {
-                    Image(decorative: image, scale: displayScale)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
+                if let image {
+                    Picture(still: image, gif: gif, title: link.title)
                         .scaleEffect(zoom * pinch)
                         .gesture(MagnifyGesture().updating($pinch) { v, s, _ in s = v.magnification }
                             .onEnded { v in withAnimation(AL.Motion.settle) { zoom = min(4, max(1, zoom * v.magnification)) } })
                         .onTapGesture(count: 2) { withAnimation(AL.Motion.settle) { zoom = zoom > 1 ? 1 : 2.5 } }
-                        .accessibilityLabel(link.title)
-                        .accessibilityAddTraits(.isImage)
                 } else if failed {
                     ContentUnavailableView("Couldn't load the image", systemImage: "photo")
                         .foregroundStyle(.white)
@@ -209,7 +198,7 @@ struct ImageDetailView: View {
                 .accessibilityLabel("More")
         }
         ToolbarItemGroup(placement: .bottomBar) {
-            if let file = LocalImages.existing(for: link.id) ?? remote {
+            if let file = LocalImages.existing(for: link) ?? remote {
                 ShareLink(item: file) { Label("Share", systemImage: "square.and.arrow.up") }
             }
             Spacer()
@@ -219,5 +208,25 @@ struct ImageDetailView: View {
                 .tint(AL.periwinkle)
             }
         }
+    }
+}
+
+/// The image, fitted. A GIF's frames replace the still in here, so the page and its menu aren't redrawn with each one.
+private struct Picture: View {
+    let still: CGImage
+    let gif: URL?
+    let title: String
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityPlayAnimatedImages) private var plays
+    @State private var current: CGImage?
+
+    var body: some View {
+        Image(current ?? still, scale: displayScale, label: Text(title))
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .task(id: plays ? gif : nil) {
+                guard plays, let gif else { return }
+                try? await ImageLoader.shared.play(gif, maxPixels: 2400) { current = $0 }
+            }
     }
 }

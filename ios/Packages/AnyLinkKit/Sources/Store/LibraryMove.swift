@@ -9,7 +9,8 @@ import Persistence
 public enum LibraryMove {
     /// Links per `uploadLibrary` call: the server takes 200.
     static let batchSize = 200
-    /// Request bodies stay well under the host's 4.5 MB.
+    /// A batch of links stays well under the host's 4.5 MB. An image, on its own, may fill a request
+    /// (`LocalImages.outgoing`).
     static let batchBytes = 3_000_000
 
     /// The upgrade: uploads the local library into the account's server library, every collection with each batch. An
@@ -22,6 +23,7 @@ public enum LibraryMove {
         let key = progressKey(account)
         var uploaded = Set(defaults.stringArray(forKey: key) ?? [])
         let collections = local.collections()
+        let everyRequest = (try? JSONEncoder().encode([LocalAPI.inbox] + collections).count) ?? 0
         let all = local.links().sorted { ($0.createdAt, $0.id) < ($1.createdAt, $1.id) }
         let todo = all.filter { !uploaded.contains($0.id) }
         progress(all.count - todo.count, all.count)
@@ -32,7 +34,7 @@ public enum LibraryMove {
             var batch: [LibraryUpload.Link] = []
             var bytes = 0
             while next < todo.count, batch.count < batchSize {
-                let (link, size) = payload(todo[next], local)
+                let (link, size) = payload(todo[next], local, beside: everyRequest)
                 if !batch.isEmpty, link.image != nil || batch[0].image != nil || bytes + size > batchBytes { break }
                 batch.append(link)
                 bytes += size
@@ -66,17 +68,18 @@ public enum LibraryMove {
 
     static func progressKey(_ account: String) -> String { "upgrade.\(account)" }
 
-    /// A link as it goes up, and about how many bytes it adds to the request. A picture too big for one request is sent
-    /// smaller, and an article too long for one goes without its text, which the server can read again.
-    static func payload(_ link: LinkItem, _ local: LocalStore) -> (LibraryUpload.Link, Int) {
-        var image = link.isImage ? local.image(for: link.id) : nil
-        if let data = image, data.count > batchBytes * 3 / 4 { image = LocalImages.prepare(data, maxPixels: 1600) ?? data }
+    /// A link as it goes up, and about how many bytes it adds to the request, which carries `other` bytes already. A
+    /// picture too big for one request is sent smaller, and an article too long for one goes without its text, which the
+    /// server can read again.
+    static func payload(_ link: LinkItem, _ local: LocalStore, beside other: Int) -> (LibraryUpload.Link, Int) {
         var item = link
         var size = (try? JSONEncoder().encode(item).count) ?? 0
         if size > batchBytes {
             item.articleText = nil
             size = (try? JSONEncoder().encode(item).count) ?? 0
         }
+        // A picture nobody can read goes without its bytes rather than stop the move.
+        let image = link.isImage ? local.image(for: link.id).flatMap { LocalImages.outgoing($0, beside: size + other) } : nil
         return (LibraryUpload.Link(item: item, image: image), size + (image?.count ?? 0) * 4 / 3)
     }
 }

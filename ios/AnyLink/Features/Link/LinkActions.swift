@@ -52,7 +52,7 @@ struct LinkMenuItems: View {
                 ShareLink(item: link.excerpt) { Label("Share…", systemImage: "square.and.arrow.up") }
             } else {
                 Button(link.isImage ? "Open Full Size" : "Open Original", systemImage: "arrow.up.right") { router.openOriginal = url }
-                if let url = link.isImage ? LocalImages.existing(for: link.id) ?? url : url {
+                if let url = link.isImage ? LocalImages.existing(for: link) ?? url : url {
                     ShareLink(item: url) { Label("Share…", systemImage: "square.and.arrow.up") }
                 }
             }
@@ -103,7 +103,7 @@ extension LinkMenuItems {
     /// This device's file first (a GIF stays a GIF), the uploaded original or the page's picture otherwise.
     @MainActor
     func copyImage() async {
-        let file = link.isImage ? LocalImages.existing(for: link.id) : nil
+        let file = link.isImage ? LocalImages.existing(for: link) : nil
         let source = file ?? URL(string: link.isImage && !link.url.isEmpty ? link.url : link.heroImage ?? "")
         guard let source else { return store.toasts.show(String(localized: "Couldn't copy the image")) }
         if source.pathExtension.lowercased() == "gif", let data = try? Data(contentsOf: source) {

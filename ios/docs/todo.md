@@ -15,6 +15,7 @@ Everything still open after phases 0–13 and the UX review pass (2026-10-04). P
 - [ ] **Updating a link after "Save now"**: no endpoint exists to PATCH a link's title and excerpt. A link saved before reading finishes keeps only what was known at that moment. `// BACKEND:` in `AddLinkModel.save`.
 - [ ] **Universal links**: needs the web domain for Associated Domains (open question 1). `Router.handle` already routes `https://…/links/{id}`.
 - [ ] **Offline create**: queue `createCollection`, `createFilter` and `save` while offline. They need a temporary id that's swapped for the server's id after sync. Today they fail with the offline toast.
+- [ ] **Big GIFs on the web**: one over about 3.3 MB goes up as a still, because the host refuses a request over 4.5 MB. To keep it moving there, the file has to go straight to storage (a signed upload URL). `// BACKEND:` in `LocalImages.outgoing`.
 - [ ] Decide whether "Keep" on an AI-made collection should be saved on the server. Today it's remembered on the device only and logged as a signal.
 
 ## Small deferred features

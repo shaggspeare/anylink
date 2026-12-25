@@ -150,11 +150,13 @@ public struct LiveAPI: AnyLinkAPI {
         try await action("createNote", [text, collectionId ?? "", "ios"], as: LinkItem.self)
     }
 
-    /// Base64 in the JSON array, like every other action: one dispatcher for both clients.
+    /// Base64 in the JSON array, like every other action: one dispatcher for both clients. A GIF too big for one request
+    /// goes as a still (`LocalImages.outgoing`).
     public func createImage(_ data: Data, collectionId: LinkCollection.ID?, caption: String?, text: String?) async throws -> LinkItem {
         var r = await request("api/v1/actions/createImage", timeout: 120)
-        let args: [String] = [data.base64EncodedString(), collectionId ?? "", caption ?? "", "ios", text ?? ""]
-        r.httpBody = try JSONEncoder().encode(args)
+        let rest = [collectionId ?? "", caption ?? "", "ios", text ?? ""]
+        let image = LocalImages.outgoing(data, beside: try JSONEncoder().encode(rest).count) ?? data
+        r.httpBody = try JSONEncoder().encode([image.base64EncodedString()] + rest)
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body = try await send(r)
         do { return try JSONDecoder().decode(LinkItem.self, from: body) } catch { throw AppError.decoding }

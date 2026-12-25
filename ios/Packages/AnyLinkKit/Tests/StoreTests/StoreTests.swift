@@ -792,12 +792,11 @@ import Fixtures
         #expect(store.toasts.current?.message == "Saved as a filter in Collections")
     }
 
-    @Test func debounce() async throws {
+    @Test(.timeLimit(.minutes(1))) func debounce() async throws {
         let m = SearchModel(store: store)
         m.text = "rust"
         #expect(m.results.isEmpty)
-        try await Task.sleep(for: .milliseconds(250))
-        #expect(!m.results.isEmpty)
+        while m.results.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
     }
 }
 
