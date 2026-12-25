@@ -452,6 +452,27 @@ final class AnyLinkUITests: XCTestCase {
         XCTAssertFalse(app.buttons["tile-nasa"].exists, "the account's library left with it")
     }
 
+    /// App Store 5.1.1(v): deleting a Pro account also deletes the library this iPhone kept when it moved to Pro (S18).
+    @MainActor
+    func testDeletingAProAccountLeavesNothingOnThisIPhone() throws {
+        let app = launch(["-free"])
+        XCTAssertTrue(app.buttons["tile-nasa"].waitForExistence(timeout: 5), "a library from before Pro")
+        app.tabBars.buttons["Profile"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AnyLink Pro'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["Your library is on AnyLink Pro"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Profile"].tap()
+        let delete = app.buttons["Delete account…"]
+        for _ in 0..<6 where !delete.isHittable { app.swipeUp() }
+        delete.tap()
+        app.buttons["Delete account"].tap()
+        XCTAssertTrue(app.buttons["Not now"].waitForExistence(timeout: 5), "the sign-in page")
+        app.buttons["Not now"].tap()
+        XCTAssertTrue(app.staticTexts["Nothing saved yet"].waitForExistence(timeout: 5), "nothing comes back")
+        XCTAssertFalse(app.buttons["tile-nasa"].exists)
+    }
+
     /// Signing out opens the sign-in page, all of it on one screen; Not now leaves the library on this iPhone.
     @MainActor
     func testSignOutOpensTheSignInPage() throws {

@@ -162,6 +162,13 @@ public final class LocalStore {
         fetch(FetchDescriptor<CollectionRecord>(predicate: #Predicate { ids.contains($0.id) }))
     }
 
+    /// Every link and collection, for good.
+    public func deleteAll() {
+        for r in fetch(FetchDescriptor<LinkRecord>()) { context.delete(r) }
+        for r in fetch(FetchDescriptor<CollectionRecord>()) { context.delete(r) }
+        try? context.save()
+    }
+
     // MARK: - Changes from other devices
 
     /// Yields when CloudKit has brought in another device's links or collections. This store's own saves post the

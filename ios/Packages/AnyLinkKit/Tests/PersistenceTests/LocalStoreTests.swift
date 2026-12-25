@@ -61,6 +61,18 @@ import Models
         #expect(store.collections().map(\.id) == ["ios"])
     }
 
+    /// Deleting a Pro account empties the backup on this iPhone (S18).
+    @Test func deleteAllLeavesNothing() throws {
+        let store = try LocalStore()
+        store.save([link("a")])
+        store.save(link("img"), image: Data([0xFF, 0xD8, 0xFF, 0xD9]))
+        store.save([LinkCollection(id: "reading", name: "Reading", color: "#FF5A1F")])
+        store.deleteAll()
+        let saved = ModelContext(store.container)
+        #expect(try saved.fetchCount(FetchDescriptor<LinkRecord>()) == 0)
+        #expect(try saved.fetchCount(FetchDescriptor<CollectionRecord>()) == 0)
+    }
+
     /// The store's own saves post the same remote-change notification as CloudKit's imports; only imports count.
     @Test func onlyAnotherAuthorsSavesCountAsImported() throws {
         let dir = URL.temporaryDirectory.appending(path: "localstore-\(UUID().uuidString)")

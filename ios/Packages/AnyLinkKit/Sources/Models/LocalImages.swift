@@ -54,6 +54,10 @@ public enum LocalImages {
         for gif in [true, false] { try? FileManager.default.removeItem(at: url(for: id, gif: gif)) }
     }
 
+    /// Every file, once this device has no library left. Not for package tests: on a Mac with AnyLink installed, the
+    /// folder is that app's.
+    public static func removeAll() { try? FileManager.default.removeItem(at: directory) }
+
     /// Any image (HEIC, PNG, …) → a JPEG no longer than `maxPixels` on its long side, orientation applied.
     /// The server can't read HEIC, and a phone photo doesn't need 48 MP to be remembered. A GIF passes through
     /// untouched, up to `maxGIFBytes`. Uses ImageIO's thumbnailer, so the share extension never decodes the full

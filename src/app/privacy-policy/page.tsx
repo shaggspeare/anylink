@@ -179,7 +179,7 @@ export default function PrivacyPolicyPage() {
             <li>
               <b>One library:</b> when you go Pro on iPhone, the app uploads your local library to your AnyLink account
               and merges it with anything already there. From then on, it&apos;s stored like any library on our servers
-              (section 1). The copy on your device isn&apos;t deleted.
+              (section 1). The copy on your device stays there as a backup.
             </li>
             <li>
               <b>AI summaries and tags:</b> if you allow AI, the text of pages you save and the images you save go to
@@ -332,8 +332,9 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <b>Offline copy:</b> with Pro, a copy of your library and your images is kept on the
-              device, so the app works offline. Signing out clears that copy; deleting the app removes everything it
-              stored.
+              device, so the app works offline. Signing out clears it, except for the files of images you saved on
+              that device. Deleting your account in the app clears those too, and deleting the app removes everything
+              it stored.
             </li>
           </Ul>
         </Section>
@@ -370,8 +371,9 @@ export default function PrivacyPolicyPage() {
             backups expire within 30 days.
           </P>
           <P>
-            A local library stays on your iPhone until you delete it. Deleting the app deletes the library too, except for
-            any copy in your own iPhone backups. App Attest
+            A local library stays on your iPhone until you delete it. If you delete an account with Pro in the app, the
+            library on that iPhone is deleted with it. Deleting the app deletes the library too, except for any copy in
+            your own iPhone backups. App Attest
             records (section 2) aren&apos;t linked to you; we keep them so that later requests from the same app can be
             checked.
           </P>

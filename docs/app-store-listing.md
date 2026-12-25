@@ -73,9 +73,12 @@ Do these in order. Steps marked *(Claude)* are code or deploys: ask for them.
     - [x] Sign in to the demo account, and save an article, a recipe and a product. AI is already allowed there.
     - [x] Upload build 13 and attach it to 1.0 *(Claude)*. Build 12 lost GIFs shared while signed out, got stuck on ones too
       big to upload, and cut them off on their own page.
-    - [ ] § Releasing Pro, up to the submission. App Review gets build 14, the first one that sells Pro.
-    - [ ] On a real iPhone, with build 14: share a GIF of about 20 MB from another app, and check that it's in the library.
-    - [ ] Record the video on build 14 or later. It has to show buying Pro.
+    - [x] Upload build 14, the first one that sells Pro, and attach it to 1.0 *(Claude)*.
+    - [ ] Upload build 15 and attach it to 1.0 *(Claude)*. In build 14, deleting an account with Pro leaves the library from
+      before Pro on the iPhone, although the app says it's deleted from every device.
+    - [ ] § Releasing Pro, up to the submission.
+    - [ ] On a real iPhone, with build 15: share a GIF of about 20 MB from another app, and check that it's in the library.
+    - [ ] Record the video on build 15 or later. It has to show buying Pro.
     - [ ] After recording, check Supabase's email settings against `docs/auth-setup.md`.
     - [ ] Send the reply with the video's link.
 13. [ ] **Once the app is live:** set `APP_STORE_URL` in `src/lib/pro.ts` to
@@ -107,25 +110,27 @@ Two switches turn Pro on, and both are on it now: `PRO_FOR_EVERYONE` in `src/lib
 `AppConfig.proForEveryone` in `ios/AnyLink/App/AppConfig.swift` for iOS. `true` parks Pro again.
 
 **The server and the build have to change together.** Builds 9 to 13 think every account has Pro. Once the server has Pro
-on, they move a signed-in account without Pro back to a library on the iPhone, say "Pro has ended", and can't sell Pro. So
-don't deploy this to production until Pro can be bought and a build with it is ready.
+on, they move a signed-in account without Pro back to a library on the iPhone, say "Pro has ended", and can't sell Pro. The
+server has had Pro on since 2026-12-25, so everyone testing needs build 14 or later.
 
 Steps marked *(you)* can't be done for you.
 
 1. [x] App Store Connect → Business: the Paid Apps agreement, the bank account and both tax forms are active (seen on
    2026-12-25). The Small Business Program, which lowers Apple's share, is a separate form *(you)*.
 2. [x] The two products from § In-app purchases (2026-12-25).
-3. [ ] The V2 notification URL for production and sandbox: `https://www.anylink.space/api/billing/apple/notifications`.
+3. [x] The V2 notification URL for production and sandbox (2026-12-25):
+   `https://www.anylink.space/api/billing/apple/notifications`.
 4. [x] Vercel → Production: `APPLE_APP_ID` = `6821579363` (2026-12-25). Without it, real purchases are refused.
 5. [ ] *(you)* A sandbox tester, and its sign-in on your iPhone (`docs/pro-qa.md` § Before you start).
 6. [x] The App Review demo account has Pro without an expiry (2026-12-25). Any other account made since 2026-11-02 stays
    `free`: it saves on the iPhone only, and can still open, edit and delete what it has on the web. To grandfather more
    of them, write a migration like `20261102000000_grandfather_pro.sql`.
-7. [ ] Deploy, and upload a build with Pro on *(Claude)*.
-8. [ ] *(you)* Run `docs/pro-qa.md` on that build.
-9. [ ] The listing in all 14 languages, the App Privacy answer about purchases, the review notes and, if it's 1.0, the reply in
-   `docs/app-review-reply.md`, which still says there are no purchases.
-10. [ ] *(you)* Submit the build together with the products: the first ones are reviewed with an app version.
+7. [x] Deploy, and upload a build with Pro on *(Claude, 2026-12-25: `83e80a9`, build 14)*.
+8. [ ] *(you)* Run `docs/pro-qa.md` on the build App Review gets.
+9. [x] The listing in all 14 languages, the App Privacy answer about purchases, the review notes, and the reply in
+   `docs/app-review-reply.md` *(Claude, 2026-12-25)*.
+10. [ ] Submit the build together with the products, because the first ones are reviewed with an app version. The version, the
+    group "AnyLink Pro" and both products go in the same submission: on each product, Add for Review.
 
 ### Parked
 
@@ -267,7 +272,7 @@ email and password are only in the sign-in fields there. It has Pro without an e
 AnyLink works without an account: add a link with the + button, or share one to AnyLink from Safari. That library stays on the iPhone.
 
 AnyLink Pro is the in-app purchase. It keeps the library in the user's AnyLink account, so the same library is on the iPhone and on the web at https://www.anylink.space. Without Pro, people save in the iPhone app only.
-• Open the paywall from the Profile tab › AnyLink Pro. Trying a Pro feature opens it too: share a collection, set a price alert on a product, or export the library.
+• Open the paywall from the Profile tab › AnyLink Pro. Without Pro, it also opens when you turn on sharing for a collection, or tap the line about Pro under a saved article, video, recipe or product.
 • Products: Pro Monthly and Pro Yearly, both auto-renewable, in the group "AnyLink Pro". Restore purchases is on the paywall.
 • Buying needs an account, so the paywall asks you to sign in first. The demo account already has Pro. To try buying, use Sign in with Apple or a new email account.
 • The account turns Pro within a few seconds of buying, and the library moves into it. To see it on the web, sign in there with the same account.

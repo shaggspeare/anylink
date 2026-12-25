@@ -552,6 +552,8 @@ Free accounts see the generic layout (S15) instead.
   deleted from every device. This can't be undone. Deleting your account doesn't stop App Store billing: cancel a Pro
   subscription in Settings → Apple Account → Subscriptions." Required by the App Store (guideline 5.1.1(v)), so it
   shows whenever someone is signed in, on a local library too (below).
+  - A server library leaves nothing behind: the backup the upgrade kept here (S20) and the files of saved images go too, so
+    after S1's Not now the library is empty. Another iPhone on the account keeps its own backup.
   - One confirmation, and nothing else to answer: an account that signs in with Apple isn't asked to do it again.
   - While it's deleted, the row has a spinner, and neither it nor Sign out can be tapped. Then S1 opens.
   - The server ends the Sign in with Apple grant with what it kept from S1. Without that (they signed in before 1.0
@@ -684,7 +686,8 @@ library moves (`CONTEXT.md`: Upgrade, Lapse), and nothing is deleted on either s
 - The move goes up in batches and remembers what arrived, so a kill or a lost connection carries on where it
   stopped. Sending something twice adds nothing: the server matches links by URL, and notes and images by the id they
   had here.
-- The local library stays as it was, a backup. Settings (S18) then shows the server library: Pro, Sync with web On.
+- The local library stays as it was, a backup, until the account is deleted here (S18). After the move, Settings shows the
+  server library: Pro, Sync with web On.
 
 **Lapse notice** (an alert, once per lapse):
 - Title: "Pro has ended"

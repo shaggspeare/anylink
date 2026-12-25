@@ -7,9 +7,9 @@ only the user can do.
 
 > **Pro is back on (2026-12-25).** Without Pro, saves stay on the iPhone
 > (`docs/adr/0003-without-pro-saves-stay-on-the-iphone.md`); § Without Pro, saves stay on the iPhone, below, says what
-> changed. It isn't released: the live server and builds 9 to 13 still have Pro parked. The steps to release it are in
-> `docs/app-store-listing.md` § Releasing Pro. The Chrome extension stays parked. The list below is the original one, with
-> what has been done since ticked off.
+> changed. The live server has had it since that day, and build 14 is the first that sells it. It's part of version 1.0,
+> which isn't in the App Store yet: `docs/app-store-listing.md` § Releasing Pro has what's left. The Chrome extension stays
+> parked. The list below is the original one, with what has been done since ticked off.
 
 All nine phases are built, merged into `main`, deployed, and their migrations are applied. These steps are the ones
 only you can do, in order.
@@ -33,8 +33,8 @@ only you can do, in order.
 - [x] The subscription group "AnyLink Pro" (2026-12-25), with:
   - `com.shaggspeare.anylink.pro.monthly` at $2.99
   - `com.shaggspeare.anylink.pro.yearly` at $19.99, at the same level
-- [ ] The V2 server notification URL `https://www.anylink.space/api/billing/apple/notifications`, for production
-      and sandbox.
+- [x] The V2 server notification URL `https://www.anylink.space/api/billing/apple/notifications`, for production
+      and sandbox (2026-12-25).
 - [ ] A sandbox tester.
 - [x] Vercel → Production: set `APPLE_APP_ID`, the numeric Apple ID from App Information. Until it's set,
       production purchases and notifications are refused.
@@ -60,8 +60,8 @@ only you can do, in order.
   - refuse development App Attest keys in production
   - deploy the CloudKit schema to production
   - set `APP_STORE_URL` in `src/lib/pro.ts`
-- [ ] Approve `docs/app-store-listing.md`: the copy, the privacy labels and its open questions.
-- [ ] Create the two App Review demo accounts.
+- [x] Approve `docs/app-store-listing.md`: the copy, the privacy labels and its open questions.
+- [x] Create the App Review demo account. It has Pro without an expiry.
 - [ ] Chrome Web Store:
   - Open a developer account.
   - Upload `build/anylink-extension.zip` (from `npm run zip:extension`) without publishing.
@@ -93,6 +93,7 @@ only you can do, in order.
 | 2026-11-01 early | Migration `20261106000000_upload_library.sql` applied | `links.client_id` (unique per user when set) and `links.ai_pending` added. 84 links, none pending |
 | 2026-11-01 early | Production deploy of Phase 5 (`main` at `51ff676`) | Smoke test passed. Signed-out `uploadLibrary` and `enrichLink` get 401 |
 | 2026-11-15 | Production deploy of parked Pro (`main` at `0428ec1`) | Smoke test passed: `/`, `/app` and `/privacy-policy` return 200, `/api/v1/library` returns 401, and there's no pricing section. `/api/attest/challenge` answers now that `APP_ATTEST_SECRET` is set |
+| 2026-12-25 13:23 | Production deploy with Pro on (`main` at `83e80a9`) | Smoke test passed: the pages return 200, `/api/v1/library` returns 401, a signed-out purchase gets 403 `signed-out`, and a forged notification gets 403 `invalid`. The pricing section stays hidden while `APP_STORE_URL` is null. The demo account shows "Plan: Pro" |
 
 Vercel preview builds fail because the project has no Preview environment variables. Only production deploys work.
 An unknown share link renders the not-found page with HTTP 200 instead of 404 (a soft 404). That happens when the
@@ -100,7 +101,8 @@ page has already started streaming.
 
 ## Without Pro, saves stay on the iPhone (2026-12-25)
 
-**Status:** built on the server, web, iOS and extension, and tested. Not deployed or released.
+**Status:** built on the server, web, iOS and extension, tested, and deployed on 2026-12-25. It reaches the App Store with
+version 1.0.
 
 ### Done
 - Pro is on again on both sides: `PRO_FOR_EVERYONE` and `AppConfig.proForEveryone` are `false`. The `-pro-gating` launch
@@ -114,6 +116,8 @@ page has already started streaming.
 - **iOS:** a save refused because Pro has just ended waits on the iPhone and lands in the local library (D30).
 - **Extension:** says "Saving on the web needs AnyLink Pro."
 - The new texts are in all 14 languages, and the privacy policy describes Pro and purchases again.
+- **Deleting an account with Pro** on iPhone also deletes the backup the upgrade left there, and the files of saved images,
+  from build 15 on. Another iPhone on the same account keeps its own backup.
 
 ### Purchases in the simulator (2026-12-25)
 Run from Xcode, with `AnyLink.storekit` as its App Store: buying both products, restoring, renewing, changing from monthly
@@ -121,7 +125,7 @@ to yearly, and a purchase that belongs to another AnyLink account. All of it wor
 still skips `ProStoreTests` outside Xcode's own window. Refunds are covered by the server's tests only.
 
 ### Check by hand
-`docs/pro-qa.md`, on build 14 or later.
+`docs/pro-qa.md`, on build 15 or later.
 
 ## Phase 8 · Chrome extension
 

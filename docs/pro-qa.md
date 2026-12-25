@@ -60,8 +60,10 @@ group by url having count(*) > 1;
 
 ## 2. What free can't do (5 min)
 
-- [ ] On A: turning on sharing for a collection, setting a price alert on the product, and Profile → Export library
-      each open the paywall. Under Export, the footer reads "Export is a Pro feature."
+- [ ] On A, turning on sharing for a collection opens the paywall. So does tapping "Pro tracks this price for you and charts
+      its history." under the product, which has no price alert to set.
+- [ ] Signed in as QA-F, Profile → Export library opens the paywall too, and its footer reads "Export is a Pro feature."
+      Sign out again.
 - [ ] Profile shows AnyLink Pro as "Free", and Sync with web as "Pro". Both open the paywall.
 - [ ] On the web as QA-F, the library reads "Your library is on your iPhone". There's no New collection or Import links.
       **Add**, N, pasting a link and **Save** on someone's shared collection each open the Pro dialog, which says "Pro is
@@ -155,6 +157,8 @@ Check each on A and on the web, both as QA-M.
 ## Afterwards
 
 - [ ] Cancel QA-M's yearly subscription on A, so it stops renewing.
+- [ ] On A, signed out, save a link. Sign in as QA-M, which has Pro until the period ends, and the link moves to its library.
+      Delete the account from Profile, and tap **Not now** on the sign-in page: the library is empty (build 15 or later).
 - [ ] On A, sign out of the sandbox tester (Settings → Developer → Sandbox Apple Account), and sign back in under
       Media & Purchases.
 
@@ -198,18 +202,18 @@ What to flip around submission. Some of it is safe only at a given moment, so ea
   - Both answer 403, never 401. Then, optionally: `delete from app_attest_keys where environment = 'development';`.
   - Afterwards, a Debug build on a real iPhone can't use production without an account. Test those against a local
     server with `APP_ATTEST_SECRET` set, or use TestFlight, whose builds attest in production.
-- [ ] **Vercel Production** has `APPLE_APP_ID` (without it, real App Store purchases are refused; the sandbox works
+- [x] **Vercel Production** has `APPLE_APP_ID` (without it, real App Store purchases are refused; the sandbox works
       either way) and `APP_ATTEST_SECRET`. No Vercel environment has `APP_STORE_ALLOW_XCODE`, and Production has no
-      `APP_ATTEST_DEV_SECRET`.
-- [ ] **App Store Connect** has the Production and Sandbox notification URLs, Version 2 (`docs/auth-setup.md` 5g).
-- [ ] **The privacy policy is deployed** before App Review reads it. It describes the local library (Phase 3) and
+      `APP_ATTEST_DEV_SECRET` (checked on 2026-12-25).
+- [x] **App Store Connect** has the Production and Sandbox notification URLs, Version 2 (`docs/auth-setup.md` 5g).
+- [x] **The privacy policy is deployed** before App Review reads it. It describes the local library (Phase 3) and
       upgrade and lapse (Phase 5), so ship it with them, not ahead of them.
 - [x] **Delete account mentions the subscription.** Apple's guideline 5.1.1(v) asks an app with auto-renewable
       subscriptions to say that billing continues through Apple until it's cancelled. The iOS and web confirmations and
       the privacy policy all say it.
 - [x] **The tour's save step** (`src/lib/tour.ts`) says which parts of a save need Pro.
-- [ ] **The listing:** the copy and the App Privacy answers are approved and entered, the two demo accounts exist and
-      are in the review notes, and the questions in `docs/app-store-listing.md` § Before you submit are settled.
+- [x] **The listing:** the copy and the App Privacy answers are approved and entered, the demo account has Pro and is in
+      the sign-in fields, and the questions in `docs/app-store-listing.md` § Before you submit are settled.
 - [ ] **The placeholder account,** if you want: `example_user@anylink.local` was grandfathered to Pro, so the crons
       still check its links.
   - To stop that, run `update public.users set plan = 'free' where email = 'example_user@anylink.local';`.

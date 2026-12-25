@@ -282,8 +282,15 @@ private struct ConfirmDialogs: ViewModifier {
         case .deleteAccount(let localLibrary):
             Task {
                 // A local library is the device's, not the account's: the account goes through the server, and the
-                // app stays on this library once signed out.
+                // app stays on this library once signed out. A Pro library is the account's, and so is the backup the
+                // upgrade left on this iPhone.
+                // ponytail: another iPhone on the account keeps its backup: a 401 doesn't say the account was deleted.
                 guard await store.deleteAccount(on: localLibrary ? AppEnvironment.server : nil) else { return }
+                if !localLibrary {
+                    AppEnvironment.localStore?.deleteAll()
+                    LibraryMove.forget(AppEnvironment.account)
+                    LocalImages.removeAll()
+                }
                 signOut(store, mode: localLibrary ? .local : .server)
             }
         }
