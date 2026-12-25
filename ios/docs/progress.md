@@ -462,3 +462,38 @@
 - Library → tap anywhere on "Paste a link" → the add sheet opens with the keyboard up.
 - Collection → Select → rows stay full-colour; tapping toggles the checkmark.
 - Trash → Restore → "Restored to …" toast; the header count says "1 link".
+
+## New link and image fixes (2026-12-25)
+
+**Status:** Done, on iOS 26.5 and 27.2. Both problems were found on an iPhone with iOS 27.2.1, in build 16.
+
+### Done
+- **New link showed a black screen (iOS 27).** iOS 27 really selects the New link tab, although the binding refuses it, and
+  stays on the tab's empty page until the tabs are drawn again. If the first card's tip came back at that moment, iOS
+  refused the sheet, nothing was drawn again, and the page stayed black until a restart. `MainTabs` now redraws at each
+  press, and a tip's bubble shows once.
+- **New link did nothing at the first press** while the Share sheet tip was open over an empty library. That tip is now a
+  card on the page.
+- **The New link button is the separate circle again.** iOS 27 had moved it into the row (`TabRole.prominent` instead of
+  `.search`).
+- **"This link is gone" on an image that was just added.** A page opened while its card was still saving asked for the
+  card's temporary id, which ended with the save. `LibraryStore` now remembers what each temporary id became.
+- A refresh waits for cards that are still saving. They could vanish until the next one.
+- Undo after a save says "Moved to Trash", with its own Undo. The card went there without a word before.
+- Tests: all 233 package tests pass. The UI suite (36 tests) ran on iOS 27 for the first time; on both versions only the two
+  accessibility audits fail, as before.
+
+### Not done
+- A card moved to Trash while it's still saving gets the "Saved to …" message all the same.
+- iOS 27.0 and 27.1 weren't tried. On those the empty tab shows for about a tenth of a second at each press.
+
+### Spec conflicts
+- None.
+
+### `// BACKEND:` items
+- None new.
+
+### Check by hand
+- On an iPhone with iOS 27: tap New link, close the sheet, and tap it again, on each tab. The sheet opens every time, over
+  the tab you're on.
+- Add a photo, close the sheet while it says "Saving…", and open the card. The picture stays when the save ends.

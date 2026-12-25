@@ -43,6 +43,8 @@ public final class LibraryStore {
     /// A card shows before its save returns, under a "local-…" id. Each save's server id (nil if it failed),
     /// so a change made to the card meanwhile reaches the server under the right id.
     @ObservationIgnored private var creating: [LinkItem.ID: Task<LinkItem.ID?, Never>] = [:]
+    /// The same ids once the saves are done. A page or menu opened while its card saved still asks for the temporary one.
+    @ObservationIgnored private var savedAs: [LinkItem.ID: LinkItem.ID] = [:]
     /// Links sent to `enrichLink` this launch.
     @ObservationIgnored private var enriching: Set<LinkItem.ID> = []
     public private(set) var syncState: SyncState = .idle
@@ -90,7 +92,7 @@ public final class LibraryStore {
     public var live: [LinkItem] { ordered.filter { $0.deleted != true && $0.archived != true } }
     public var trash: [LinkItem] { ordered.filter { $0.deleted == true } }
 
-    public func link(_ id: LinkItem.ID) -> LinkItem? { links[id] }
+    public func link(_ id: LinkItem.ID) -> LinkItem? { links[savedAs[id] ?? id] }
     public func collection(_ id: LinkCollection.ID) -> LinkCollection? { collections.first { $0.id == id } }
     public func name(of id: LinkCollection.ID) -> String { collection(id)?.name ?? String(localized: "Unsorted") }
 
@@ -274,7 +276,7 @@ public final class LibraryStore {
 
     @discardableResult
     private func change(_ ids: [LinkItem.ID], _ edit: (inout LinkItem) -> Void) -> [LinkItem] {
-        let before = ids.compactMap { links[$0] }
+        let before = ids.compactMap { link($0) }
         for var l in before { edit(&l); links[l.id] = l }
         return before
     }
@@ -372,7 +374,9 @@ public final class LibraryStore {
         links[temp.id] = temp
         order.insert(temp.id, at: 0)
         let attempt = Task { @MainActor in try await create() }
-        creating[temp.id] = Task { @MainActor in try? await attempt.value.id }
+        let id = Task { @MainActor in try? await attempt.value.id }
+        creating[temp.id] = id
+        inflight.append(Task { _ = await id.value })   // `refresh` waits for it: the server's list doesn't have this card yet
         do {
             var saved = try await attempt.value
             // Changes made to the card while it saved are queued for the server; keep them on screen too.
@@ -381,11 +385,12 @@ public final class LibraryStore {
                 saved.note = edited.note; saved.favorite = edited.favorite; saved.pinned = edited.pinned
                 saved.archived = edited.archived; saved.deleted = edited.deleted; saved.highlights = edited.highlights
             }
+            savedAs[temp.id] = saved.id
             links[saved.id] = saved
             // A refresh while it saved rebuilt the order without the temporary card, and maybe with the saved one.
             if let i = order.firstIndex(of: temp.id) { order[i] = saved.id } else if !order.contains(saved.id) { order.insert(saved.id, at: 0) }
             let name = name(of: saved.collectionId)
-            undo.register(stillReading ? String(localized: "Saved to \(name) — still reading the page") : String(localized: "Saved to \(name)")) { [weak self] in self?.trash([saved.id], announce: false) }
+            undo.register(stillReading ? String(localized: "Saved to \(name) — still reading the page") : String(localized: "Saved to \(name)")) { [weak self] in self?.trash([saved.id]) }
             return saved
         } catch {
             if (error as? AppError) == .proRequired, let pending, let shared {
@@ -447,7 +452,7 @@ public final class LibraryStore {
     /// A note's text is the note: the title follows its first line.
     public func setNoteText(_ id: LinkItem.ID, _ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, links[id]?.excerpt != text else { return }
+        guard !text.isEmpty, link(id)?.excerpt != text else { return }
         let before = change([id]) { $0.excerpt = text; $0.title = noteTitle(text) }
         sync(.noteText(id, text)) { [weak self] in self?.put(before) }
     }
@@ -470,15 +475,15 @@ public final class LibraryStore {
     }
 
     public func setPinned(_ id: LinkItem.ID, _ pinned: Bool) {
-        guard let link = links[id], link.deleted != true, link.archived != true else { return }
+        guard let link = self.link(id), link.deleted != true, link.archived != true else { return }
         guard !pinned || link.pinned == true || live.filter({ $0.pinned == true }).count < 2 else {
             toasts.show(Self.message(for: AppError.pinLimit))
             return
         }
-        links[id]?.pinned = pinned
+        change([id]) { $0.pinned = pinned }
         sync(.pin(id, pinned)) { [weak self] in
             // Restore only this field; other edits may have happened while syncing.
-            if self?.links[id]?.pinned == pinned { self?.links[id]?.pinned = link.pinned }
+            self?.change([id]) { if $0.pinned == pinned { $0.pinned = link.pinned } }
         }
         toasts.show(pinned ? String(localized: "Pinned to top") : String(localized: "Unpinned"))
     }
@@ -524,7 +529,7 @@ public final class LibraryStore {
         let ids = Array(ids)
         let before = change(ids) { $0.deleted = true; if $0.pinned == true { $0.pinned = false } }
         let now = Date()
-        for id in ids { trashedAt[id] = now }
+        for l in before { trashedAt[l.id] = now }
         sync(.trash(ids)) { [weak self] in self?.put(before) }
         guard announce else { return }
         undo.register(ids.count == 1 ? String(localized: "Moved to Trash") : String(localized: "\(ids.count) links moved to Trash")) { [weak self] in

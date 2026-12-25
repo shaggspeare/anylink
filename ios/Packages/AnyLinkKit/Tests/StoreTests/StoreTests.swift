@@ -250,6 +250,33 @@ import Fixtures
         #expect(store.toasts.current?.message == "Saved to Unsorted")
     }
 
+    /// Undo after a save puts the card in Trash. It says so, and that has an Undo too: nothing goes without a word.
+    @Test func undoingASaveSaysWhereTheCardWent() async throws {
+        let saved = try #require(await store.save(LinkDraft(url: "https://example.com/a")))
+        store.toasts.performUndo()
+        #expect(store.link(saved.id)?.deleted == true)
+        #expect(store.toasts.current?.message == "Moved to Trash")
+        store.toasts.performUndo()
+        #expect(store.link(saved.id)?.deleted == false)
+        #expect(store.toasts.current == nil)
+    }
+
+    /// The same by shaking the iPhone, which goes through the window's undo manager.
+    @Test func shakingUndoesASaveAndSaysSo() async throws {
+        let manager = UndoManager()
+        manager.groupsByEvent = false
+        store.undo.undoManager = manager
+        manager.beginUndoGrouping()
+        let saved = try #require(await store.save(LinkDraft(url: "https://example.com/a")))
+        manager.endUndoGrouping()
+        manager.undo()
+        #expect(store.link(saved.id)?.deleted == true)
+        #expect(store.toasts.current?.message == "Moved to Trash")
+        #expect(manager.canRedo)
+        manager.redo()
+        #expect(store.link(saved.id)?.deleted == false)
+    }
+
     @Test func saveFailureRemovesTemp() async throws {
         let before = state
         await api.failNext(.offline)

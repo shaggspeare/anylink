@@ -443,6 +443,39 @@ extension Data {
         #expect(server?.favorite == true)
     }
 
+    /// A page opened while its card was still saving is open under the temporary id. It keeps the card once it's saved,
+    /// and what's done there changes the card on screen, not only the one on the server.
+    @Test func aPageOpenedWhileItsCardSavesKeepsTheCard() async throws {
+        let api = MockAPI.fixtures(latency: true)
+        let store = LibraryStore(api: api, snapshot: Fixtures.library)
+        async let saving = store.saveNote("Call the plumber")
+        while !store.live.contains(where: { $0.id.hasPrefix("local-") }) { await Task.yield() }
+        let open = try #require(store.live.first { $0.id.hasPrefix("local-") }).id
+        let saved = try #require(await saving)
+        #expect(saved.id != open && store.link(open)?.id == saved.id)
+
+        store.setPinned(open, true)
+        store.setNoteText(open, "Call the electrician")
+        #expect(store.link(saved.id)?.pinned == true && store.link(saved.id)?.excerpt == "Call the electrician")
+        store.trash([open])
+        #expect(!store.live.contains { $0.id == saved.id })
+        store.restore([open])
+        #expect(store.live.contains { $0.id == saved.id })
+        await store.settle()
+        let server = try await api.library(since: nil).links.first { $0.id == saved.id }
+        #expect(server?.excerpt == "Call the electrician")
+    }
+
+    /// Coming back to the app refreshes the library. A card that's still saving stays on screen, and only once.
+    @Test func aRefreshKeepsACardThatsStillSaving() async throws {
+        let store = LibraryStore(api: MockAPI.fixtures(latency: true), snapshot: Fixtures.library)
+        async let saving = store.saveNote("Call the plumber")
+        while !store.live.contains(where: { $0.id.hasPrefix("local-") }) { await Task.yield() }
+        await store.refresh()
+        #expect(store.live.filter { $0.excerpt == "Call the plumber" }.count == 1)
+        _ = await saving
+    }
+
     /// Launch and becoming active drain at the same moment; the share is still saved once.
     @Test func concurrentDrainsSaveOnce() async throws {
         let cache = try LocalCache(inMemory: true)

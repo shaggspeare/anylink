@@ -190,9 +190,10 @@ step.
 **Empty library:**
 - Three dashed placeholder tiles, then the title "Nothing saved yet" and the lead "Three ways in. The share sheet is the one you'll use most."
 - A frosted list of three rows, each with a numbered tile:
-  1. **Share from any app**: "In Safari, tap Share → AnyLink. Pin it to the top row." Opens a TipKit tip or video.
+  1. **Share from any app**: "In Safari, tap Share → AnyLink. Pin it to the top row."
   2. **Paste a link**: "Copy a URL, then tap Paste at the bottom of any tab."
   3. **Import what you have**: "Browser bookmarks or Telegram Saved Messages." Opens onboarding at Import.
+- Below the list, the Share sheet tip (`07` § TipKit) as a card, until it's closed.
 
 **Interactions:**
 - Tap a tile or row → `Route.link`.
@@ -283,7 +284,9 @@ Opened from the accessory, ⌘N, the Library empty state, or `anylink://add?url=
 **Rules:**
 - Principle 3: per-field `edited` flags; a `done` event never overwrites an edited field.
 - Saving dismisses the sheet with `.success` haptics, and the new link appears first in Library.
-- Toast "Saved to {collection}", or "Saved to {collection} — still reading the page" when saved mid-crawl. Both have Undo.
+- Toast "Saved to {collection}", or "Saved to {collection} — still reading the page" when saved mid-crawl. Both have Undo,
+  which moves the link to Trash and says so: "Moved to Trash", with its own Undo.
+- A link can be opened while it's still saving. Its page stays as it is when the save ends.
 - **BACKEND:** saving mid-crawl requires the server to finish enrichment for a saved link (`05` § Gaps). Until then,
   keep the crawl stream alive in the app after save and `PATCH` the link when `done` arrives. If the app is
   backgrounded first, the link stays as saved.
