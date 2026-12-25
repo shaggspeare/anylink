@@ -465,7 +465,7 @@
 
 ## New link and image fixes (2026-12-25)
 
-**Status:** Done, on iOS 26.5 and 27.2. Both problems were found on an iPhone with iOS 27.2.1, in build 16.
+**Status:** Done, on iOS 26.5 and 27.2, and in build 17. Both problems were found on an iPhone with iOS 27.2.1, in build 16.
 
 ### Done
 - **New link showed a black screen (iOS 27).** iOS 27 really selects the New link tab, although the binding refuses it, and

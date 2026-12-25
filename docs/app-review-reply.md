@@ -58,7 +58,7 @@ When Pro ends, nothing is deleted. The library stays on the iPhone.
 
 ## The recording
 
-Record build 16 or later, the build that's attached to the submission, on your iPhone with the latest iOS. Turn on Do Not
+Record build 17 or later, the build that's attached to the submission, on your iPhone with the latest iOS. Turn on Do Not
 Disturb, and use a library you don't mind Apple seeing. Start from the Home Screen with AnyLink deleted and reinstalled,
 so the first launch shows.
 

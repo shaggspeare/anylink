@@ -131,7 +131,7 @@ to yearly, and a purchase that belongs to another AnyLink account. All of it wor
 still skips `ProStoreTests` outside Xcode's own window. Refunds are covered by the server's tests only.
 
 ### Check by hand
-`docs/pro-qa.md`, on build 16 or later.
+`docs/pro-qa.md`, on build 17 or later.
 
 ## Phase 8 · Chrome extension
 
