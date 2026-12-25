@@ -616,9 +616,10 @@ Pro and Sync with web.
 - Loading: the plan rows show a progress view and Continue is disabled.
 - Prices unavailable: "Couldn't load prices. Check your connection and try again." with **Try again**.
 - Ready: yearly selected.
-- Signed out: Continue opens a sign-in sheet first: "Sign in to buy Pro" / "Pro belongs to your AnyLink account, so
-  it works on the web too." and the Welcome sign-in buttons. Once signed in, the purchase goes on. An account that's
-  already Pro switches to its server library (S1), which closes the sheet.
+- Signed out: Continue and Restore open a sign-in sheet first: "Sign in to buy Pro" / "Pro belongs to your AnyLink
+  account, so it works on the web too." and the Welcome sign-in buttons. Once signed in, the purchase goes on. An account
+  that's already Pro switches to its server library (S1), which closes the sheet. A reinstalled app is signed out too,
+  although the old session is still in the keychain.
 - Buying: Continue shows progress and the sheet can't be swiped away.
 - Confirming: "Confirming your purchase…" while the server records it.
 - Pending: "Waiting for approval. Pro turns on as soon as the purchase is approved."

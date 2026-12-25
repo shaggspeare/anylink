@@ -153,6 +153,8 @@ Check each on A and on the web, both as QA-M.
 - [ ] Delete the app from A and install it again from TestFlight. Sign in as QA-F, then Profile → AnyLink Pro →
       Restore purchases. QA-F stays Free, and the paywall says "AnyLink Pro on this Apple Account belongs to another
       AnyLink account."
+- [ ] Sign in as QA-M, delete the app without signing out, and install it again. Profile → AnyLink Pro → Restore purchases
+      asks to sign in (build 16 or later). Sign in as QA-M: the library comes back.
 
 ## Afterwards
 

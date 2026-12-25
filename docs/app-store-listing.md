@@ -121,12 +121,15 @@ Steps marked *(you)* can't be done for you.
 3. [x] The V2 notification URL for production and sandbox (2026-12-25):
    `https://www.anylink.space/api/billing/apple/notifications`.
 4. [x] Vercel → Production: `APPLE_APP_ID` = `6821579363` (2026-12-25). Without it, real purchases are refused.
-5. [ ] *(you)* A sandbox tester, and its sign-in on your iPhone (`docs/pro-qa.md` § Before you start).
+5. [ ] *(you)* Sign in to a sandbox tester on your iPhone (`docs/pro-qa.md` § Before you start). App Store Connect has two;
+   the US one shows prices in dollars.
 6. [x] The App Review demo account has Pro without an expiry (2026-12-25). Any other account made since 2026-11-02 stays
    `free`: it saves on the iPhone only, and can still open, edit and delete what it has on the web. To grandfather more
    of them, write a migration like `20261102000000_grandfather_pro.sql`.
 7. [x] Deploy, and upload a build with Pro on *(Claude, 2026-12-25: `83e80a9`, build 14; then `8b9592b`, build 15)*.
-8. [ ] *(you)* Run `docs/pro-qa.md` on the build App Review gets.
+8. [ ] *(you)* Run `docs/pro-qa.md` on the build App Review gets. Buying works: on 2026-12-25 a Pro Monthly purchase in build 15
+   reached the server from Apple and from the iPhone, and the library moved to the account without duplicates. Still to try:
+   Restore on a new account, after deleting the one that bought Pro.
 9. [x] The listing in all 14 languages, the App Privacy answer about purchases, the review notes, and the reply in
    `docs/app-review-reply.md` *(Claude, 2026-12-25)*.
 10. [ ] Submit the build together with the products, because the first ones are reviewed with an app version. The version, the

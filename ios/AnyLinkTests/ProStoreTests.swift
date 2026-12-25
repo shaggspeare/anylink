@@ -2,6 +2,7 @@ import Testing
 import Foundation
 import StoreKit
 import StoreKitTest
+import Auth
 import Models
 @testable import AnyLink
 
@@ -175,4 +176,30 @@ struct ProStoreTests {
         #expect(try claims(spy.posted[2])["revocationDate"] != nil)
         withExtendedLifetime(pro) {}
     }
+}
+
+/// Deleting the app takes its settings along but not the keychain, so a reinstalled app starts signed out next to the old
+/// session. The paywall has to ask for a sign-in then: without it, Pro went to that account and the library stayed free.
+@MainActor
+@Test(.enabled("needs a build with Supabase's keys") { AuthService.client != nil })
+func aSessionLeftInTheKeychainIsNotASignIn() throws {
+    let keychain = KeychainLocalStorage(service: "com.shaggspeare.anylink.auth", accessGroup: AppConfig.sharedKeychainGroup)
+    let key = "supabase.auth.token"
+    let defaults = UserDefaults.standard
+    let before = (session: try? keychain.retrieve(key: key), signedIn: defaults.bool(forKey: "signedIn"))
+    defer {
+        try? keychain.remove(key: key)
+        if let session = before.session { try? keychain.store(key: key, value: session) }
+        defaults.set(before.signedIn, forKey: "signedIn")
+    }
+    let user = User(id: UUID(), appMetadata: [:], userMetadata: [:], aud: "authenticated", createdAt: .now, updatedAt: .now)
+    let session = Session(accessToken: "test", tokenType: "bearer", expiresIn: 3600, expiresAt: Date.now.timeIntervalSince1970 + 3600,
+                          refreshToken: "test", user: user)
+    try keychain.store(key: key, value: JSONEncoder().encode(session))
+
+    defaults.set(false, forKey: "signedIn")
+    #expect(AuthService.client?.currentUser?.id == user.id)
+    #expect(ProStore.signedInAccount == nil)
+    defaults.set(true, forKey: "signedIn")
+    #expect(ProStore.signedInAccount == user.id)
 }

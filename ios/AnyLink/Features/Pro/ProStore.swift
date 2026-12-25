@@ -168,8 +168,14 @@ extension ProStore {
             return pro
         }
         let api = LiveAPI(base: base) { await AuthService.accessToken() }
-        return ProStore(account: { AuthService.client?.currentUser?.id },
+        return ProStore(account: { signedInAccount },
                         post: { try await api.verifyPurchase($0) }, confirmed: confirmed)
+    }
+
+    /// The account a purchase goes to. The app's own flag says whether someone is signed in, not the keychain: the session
+    /// there outlives deleting the app, and one that ended by itself stays behind too.
+    static var signedInAccount: UUID? {
+        UserDefaults.standard.bool(forKey: "signedIn") ? AuthService.client?.currentUser?.id : nil
     }
 
     #if DEBUG

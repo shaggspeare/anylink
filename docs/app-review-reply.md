@@ -62,10 +62,12 @@ Record build 15 or later, the build that's attached to the submission, on your i
 Disturb, and use a library you don't mind Apple seeing. Start from the Home Screen with AnyLink deleted and reinstalled,
 so the first launch shows.
 
-**Buy with a sandbox tester** (`docs/pro-qa.md` § Before you start), and clear its purchases before every take: App Store
-Connect → Users and Access → Sandbox, select the tester, then **Clear Purchase History**. Buying is free in TestFlight
-either way. But with your own Apple Account the purchase renews for up to a week, and it belongs to the AnyLink account
-from that take, so the next take couldn't buy Pro.
+**Buy with a sandbox tester.** App Store Connect has two; take the US one, so prices show in dollars, as in the reply.
+Reinstall AnyLink first. Then, on the iPhone, sign out in Settings → your name → Media & Purchases, and sign in to the
+tester in Settings → Developer → Sandbox Apple Account. Its yearly plan lasts an hour, enough for one take. Before another
+take, clear its purchases: App Store Connect → Users and Access → Sandbox, select the tester, then **Clear Purchase
+History**. Buying is free in TestFlight either way. But with your own Apple Account the purchase renews for up to a week,
+and it belongs to the AnyLink account from that take, so the next take couldn't buy Pro.
 
 **Delete a throwaway account, never the demo account.** App Review needs the demo account to keep working. The
 throwaway needs a real mailbox, in case sign-up sends a confirmation. If no email comes, the account already works.

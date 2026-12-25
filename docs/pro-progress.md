@@ -35,7 +35,7 @@ only you can do, in order.
   - `com.shaggspeare.anylink.pro.yearly` at $19.99, at the same level
 - [x] The V2 server notification URL `https://www.anylink.space/api/billing/apple/notifications`, for production
       and sandbox (2026-12-25).
-- [ ] A sandbox tester.
+- [x] A sandbox tester: there are two (seen on 2026-12-25).
 - [x] Vercel → Production: set `APPLE_APP_ID`, the numeric Apple ID from App Information. Until it's set,
       production purchases and notifications are refused.
 
@@ -94,7 +94,7 @@ only you can do, in order.
 | 2026-11-01 early | Production deploy of Phase 5 (`main` at `51ff676`) | Smoke test passed. Signed-out `uploadLibrary` and `enrichLink` get 401 |
 | 2026-11-15 | Production deploy of parked Pro (`main` at `0428ec1`) | Smoke test passed: `/`, `/app` and `/privacy-policy` return 200, `/api/v1/library` returns 401, and there's no pricing section. `/api/attest/challenge` answers now that `APP_ATTEST_SECRET` is set |
 | 2026-12-25 13:23 | Production deploy with Pro on (`main` at `83e80a9`) | Smoke test passed: the pages return 200, `/api/v1/library` returns 401, a signed-out purchase gets 403 `signed-out`, and a forged notification gets 403 `invalid`. The pricing section stays hidden while `APP_STORE_URL` is null. The demo account shows "Plan: Pro" |
-| 2026-12-25 16:42 | Production deploy (`main` at `8b9592b`): a deleted account's purchase can move to another one, and the privacy policy says what stays on the iPhone | Smoke test passed: the pages return 200, `/api/v1/library` returns 401, a signed-out purchase gets 403 `signed-out`, and a forged notification gets 403 `invalid`. The demo account still shows "Plan: Pro" |
+| 2026-12-25 14:42 | Production deploy (`main` at `8b9592b`): a deleted account's purchase can move to another one, and the privacy policy says what stays on the iPhone | Smoke test passed: the pages return 200, `/api/v1/library` returns 401, a signed-out purchase gets 403 `signed-out`, and a forged notification gets 403 `invalid`. The demo account still shows "Plan: Pro" |
 
 Vercel preview builds fail because the project has no Preview environment variables. Only production deploys work.
 An unknown share link renders the not-found page with HTTP 200 instead of 404 (a soft 404). That happens when the
@@ -121,6 +121,9 @@ version 1.0.
   from build 15 on. Another iPhone on the same account keeps its own backup.
 - **A deleted account's purchase** moves to the next signed-in account that posts it, from Restore for example, if Apple
   signed it within the last day (`purchaseOwner`). Before, it stayed with the deleted account until the subscription ended.
+- **A reinstalled iPhone app** asks to sign in before it buys or restores Pro, from build 16 on (`ProStore.signedInAccount`).
+  The old session outlives the app in the keychain, and the paywall took it for a sign-in: Pro went to that account, while
+  the library on the iPhone stayed free.
 
 ### Purchases in the simulator (2026-12-25)
 Run from Xcode, with `AnyLink.storekit` as its App Store: buying both products, restoring, renewing, changing from monthly
