@@ -245,11 +245,18 @@ struct RootView: View {
 struct MainTabs: View {
     @Environment(LibraryStore.self) private var store
     @Environment(Router.self) private var router
+    /// Only here to draw the tabs again: iOS 27 really selects the New link button's own, empty tab, and stays on it, black,
+    /// until this view's next update. `newLink` makes sure there is one.
+    @State private var newLinkPresses = 0
 
     var body: some View {
         @Bindable var router = router
+        let _ = newLinkPresses
         // `nil` is the New link button: it opens the sheet instead of switching tabs.
         TabView(selection: Binding<AppTab?>(get: { router.tab }, set: { if let t = $0 { router.select(t) } else {
+            // Done right here, not one black frame shows. On iOS 26 that crashes the way presenting from here does (below),
+            // and 27.0 and 27.1 weren't tried: they wait for `newLink` and show the empty tab for a tenth of a second.
+            if #available(iOS 27.2, *) { newLinkPresses += 1 }
             // Next run-loop turn, not inside the tab bar's selection callback: presenting from there left
             // toolbar items on the next pushed screen without the environment — fatal "No Observable object
             // of type LibraryStore" on opening any link after using New link.
@@ -267,12 +274,14 @@ struct MainTabs: View {
             Tab("Profile", systemImage: "person.crop.circle", value: AppTab?.some(.profile)) {
                 NavigationStack(path: $router.profile) { SettingsView().routes(.profile) }.gesture(TabSwipe(onSwipe: swipe))
             }
-            // The .search role is what gives a tab the separate circle; it's never selected, so no search UI appears.
-            Tab("New link", systemImage: "plus", value: AppTab?.none, role: .search) { EmptyView() }
+            Tab("New link", systemImage: "plus", value: AppTab?.none, role: Self.circle) { EmptyView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .sheet(item: $router.sheet) { SheetHost(sheet: $0) }
     }
+
+    /// The role that draws a tab as the separate circle. That was .search, with no search UI, until iOS 27 put it in the row.
+    private static var circle: TabRole { if #available(iOS 27, *) { .prominent } else { .search } }
 
     /// Sideways swipe at a tab's root steps to the neighbouring tab; New link isn't one. Pushed screens keep
     /// the back swipe.
@@ -285,6 +294,7 @@ struct MainTabs: View {
 
     /// Inside a collection, the new link saves straight into it. The sheet offers Paste when the clipboard has a URL.
     private func newLink() {
+        newLinkPresses += 1
         var collectionID: String?
         if case .collection(let id) = router.path(router.tab).last { collectionID = id }
         router.sheet = .addLink(prefill: nil, collectionID: collectionID)

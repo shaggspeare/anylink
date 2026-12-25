@@ -16,6 +16,10 @@ TabView(selection: $router.tab) {
 .tabViewBottomAccessory { PasteAccessory() }
 ```
 
+- **New link** is a tab that only opens the Add sheet, drawn as the separate circle. The role that draws the circle is
+  `.search` up to iOS 26 and `.prominent` from iOS 27. iOS 27 also really selects the tab, although the binding refuses
+  it, so `MainTabs` redraws at each press. Without that, the tab's empty page stays on screen, black. Redrawing inside the
+  tab bar's callback leaves no black frame, but on iOS 26 the next pushed screen then crashes, so only 27.2 and later do it.
 - `PasteAccessory` reads `@Environment(\.tabViewBottomAccessoryPlacement)`. In the inline (minimised) placement,
   show only the icon and the Paste button.
 - Pushed detail screens (`.link`, `.triage`, `.settings`) hide the tab bar with
@@ -153,7 +157,12 @@ Chart {
 
 ## TipKit (P1)
 
-`try? Tips.configure([.displayFrequency(.daily)])` at launch. Tips, each shown once and in context with `.popoverTip`:
+`try? Tips.configure([.displayFrequency(.daily)])` at launch. Tips, each in context:
+
+- A bubble (`.popoverTip`) is shown once, which takes `MaxDisplayCount(1)`. Without it, a bubble closed by a tap elsewhere
+  comes back with its tab. No sheet can open while a bubble does, and SwiftUI doesn't try again: that sheet stays shut until
+  the app restarts.
+- `ShareSheetTip` is part of the page (`TipView`) and stays until it's closed.
 
 | Tip | Anchor | Text |
 |---|---|---|

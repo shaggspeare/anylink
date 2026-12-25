@@ -56,6 +56,7 @@ final class AnyLinkUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 3))
         field.tap()
         field.typeText(url)
+        sleep(1)   // iOS 27 puts the keyboard away when a test types, and the sheet moves down with it
         app.buttons["Read link"].tap()
     }
 
@@ -774,6 +775,30 @@ final class AnyLinkUITests: XCTestCase {
         link.tap()
         sleep(3)
         XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    /// New link opens its sheet over the tab you're on, every time. On iOS 27 the button's own, empty tab stayed on
+    /// screen instead, black: the first card's tip came back with the library, and no sheet opens over it. So the tips are on.
+    @MainActor
+    func testNewLinkOpensOverTheTabYoureOn() throws {
+        let app = launch(["-resetTipsOnLaunch", "YES"])
+        let tip = app.staticTexts["More on a card"], tile = app.buttons["tile-nasa"], field = app.textFields["https://"]
+        let window = app.windows.firstMatch
+        XCTAssertTrue(tip.waitForExistence(timeout: 8))
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.87, dy: 0.94)).tap()   // on the button, but it only closes the tip
+        XCTAssertTrue(tip.waitForNonExistence(timeout: 3))
+        for press in 1...3 {
+            let button = app.buttons["New link"]
+            if press == 2 { button.doubleTap() } else { button.tap() }
+            XCTAssertTrue(field.waitForExistence(timeout: 3), "press \(press) opened no sheet")
+            sleep(1)
+            XCTAssertTrue(field.exists, "the sheet of press \(press) closed by itself")
+            app.staticTexts["NEW LINK"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
+                       withVelocity: .fast, thenHoldForDuration: 0)
+            XCTAssertTrue(field.waitForNonExistence(timeout: 3))
+            XCTAssertTrue(tile.isHittable, "the library isn't back after press \(press)")
+        }
     }
 
     @MainActor
