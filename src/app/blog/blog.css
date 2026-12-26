@@ -1,0 +1,17 @@
+/* Article text, so the drafts in src/content/blog stay plain HTML. */
+@layer components {
+  .post { color: color-mix(in srgb, var(--ink) 80%, transparent); font-size: 17px; line-height: 1.65; }
+  .post > * + * { margin-top: 18px; }
+  .post strong, .post th { color: var(--ink); font-weight: 600; }
+  .post h2 { margin-top: 48px; color: var(--ink); font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; }
+  .post h3 { margin-top: 30px; color: var(--ink); font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
+  .post h2 + *, .post h3 + * { margin-top: 12px; }
+  .post ul, .post ol { padding-inline-start: 24px; }
+  .post ul { list-style: disc; }
+  .post ol { list-style: decimal; }
+  .post li + li { margin-top: 8px; }
+  .post a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--signal-orange); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .post .wide { overflow-x: auto; }
+  .post table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14.5px; line-height: 1.45; }
+  .post th, .post td { padding: 12px 14px 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); text-align: start; vertical-align: top; }
+}

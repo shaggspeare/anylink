@@ -564,6 +564,7 @@ export default async function LandingPage() {
                 {t(n.label)}
               </a>
             ))}
+            <Link href="/blog">{t("Blog")}</Link>
             <Link href="/privacy-policy">{t("Privacy Policy")}</Link>
           </nav>
           <span>© {new Date().getFullYear()} AnyLink</span>
