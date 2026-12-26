@@ -12,7 +12,10 @@ import Models
     var refusal: (any Error)?
     var confirmations = 0
 
-    func post(_ jws: String) throws {
+    /// Takes a moment, as a real server does. On the iOS 27.2 simulator StoreKit loses a `finish()` called in the same
+    /// instant `purchase()` returns, and the purchase stays in `Transaction.unfinished`; 5 ms later it works.
+    func post(_ jws: String) async throws {
+        try await Task.sleep(for: .milliseconds(50))
         if let refusal { throw refusal }
         posted.append(jws)
     }
@@ -166,6 +169,8 @@ struct ProStoreTests {
     @Test func theLaunchListenerHandsOutsidePurchasesRenewalsAndRefundsToTheServer() async throws {
         let spy = Spy()
         let pro = store(spy)
+        // On a fresh launch the listener needs a moment before it hears anything.
+        try await Task.sleep(for: .milliseconds(500))
         // Bought outside the app: another device, or an approved Ask to Buy.
         let bought = try await session.buyProduct(identifier: ProStore.monthly, options: [.appAccountToken(account)])
         try await waitUntil { spy.posted.count == 1 }
