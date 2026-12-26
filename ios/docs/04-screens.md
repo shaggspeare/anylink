@@ -74,7 +74,7 @@ step.
 
 **Layout:**
 - Large title "Bring your links". Lead: "Your exports go only into your own library. Dead links get stripped out next."
-- Five source **tiles** in a 2-column grid under eyebrow headers "On this iPhone" and "From a computer": frosted r20,
+- Six source **tiles** in a 2-column grid under eyebrow headers "On this iPhone" and "From a computer": frosted r20,
   padding 14, min height 124; a 36×36 r11 icon tile, the name (15/600) and a few words (meta). A chosen tile gets a
   2 pt ink border, a checkmark and "{n} links"; a failed one an orange alert icon. Tapping a tile opens its **sheet**
   (medium/large, canvas background): icon + name + subtitle, numbered steps (ink circles), a footnote with the
@@ -91,6 +91,10 @@ step.
     `PasteButton` instead of Choose file (no paste prompt). Note: only http/www links; each line is the context.
   - **Chrome, Firefox, Edge** (`book`): "Any browser's HTML bookmarks export". Steps: bookmark manager → Export →
     HTML → AirDrop or iCloud Drive. Note: their iPhone apps can't export.
+  - **Raindrop, Pocket** (id `readlater`): "Folders, tags and notes". Raindrop's CSV or HTML (app.raindrop.io → Settings →
+    Backups), or the zip, CSV or HTML exported from Pocket before it closed. Folders help build the collections; tags and
+    notes stay on their links. Not brought in: favourites, highlights, and which Pocket saves were archived. A CSV with a
+    password column is refused.
   - **Telegram Saved Messages** (`paperplane`): "Message text is kept as context". Steps: install Telegram Desktop ·
     Saved Messages → ⋮ → Export chat history · untick media, Machine-readable JSON · AirDrop result.json. Note: not
     the iPhone app or the Mac App Store "Telegram"; a new desktop login waits 24 h unless approved on the phone; only
@@ -99,7 +103,7 @@ step.
   button **Start with an empty library**.
 
 **Interactions:**
-- `.fileImporter(allowedContentTypes: [.html, .json, .zip, .plainText], allowsMultipleSelection: true)`.
+- `.fileImporter(allowedContentTypes: [.html, .json, .zip, .plainText, .commaSeparatedText], allowsMultipleSelection: true)`.
 - Parse on device with `ImportParsers` (mirrors the web's `src/lib/import/parse.ts`): zips (Safari, WhatsApp) are
   opened in place; Netscape HTML keeps the folder path and `ADD_DATE`; Telegram JSON and WhatsApp `_chat.txt` keep the
   message text as context; plain text keeps the line. Sources: `safari`, `chrome`, `whatsapp`, `telegram`, `text`.
@@ -178,6 +182,8 @@ step.
 - Scope chips, built-in filters with counts (hide a chip when its count is 0, except All):
   All · Unsorted · Favorites · Videos · Products · Recipes · Articles · Notes · Images.
 - `UnsortedBanner`, shown when Unsorted > 0 and scope = All.
+- `FiveBanner`, "Five saves to come back to" → S21, shown under it when scope = All and there are five to pick. Finishing
+  S21 or tapping ✕ ("Hide for a week") hides it for seven days, on this device.
 - Content: the `LinkTile` grid, or `LinkRow` list grouped by save date (Today · Yesterday · Earlier this week ·
   month names) when sort = Newest.
 - Bottom: the `PasteAccessory` and the tab bar.
@@ -540,6 +546,8 @@ Free accounts see the generic layout (S15) instead.
   - Siri & Shortcuts — "“Save to AnyLink”" (`ShortcutsLink` / opens Shortcuts)
   - Clipboard suggestions (toggle; when off, the accessory never shows the clipboard state)
   - New links go to — Unsorted (picker)
+- **Five saves**: Weekly reminder (toggle, off by default). On, it shows Day of the week and Time (Sunday 10:00 until
+  changed). iOS asks about notifications when it's turned on; refused, the toggle goes back off with a toast.
 - **Appearance**: three thumbnails (System / Light / Dark) → `.preferredColorScheme`, stored in `@AppStorage`.
 - **Reading**: "Open links in" (AnyLink | Safari) · Show tips again (`Tips.resetDatastore()`).
 - **Your library** (signed in only): **Export library** (`square.and.arrow.up`) asks for a format in a confirmation
@@ -705,6 +713,30 @@ library moves (`CONTEXT.md`: Upgrade, Lapse), and nothing is deleted on either s
 **Done when:** buying Pro with a local library shows this screen and lands in the server library with everything in
 it; killing the app mid-move and opening it again finishes the move; a lapse keeps every link on the iPhone and shows
 the notice once.
+
+---
+
+## S21 · Five saves (`Route.five`, `anylink://five`)
+
+A few links nobody has opened yet, one at a time. On iPhone and the web (`/five`), for every plan.
+
+**Which five** (`FiveModel.pick`; `pickFive` in src/lib/organize.ts, same rule and same test ids): never opened, not
+archived or in Trash, not a note or an image, not broken. The two newest, then three older ones that change every week
+and are the same on both platforms. Opened (`openedAt`) means its page in the app or the original. Links opened before
+this shipped count as not opened, so the copy never says "you haven't opened".
+
+**Layout:** S14's: "Five saves" with "{i} of {total}", the lime bar, `SwipeCardStack` with the triage card, and a bottom row:
+ink archive circle · glass **Later** · signal **Open**.
+
+**Behaviour:**
+- The five are picked when the screen opens. Open pushes `Route.link` and keeps the card, where Later now reads **Next**.
+- Swipe left or the circle archives (toast with Undo); swipe right or Later/Next moves on, for this session.
+
+**Done state:** "That's all for now", "Anything you left for later will come round again.", **Back to library**, and
+**Remind me every week** while the reminder (S18) is off.
+
+**Reminder:** one repeating local notification, "Time for five saves", that opens this screen. iPhone only: the web has no
+push.
 
 ---
 

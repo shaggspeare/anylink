@@ -134,6 +134,18 @@ const SOURCES: { id: SourceId; name: string; blurb: string; where: string; steps
     note: msg("Their phone apps can't export bookmarks — it has to be the computer."),
   },
   {
+    id: "readlater",
+    name: "Raindrop, Pocket",
+    blurb: msg("Folders, tags and notes"),
+    where: msg("anywhere"),
+    steps: [
+      msg("Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV."),
+      msg("Pocket: the zip or CSV you exported before it closed."),
+      msg("Choose that file."),
+    ],
+    note: msg("Folders help build your collections. Tags and notes stay on their links."),
+  },
+  {
     id: "telegram",
     name: "Telegram",
     blurb: msg("Saved Messages"),
@@ -177,7 +189,7 @@ function Upload({ onDone }: { onDone: () => void }) {
       setFileItems((prev) => mergeImports([prev, merged]));
       setOpen(null);
     } catch {
-      setError(t("Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make."));
+      setError(t("Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make."));
     }
   };
 
@@ -278,7 +290,7 @@ function Upload({ onDone }: { onDone: () => void }) {
           ref={inputRef}
           type="file"
           multiple
-          accept=".html,.htm,.json,.zip,.txt"
+          accept=".html,.htm,.json,.zip,.txt,.csv"
           className="hidden"
           onChange={(e) => {
             if (e.target.files?.length) handleFiles(e.target.files);

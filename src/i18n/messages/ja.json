@@ -104,7 +104,6 @@
   "Couldn't delete this collection.": "このコレクションを削除できませんでした。",
   "Couldn't export your library.": "ライブラリを書き出せませんでした。",
   "Couldn't move your saved items in. Reload to retry.": "保存した項目を移動できませんでした。再読み込みしてやり直してください。",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "そのファイルを読み込めませんでした。手順で作成される書き出しファイル（zip、HTML、result.json、.txt）そのものを選択してください。",
   "Couldn't save the image.": "画像を保存できませんでした。",
   "Couldn't save the note.": "メモを保存できませんでした。",
   "Couldn't save your name.": "名前を保存できませんでした。",
@@ -669,5 +668,17 @@
   "Your library is on your iPhone": "ライブラリは iPhone にあります",
   "Too many previews for now. You can still save this one, with the title guessed from the link.": "プレビューの上限に達しました。このリンクは、リンクから推測したタイトルで保存できます。",
   "Everything you save, kept on your iPhone": "保存したものはすべて iPhone に",
-  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink は iPhone で無料です。Pro では Web も使えて両方が同期し、すべてのページをより深く読み取ります。"
+  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink は iPhone で無料です。Pro では Web も使えて両方が同期し、すべてのページをより深く読み取ります。",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "そのファイルを読み込めませんでした。手順で作成される書き出しファイル（zip、HTML、CSV、result.json、.txt）そのものを選択してください。",
+  "Five saves": "5 つの保存",
+  "Five saves to come back to": "もう一度見たい 5 つの保存",
+  "Open one, archive one, or leave it for later": "開く、アーカイブする、またはあとに回す",
+  "Hide for a week": "1 週間非表示",
+  "Start": "始める",
+  "That's all for now": "今回はここまで",
+  "Anything you left for later will come round again.": "あとに回したものは、また表示されます。",
+  "Folders, tags and notes": "フォルダ、タグ、メモ",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop：app.raindrop.io → Settings → Backups → Create new を開き、CSV をダウンロードします。",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket：サービス終了前に書き出した zip または CSV。",
+  "Folders help build your collections. Tags and notes stay on their links.": "フォルダはコレクション作りに使われます。タグとメモは各リンクに残ります。"
 }

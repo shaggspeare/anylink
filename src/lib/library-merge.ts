@@ -47,10 +47,12 @@ export type MergeFields = {
   createdAt: string;
   pinned?: boolean;
   favorite?: boolean;
+  /** ISO 8601. */
+  openedAt?: string;
 };
 
 /** One link from two libraries, as one: `from`'s tags and highlights (by quote) join `into`'s, its note is appended
- * unless one note already holds the other, the earlier save wins, and pinned or favourite on either side stays on. */
+ * unless one note already holds the other, the earlier save wins, and pinned, favourite or opened on either side stays on. */
 export function mergeLinks<T extends MergeFields>(into: T, from: MergeFields): T {
   const highlights = [...(into.highlights ?? [])];
   for (const h of from.highlights ?? []) if (!highlights.some((x) => x.quote === h.quote)) highlights.push(h);
@@ -62,6 +64,7 @@ export function mergeLinks<T extends MergeFields>(into: T, from: MergeFields): T
     createdAt: Date.parse(from.createdAt) < Date.parse(into.createdAt) ? from.createdAt : into.createdAt,
     pinned: Boolean(into.pinned || from.pinned),
     favorite: Boolean(into.favorite || from.favorite),
+    openedAt: into.openedAt ?? from.openedAt,
   };
 }
 

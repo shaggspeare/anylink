@@ -69,7 +69,7 @@ export function DetailPane({ split }: { split: SplitView }) {
 /** Header actions, note and reader/product panel. `onClose` means it's in the side pane:
  * no breadcrumb or back button, a close and an expand-to-full-page instead. */
 function LinkDetail({ link, onClose }: { link: LinkItem; onClose?: () => void }) {
-  const { collections, moveLinks, setFavorite, setNote, plan, enrichLink } = useLibrary();
+  const { collections, moveLinks, setFavorite, setNote, plan, enrichLink, markOpened } = useLibrary();
   const router = useRouter();
   const t = useT();
   const [noteOpen, setNoteOpen] = useState(Boolean(link.note));
@@ -77,6 +77,9 @@ function LinkDetail({ link, onClose }: { link: LinkItem; onClose?: () => void })
   useEffect(() => {
     if (link.aiPending) enrichLink(link.id);
   }, [link.id, link.aiPending, enrichLink]);
+  useEffect(() => {
+    if (!link.openedAt) markOpened(link.id);
+  }, [link.id, link.openedAt, markOpened]);
   const collection = collections.find((c) => c.id === link.collectionId);
   const isProduct = link.contentType === "product";
   const isNote = link.contentType === "note";

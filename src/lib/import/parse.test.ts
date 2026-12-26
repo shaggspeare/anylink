@@ -5,6 +5,7 @@ import { deflateRawSync } from "node:zlib";
 import {
   mergeImports,
   parseBookmarks,
+  parseCsv,
   parseImportBytes,
   parseImportFile,
   parseTelegram,
@@ -227,4 +228,62 @@ test("zip: WhatsApp chat export", async () => {
 test("dispatch: .txt reads as WhatsApp when it looks like one, else as text", () => {
   assert.equal(parseImportFile("notes.txt", WHATSAPP_IOS)[0].source, "whatsapp");
   assert.equal(parseImportFile("notes.txt", "https://example.com/x")[0].source, "text");
+});
+
+const RAINDROP_CSV = `id,title,note,excerpt,url,folder,tags,created,cover,highlights,favorite\r
+1,"Borrow checker, explained","Read ""twice""\nbefore Monday",,https://example.com/borrow,Dev / Rust,"rust, memory",2024-01-05T10:20:30.000Z,,,false\r
+2,Loose one,,,https://example.com/loose,Unsorted,,2024-01-06T00:00:00.000Z,,,false\r
+3,Again,,,https://example.com/loose,Unsorted,,,,,false\r
+`;
+
+test("csv: Raindrop keeps the folder, tags, note and date", () => {
+  assert.deepEqual(parseCsv(RAINDROP_CSV), [
+    {
+      url: "https://example.com/borrow",
+      title: "Borrow checker, explained",
+      source: "readlater",
+      meta: { folder: "Dev / Rust", savedAt: "2024-01-05T10:20:30.000Z" },
+      tags: ["rust", "memory"],
+      note: 'Read "twice"\nbefore Monday',
+    },
+    {
+      url: "https://example.com/loose",
+      title: "Loose one",
+      source: "readlater",
+      meta: { folder: undefined, savedAt: "2024-01-06T00:00:00.000Z" },
+      tags: undefined,
+      note: undefined,
+    },
+  ]);
+});
+
+test("csv: Pocket's tags split on |, and a URL for a title gets a real one", () => {
+  const [link] = parseImportFile(
+    "part_000000.csv",
+    "title,url,time_added,tags,status\nhttps://example.com/some-post,https://example.com/some-post,1700000000,food|slow, later,unread"
+  );
+  assert.equal(link.title, "Some post");
+  assert.equal(link.meta.savedAt, "2023-11-14T22:13:20.000Z");
+  assert.deepEqual(link.tags, ["food", "slow"]);
+});
+
+test("csv: a password export is never read, nor a file that isn't a link list", () => {
+  assert.deepEqual(parseCsv("Title,URL,Username,Password,Notes,Tags\nBank,https://bank.example,me,hunter2,,x"), []);
+  assert.deepEqual(parseCsv("name,url\nA,https://example.com"), []);
+  assert.deepEqual(parseCsv(""), []);
+});
+
+test("bookmarks: tags, the note under a link, and Pocket's date", () => {
+  const links = parseImportFile(
+    "export.html",
+    `<title>Raindrop.io Bookmarks</title><DL><p>
+    <DT><A HREF="https://example.com/a" ADD_DATE="1700000000" TAGS="r&amp;d,to read">A</A>
+    <DD>Ask Ann about this
+    <DT><A HREF="https://example.com/b" time_added="1700000000" tags="">B</A>
+    </DL>`
+  );
+  assert.deepEqual(links.map((l) => [l.source, l.tags, l.note, l.meta.savedAt]), [
+    ["readlater", ["r&d", "to read"], "Ask Ann about this", "2023-11-14T22:13:20.000Z"],
+    ["readlater", undefined, undefined, "2023-11-14T22:13:20.000Z"],
+  ]);
 });

@@ -21,7 +21,7 @@ public final class OnboardingModel {
 
     /// In merge order: bookmark folders beat chat context when a URL is in both.
     public enum Source: CaseIterable, Identifiable, Sendable {
-        case safari, bookmarks, whatsapp, telegram, text
+        case safari, bookmarks, readLater, whatsapp, telegram, text
         public var id: Self { self }
     }
     public struct ChosenFile: Equatable, Sendable { public let name: String; public let items: [ImportItem] }
@@ -49,7 +49,7 @@ public final class OnboardingModel {
         } catch ImportParsers.Failure.empty {
             fileErrors[source] = String(localized: "No links in that file. Check it's the export the steps above make.")
         } catch {
-            fileErrors[source] = String(localized: "Couldn't read that file. Pick the export itself — the zip, HTML, result.json or .txt the steps make.")
+            fileErrors[source] = String(localized: "Couldn't read that file. Pick the export itself — the zip, HTML, CSV, result.json or .txt the steps make.")
         }
     }
 

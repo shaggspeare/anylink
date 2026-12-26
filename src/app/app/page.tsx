@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/icon";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLibrary } from "@/lib/store";
 import { Sidebar } from "@/components/sidebar";
@@ -11,7 +11,8 @@ import { AmbientOrbs } from "@/components/ambient-orbs";
 import { PasteHint } from "@/components/paste-hint";
 import { SortSelect } from "@/components/sort-select";
 import { searchLinks } from "@/lib/search";
-import { sortLinks, type Sort } from "@/lib/organize";
+import { pickFive, sortLinks, WEEK_MS, type Sort } from "@/lib/organize";
+import { FIVE_HIDDEN_KEY, useLocalSetting } from "@/lib/use-local-setting";
 import { linkCount } from "@/lib/format";
 import { useSelection } from "@/lib/use-selection";
 import { PANE_PX, useSplitView } from "@/lib/use-split-view";
@@ -33,6 +34,11 @@ export default function LibraryPage() {
   const visible = sortLinks(searchLinks(links, query), sort);
   const { selectedIds, toggleSelect, clearSelection, withClear } = useSelection(visible);
   const split = useSplitView();
+  const [now] = useState(() => Date.now());
+  // The server can't know the card is hidden, so it leaves it out instead of flashing it.
+  const live = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const [fiveHidden, setFiveHidden] = useLocalSetting<string>(FIVE_HIDDEN_KEY, "");
+  const showFive = live && !query && now - Number(fiveHidden) > WEEK_MS && pickFive(links, now).length === 5;
   const unsorted = links.filter((l) => l.collectionId === inbox?.id && !l.archived).length;
 
   return (
@@ -134,6 +140,29 @@ export default function LibraryPage() {
                   className="flex h-11 flex-none items-center rounded-full bg-ink px-5 text-body font-semibold text-on-ink"
                 >
                   {t("Sort")}
+                </Link>
+              </div>
+            )}
+            {showFive && (
+              <div className="glass-55 mx-4 mb-2 flex items-center gap-2 rounded-[22px] py-2.5 pl-5 pr-2.5 sm:mx-5 lg:mx-6.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-ink">{t("Five saves to come back to")}</span>
+                  <span className="block text-meta text-ink/55">{t("Open one, archive one, or leave it for later")}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFiveHidden(String(Date.now()))}
+                  aria-label={t("Hide for a week")}
+                  title={t("Hide for a week")}
+                  className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-ink/50 hover:bg-ink/6 hover:text-ink"
+                >
+                  <Icon name="close" size={12} />
+                </button>
+                <Link
+                  href="/five"
+                  className="flex h-11 flex-none items-center rounded-full bg-ink px-5 text-body font-semibold text-on-ink"
+                >
+                  {t("Start")}
                 </Link>
               </div>
             )}

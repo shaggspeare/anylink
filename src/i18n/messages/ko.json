@@ -104,7 +104,6 @@
   "Couldn't delete this collection.": "이 컬렉션을 삭제할 수 없습니다.",
   "Couldn't export your library.": "보관함을 내보낼 수 없습니다.",
   "Couldn't move your saved items in. Reload to retry.": "저장한 항목을 옮기지 못했습니다. 새로고침하여 다시 시도하세요.",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "그 파일을 읽을 수 없습니다. 안내대로 만든 내보내기 파일(zip, HTML, result.json 또는 .txt) 자체를 선택하세요.",
   "Couldn't save the image.": "이미지를 저장할 수 없습니다.",
   "Couldn't save the note.": "메모를 저장할 수 없습니다.",
   "Couldn't save your name.": "이름을 저장할 수 없습니다.",
@@ -669,5 +668,17 @@
   "Your library is on your iPhone": "내 보관함은 iPhone에 있습니다",
   "Too many previews for now. You can still save this one, with the title guessed from the link.": "지금은 미리보기를 너무 많이 했습니다. 이 링크는 링크에서 추측한 제목으로 저장할 수 있습니다.",
   "Everything you save, kept on your iPhone": "저장한 모든 것을 iPhone에 보관",
-  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink는 iPhone에서 무료입니다. Pro는 웹을 더하고 둘을 동기화하며, 모든 페이지를 더 꼼꼼히 읽습니다."
+  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink는 iPhone에서 무료입니다. Pro는 웹을 더하고 둘을 동기화하며, 모든 페이지를 더 꼼꼼히 읽습니다.",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "그 파일을 읽을 수 없습니다. 안내대로 만든 내보내기 파일(zip, HTML, CSV, result.json 또는 .txt) 자체를 선택하세요.",
+  "Five saves": "저장한 링크 다섯 개",
+  "Five saves to come back to": "다시 볼 만한 링크 다섯 개",
+  "Open one, archive one, or leave it for later": "열거나, 아카이브하거나, 나중으로 미루세요",
+  "Hide for a week": "일주일 동안 숨기기",
+  "Start": "시작",
+  "That's all for now": "지금은 여기까지예요",
+  "Anything you left for later will come round again.": "나중으로 미룬 링크는 다시 나타납니다.",
+  "Folders, tags and notes": "폴더, 태그, 메모",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop: app.raindrop.io → Settings → Backups → Create new를 연 다음 CSV를 다운로드하세요.",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket: 서비스 종료 전에 내보낸 zip 또는 CSV 파일.",
+  "Folders help build your collections. Tags and notes stay on their links.": "폴더는 컬렉션을 만드는 데 도움이 됩니다. 태그와 메모는 해당 링크에 그대로 남습니다."
 }

@@ -139,7 +139,8 @@ struct TriageView: View {
     }
 }
 
-private struct TriageCard: View {
+/// One link, big enough to decide about: Sort Unsorted and Five saves.
+struct TriageCard: View {
     let link: LinkItem
 
     var body: some View {

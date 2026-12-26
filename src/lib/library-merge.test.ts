@@ -72,6 +72,7 @@ test("mergeLinks: tags, highlights, notes, the earlier save, pinned and favourit
       "the earlier save",
     ],
     [link({ createdAt: "2025-01-01T00:00:00.000Z" }), link({ createdAt: "2026-01-01T00:00:00Z" }), { createdAt: "2025-01-01T00:00:00.000Z" }, "kept earlier"],
+    [link({}), link({ openedAt: "2026-02-02T00:00:00.000Z" }), { openedAt: "2026-02-02T00:00:00.000Z" }, "opened on either side"],
     [link({ pinned: false, favorite: true }), link({ pinned: true, favorite: false }), { pinned: true, favorite: true }, "either side's flags"],
   ];
   for (const [into, from, want, why] of table) {

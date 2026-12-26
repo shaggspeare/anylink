@@ -19,9 +19,9 @@ public enum LibraryRules {
                 tint: tint, stripe: tint == "#17181B" || tint == "#7C8CFF" ? "#FFFFFF" : "#17181B",
                 initial: String(domain.prefix(1)).uppercased(),
                 contentType: domain.contains("youtube") ? .video : .article,
-                collectionId: inbox, tags: [], size: .M, status: .ready,
+                collectionId: inbox, tags: item.tags ?? [], size: .M, status: .ready,
                 createdAt: item.meta.savedAt ?? Date().formatted(.iso8601),
-                source: item.source, importMeta: item.meta
+                source: item.source, importMeta: item.meta, note: item.note
             )
         }
     }
@@ -107,7 +107,7 @@ public enum LibraryRules {
     }
 
     /// One link from two libraries, as `mergeLinks` on the server: `other`'s tags, highlights (by quote) and note join
-    /// `base`'s, the earlier save wins, and pinned or favourite on either side stays on. Everything else is `base`'s.
+    /// `base`'s, the earlier save wins, and pinned, favourite or opened on either side stays on. Everything else is `base`'s.
     public static func merge(_ base: LinkItem, _ other: LinkItem) -> LinkItem {
         var m = base
         for t in other.tags where !m.tags.contains(t) { m.tags.append(t) }
@@ -118,6 +118,7 @@ public enum LibraryRules {
         if let earlier = date(other.createdAt), let later = date(base.createdAt), earlier < later { m.createdAt = other.createdAt }
         if other.pinned == true { m.pinned = true }
         if other.favorite == true { m.favorite = true }
+        m.openedAt = base.openedAt ?? other.openedAt
         return m
     }
 

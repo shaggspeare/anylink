@@ -108,7 +108,6 @@
   "Couldn't delete this collection.": "Impossible de supprimer cette collection.",
   "Couldn't export your library.": "Impossible d’exporter ta bibliothèque.",
   "Couldn't move your saved items in. Reload to retry.": "Impossible de transférer tes éléments enregistrés. Recharge pour réessayer.",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "Impossible de lire ce fichier. Choisis l’export lui-même — le zip, le HTML, le result.json ou le .txt produit par les étapes.",
   "Couldn't save the image.": "Impossible d’enregistrer l’image.",
   "Couldn't save the note.": "Impossible d’enregistrer la note.",
   "Couldn't save your name.": "Impossible d’enregistrer ton nom.",
@@ -761,5 +760,17 @@
   "Your library is on your iPhone": "Ta bibliothèque est sur ton iPhone",
   "Too many previews for now. You can still save this one, with the title guessed from the link.": "Trop d’aperçus pour l’instant. Tu peux quand même enregistrer celui-ci, avec le titre deviné à partir du lien.",
   "Everything you save, kept on your iPhone": "Tout ce que tu enregistres, gardé sur ton iPhone",
-  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink est gratuit sur ton iPhone. Pro ajoute le web, garde les deux synchronisés et lit chaque page plus attentivement."
+  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink est gratuit sur ton iPhone. Pro ajoute le web, garde les deux synchronisés et lit chaque page plus attentivement.",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "Impossible de lire ce fichier. Choisis l’export lui-même — le zip, le HTML, le CSV, le result.json ou le .txt produit par les étapes.",
+  "Five saves": "Cinq liens",
+  "Five saves to come back to": "Cinq liens à retrouver",
+  "Open one, archive one, or leave it for later": "Ouvre, archive ou garde pour plus tard",
+  "Hide for a week": "Masquer pendant une semaine",
+  "Start": "Commencer",
+  "That's all for now": "C’est tout pour l’instant",
+  "Anything you left for later will come round again.": "Ce que tu as gardé pour plus tard reviendra.",
+  "Folders, tags and notes": "Dossiers, tags et notes",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop : ouvre app.raindrop.io → Settings → Backups → Create new, puis télécharge le CSV.",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket : le zip ou le CSV exporté avant sa fermeture.",
+  "Folders help build your collections. Tags and notes stay on their links.": "Les dossiers aident à créer tes collections. Les tags et les notes restent sur leurs liens."
 }

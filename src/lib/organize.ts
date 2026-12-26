@@ -1,6 +1,7 @@
 import type { Collection, LinkItem } from "./types";
 // explicit extension so `node --test` resolves it without a bundler
 import { msg } from "../i18n/translate.ts";
+import { isBrokenStatus } from "./link-health.ts";
 
 /** Ordering, tag suggestions and theme detection — the three things that decide how a
  * library arranges itself. Pure functions so `organize.test.ts` can run them on node. */
@@ -124,4 +125,29 @@ export function suggestCollection(
     if (beats) best = { shared, sameSite, c };
   }
   return best?.c;
+}
+
+const FIVE = 5;
+const FIVE_NEW = 2;
+export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** FNV-1a: the same few links, on the web and the iPhone, for a whole week. */
+function weeklyRank(week: number, id: string): number {
+  let hash = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(`${week}:${id}`)) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
+  return hash;
+}
+
+/** "Five saves": pages nobody has opened yet, the two newest and three older ones that change every week. Notes and
+ * images have nothing to open, and dead links nothing to read. Same rule as iOS `FiveModel.pick`. */
+export function pickFive(links: LinkItem[], now: number): LinkItem[] {
+  const week = Math.floor(now / WEEK_MS);
+  const unopened = links
+    .filter(
+      (l) =>
+        !l.openedAt && !l.archived && !l.deleted && l.url && l.contentType !== "note" && l.contentType !== "image" && !isBrokenStatus(l.httpStatus)
+    )
+    .sort(newestFirst);
+  const older = unopened.slice(FIVE_NEW).sort((a, b) => weeklyRank(week, a.id) - weeklyRank(week, b.id));
+  return [...unopened.slice(0, FIVE_NEW), ...older].slice(0, FIVE);
 }

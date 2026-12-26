@@ -29,7 +29,7 @@ export function LinkActionSheet({
 }) {
   const ROW = at ? MENU_ROW : SHEET_ROW;
   const isNote = link.contentType === "note";
-  const { collections, moveLinks, setFavorite, setPinned, deleteLinks, showToast } = useLibrary();
+  const { collections, moveLinks, setFavorite, setPinned, deleteLinks, markOpened, showToast } = useLibrary();
   const [moving, setMoving] = useState(false);
   const t = useT();
   const targets = collections.filter((c) => !c.isSmart && c.id !== link.collectionId);
@@ -125,7 +125,16 @@ export function LinkActionSheet({
         ) : (
           <div className="flex flex-col">
             {!isNote && (
-              <a href={link.url} target="_blank" rel="noreferrer noopener" onClick={onClose} className={ROW}>
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                onClick={() => {
+                  markOpened(link.id);
+                  onClose();
+                }}
+                className={ROW}
+              >
                 <Icon name="arrow-up-right" size={15} /> {link.contentType === "image" ? t("Open full size") : t("Open original")}
               </a>
             )}

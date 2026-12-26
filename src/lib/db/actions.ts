@@ -495,6 +495,15 @@ export async function setFavorite(id: string, favorite: boolean) {
     .where(and(eq(schema.links.id, id), eq(schema.links.userId, uid)));
 }
 
+/** The first time a link is opened; later ones change nothing. */
+export async function markOpened(id: string) {
+  const uid = await currentUserId();
+  await db
+    .update(schema.links)
+    .set({ openedAt: new Date() })
+    .where(and(eq(schema.links.id, id), eq(schema.links.userId, uid), isNull(schema.links.openedAt)));
+}
+
 export async function setNote(id: string, note: string) {
   const uid = await currentUserId();
   await db
@@ -802,10 +811,13 @@ export async function importLinks(items: ImportedLink[]): Promise<ImportLinksRes
   const known = new Set(existing.map((row) => row.url));
 
   const rows = [];
+  // By URL: `known` keeps those unique among the rows.
+  const tags = new Map<string, string[]>();
   for (const item of items) {
     const url = cleanUrl(item.url);
     if (known.has(url)) continue;
     known.add(url);
+    tags.set(url, cleanTags(item.tags));
 
     const domain = domainFromUrl(url);
     const identity = identityForDomain(domain);
@@ -823,6 +835,7 @@ export async function importLinks(items: ImportedLink[]): Promise<ImportLinksRes
       initial: identity.initial,
       source: item.source,
       importMeta: item.meta,
+      note: text(item.note, MAX_NOTE_CHARS).trim() || null,
       ...(savedAt && !Number.isNaN(savedAt.getTime()) ? { createdAt: savedAt } : {}),
     });
   }
@@ -831,6 +844,8 @@ export async function importLinks(items: ImportedLink[]): Promise<ImportLinksRes
   for (let i = 0; i < rows.length; i += INSERT_CHUNK) {
     inserted.push(...(await db.insert(schema.links).values(rows.slice(i, i + INSERT_CHUNK)).returning()));
   }
+
+  await saveTags(uid, inserted.flatMap((row) => (tags.get(row.url) ?? []).map((name) => ({ linkId: row.id, name }))));
 
   return {
     links: inserted.map((row) => ({
@@ -844,7 +859,8 @@ export async function importLinks(items: ImportedLink[]): Promise<ImportLinksRes
       initial: row.initial,
       contentType: row.contentType,
       collectionId: row.collectionId,
-      tags: [],
+      tags: tags.get(row.url) ?? [],
+      note: row.note ?? undefined,
       size: row.size,
       status: row.status,
       createdAt: row.createdAt.toISOString(),
@@ -853,6 +869,26 @@ export async function importLinks(items: ImportedLink[]): Promise<ImportLinksRes
     })),
     skipped: items.length - rows.length,
   };
+}
+
+/** Many tags on many links at once, a few statements for the lot. */
+async function saveTags(uid: string, tagged: { linkId: string; name: string }[]) {
+  const names = [...new Set(tagged.map((t) => t.name))];
+  const tagIds = new Map<string, string>();
+  for (let i = 0; i < names.length; i += INSERT_CHUNK) {
+    const rows = await db
+      .insert(schema.tags)
+      .values(names.slice(i, i + INSERT_CHUNK).map((name) => ({ userId: uid, name })))
+      .onConflictDoUpdate({ target: [schema.tags.userId, schema.tags.name], set: { name: sql`excluded.name` } })
+      .returning({ id: schema.tags.id, name: schema.tags.name });
+    for (const row of rows) tagIds.set(row.name, row.id);
+  }
+  for (let i = 0; i < tagged.length; i += INSERT_CHUNK) {
+    await db
+      .insert(schema.linkTags)
+      .values(tagged.slice(i, i + INSERT_CHUNK).map((t) => ({ linkId: t.linkId, tagId: tagIds.get(t.name)! })))
+      .onConflictDoNothing();
+  }
 }
 
 /** The most links one `uploadLibrary` call takes. */
@@ -963,6 +999,7 @@ export async function uploadLibrary(upload: { collections: UploadedCollection[];
           createdAt: row.createdAt.toISOString(),
           pinned: row.pinned,
           favorite: row.favorite,
+          openedAt: row.openedAt?.toISOString(),
         } as MergeFields)
       : rest.reduce((m, c) => mergeLinks(m, c), first);
     const live = row ? !row.deletedAt && !row.archivedAt : !first.deleted && !first.archived;
@@ -978,13 +1015,20 @@ export async function uploadLibrary(upload: { collections: UploadedCollection[];
     const picture = [first, ...rest].find((c) => c.image)?.image;
     if (first.contentType === "image" && picture && !row?.url) images.push({ id, base64: picture, created: !row });
 
-    const fields = { note: merged.note || null, createdAt: new Date(merged.createdAt), pinned: Boolean(merged.pinned), favorite: Boolean(merged.favorite) };
+    const fields = {
+      note: merged.note || null,
+      createdAt: new Date(merged.createdAt),
+      pinned: Boolean(merged.pinned),
+      favorite: Boolean(merged.favorite),
+      openedAt: merged.openedAt ? new Date(merged.openedAt) : null,
+    };
     if (row) {
       if (
         fields.note !== row.note ||
         fields.createdAt.getTime() !== row.createdAt.getTime() ||
         fields.pinned !== row.pinned ||
-        fields.favorite !== row.favorite
+        fields.favorite !== row.favorite ||
+        fields.openedAt?.getTime() !== row.openedAt?.getTime()
       ) {
         updates.push(db.update(schema.links).set({ ...fields, updatedAt: now }).where(eq(schema.links.id, id)));
       }
@@ -1024,19 +1068,7 @@ export async function uploadLibrary(upload: { collections: UploadedCollection[];
 
   if (inserts.length) await db.insert(schema.links).values(inserts);
   await Promise.all(updates);
-  const names = [...new Set(tagged.map((t) => t.name))];
-  if (names.length) {
-    const tagRows = await db
-      .insert(schema.tags)
-      .values(names.map((name) => ({ userId: uid, name })))
-      .onConflictDoUpdate({ target: [schema.tags.userId, schema.tags.name], set: { name: sql`excluded.name` } })
-      .returning({ id: schema.tags.id, name: schema.tags.name });
-    const tagIds = new Map(tagRows.map((t) => [t.name, t.id]));
-    await db
-      .insert(schema.linkTags)
-      .values(tagged.map((t) => ({ linkId: t.linkId, tagId: tagIds.get(t.name)! })))
-      .onConflictDoNothing();
-  }
+  await saveTags(uid, tagged);
   if (highlights.length) await db.insert(schema.highlights).values(highlights);
   await Promise.all([...fresh].map((id) => savePrice(id, copies.get(id)![0].product)));
   for (const { id, base64, created } of images) {
@@ -1054,6 +1086,10 @@ export async function uploadLibrary(upload: { collections: UploadedCollection[];
 }
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+const cleanTags = (v: unknown) =>
+  Array.isArray(v)
+    ? [...new Set(v.filter((t): t is string => typeof t === "string" && t.trim() !== "").map((t) => t.trim().slice(0, 100)))]
+    : [];
 const object = <T>(v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? (v as T) : undefined);
 
 /** A phone's link, typed field by field: a bad value can't fail the insert or the library that reads it later. */
@@ -1061,6 +1097,7 @@ function cleanUploadedLink(raw: unknown): UploadedLink {
   const l = object<Partial<Record<keyof UploadedLink, unknown>>>(raw) ?? {};
   if (typeof l.id !== "string" || !l.id || l.id.length > 100) throw new Error("Every uploaded link needs its id.");
   const created = new Date(text(l.createdAt, 40));
+  const opened = new Date(text(l.openedAt, 40));
   const type = schema.contentTypeEnum.enumValues.find((t) => t === l.contentType) ?? "article";
   const product = object<ProductDetails>(l.product);
   return {
@@ -1077,9 +1114,7 @@ function cleanUploadedLink(raw: unknown): UploadedLink {
     contentType: type,
     readingTimeMinutes: Number.isInteger(l.readingTimeMinutes) ? (l.readingTimeMinutes as number) : undefined,
     collectionId: text(l.collectionId, 100),
-    tags: Array.isArray(l.tags)
-      ? [...new Set(l.tags.filter((t): t is string => typeof t === "string" && t.trim() !== "").map((t) => t.trim().slice(0, 100)))]
-      : [],
+    tags: cleanTags(l.tags),
     size: CARD_SIZES.find((s) => s === l.size) ?? "M",
     status: "ready",
     createdAt: Number.isNaN(created.getTime()) ? new Date().toISOString() : created.toISOString(),
@@ -1091,6 +1126,7 @@ function cleanUploadedLink(raw: unknown): UploadedLink {
     httpStatus: Number.isInteger(l.httpStatus) ? (l.httpStatus as number) : undefined,
     archived: l.archived === true,
     deleted: l.deleted === true,
+    openedAt: Number.isNaN(opened.getTime()) ? undefined : opened.toISOString(),
     highlights: Array.isArray(l.highlights)
       ? l.highlights.flatMap((h) => {
           const quote = text(object<{ quote?: unknown }>(h)?.quote, 20_000);

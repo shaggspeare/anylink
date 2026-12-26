@@ -45,6 +45,8 @@ type LibraryContextValue = {
   setFavorite: (id: string, favorite: boolean) => void;
   setPinned: (id: string, pinned: boolean) => Promise<void>;
   setNote: (id: string, note: string) => void;
+  /** They opened it, its page here or the original. Only the first time counts. */
+  markOpened: (id: string) => void;
   addCollection: (name: string, color: string, icon?: string) => Promise<Collection>;
   saveSmartCollection: (query: string, name?: string) => Promise<Collection>;
   renameCollection: (id: string, name: string) => void;
@@ -468,6 +470,11 @@ export function LibraryProvider({
       setNote: (id, note) => {
         setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, note: note.trim() || undefined } : l)));
         api.setNote(id, note).catch(console.error);
+      },
+      markOpened: (id) => {
+        if (links.find((l) => l.id === id)?.openedAt) return;
+        setLinks((prev) => prev.map((l) => (l.id === id && !l.openedAt ? { ...l, openedAt: now() } : l)));
+        api.markOpened(id).catch(console.error);
       },
       addCollection: async (name, color, icon) => {
         const collection = orRefuse(await api.createCollection(name, color, icon));

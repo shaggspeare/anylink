@@ -107,7 +107,6 @@
   "Couldn't delete this collection.": "Diese Sammlung konnte nicht gelöscht werden.",
   "Couldn't export your library.": "Deine Mediathek konnte nicht exportiert werden.",
   "Couldn't move your saved items in. Reload to retry.": "Deine gesicherten Inhalte konnten nicht übernommen werden. Lade neu, um es erneut zu versuchen.",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "Diese Datei konnte nicht gelesen werden. Wähle den Export selbst — die ZIP-, HTML-, result.json- oder .txt-Datei aus den Schritten.",
   "Couldn't save the image.": "Das Bild konnte nicht gesichert werden.",
   "Couldn't save the note.": "Die Notiz konnte nicht gesichert werden.",
   "Couldn't save your name.": "Dein Name konnte nicht gesichert werden.",
@@ -738,5 +737,17 @@
   "Your library is on your iPhone": "Deine Mediathek ist auf deinem iPhone",
   "Too many previews for now. You can still save this one, with the title guessed from the link.": "Im Moment zu viele Vorschauen. Diesen Link kannst du trotzdem sichern — mit dem aus dem Link geratenen Titel.",
   "Everything you save, kept on your iPhone": "Alles, was du sicherst, auf deinem iPhone",
-  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink ist kostenlos auf deinem iPhone. Pro bringt das Web dazu, hält beides synchron und liest jede Seite genauer."
+  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink ist kostenlos auf deinem iPhone. Pro bringt das Web dazu, hält beides synchron und liest jede Seite genauer.",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "Diese Datei konnte nicht gelesen werden. Wähle den Export selbst — die ZIP-, HTML-, CSV-, result.json- oder .txt-Datei aus den Schritten.",
+  "Five saves": "Fünf Links",
+  "Five saves to come back to": "Fünf Links zum Wiederentdecken",
+  "Open one, archive one, or leave it for later": "Öffnen, archivieren oder für später lassen",
+  "Hide for a week": "Eine Woche ausblenden",
+  "Start": "Starten",
+  "That's all for now": "Das war’s fürs Erste",
+  "Anything you left for later will come round again.": "Was du für später gelassen hast, taucht wieder auf.",
+  "Folders, tags and notes": "Ordner, Tags und Notizen",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop: Öffne app.raindrop.io → Settings → Backups → Create new und lade die CSV-Datei herunter.",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket: die ZIP- oder CSV-Datei, die du vor der Einstellung exportiert hast.",
+  "Folders help build your collections. Tags and notes stay on their links.": "Ordner helfen beim Aufbau deiner Sammlungen. Tags und Notizen bleiben bei ihren Links."
 }

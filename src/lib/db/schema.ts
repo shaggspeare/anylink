@@ -134,7 +134,7 @@ export const links = pgTable(
     clientId: text("client_id"),
     // Saved without the AI step (a free crawl, or an upload): enrichLink adds the summary and tags when Pro opens it.
     aiPending: boolean("ai_pending").notNull().default(false),
-    // Where the link came in from: 'manual' | 'chrome' | 'safari' | 'telegram' | 'whatsapp' | 'text'. Text, not an enum,
+    // Where the link came in from: 'manual' | 'chrome' | 'safari' | 'telegram' | 'whatsapp' | 'text' | 'readlater'. Text, not an enum,
     // so the next import source is a parser and nothing else.
     source: text("source").notNull().default("manual"),
     // Whatever the export file said about it — bookmark folder path, Telegram message
@@ -147,6 +147,8 @@ export const links = pgTable(
     httpStatus: integer("http_status"),
     checkedAt: timestamp("checked_at", { withTimezone: true }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
+    // First opened, on either client: "Five saves" offers links without it. Null for links opened before it was kept.
+    openedAt: timestamp("opened_at", { withTimezone: true }),
     // Trash. Rows stay put until purged so a mis-click is recoverable.
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

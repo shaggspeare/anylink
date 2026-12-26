@@ -20,13 +20,29 @@ public enum ImportParsers {
     // MARK: - Bookmarks (Netscape HTML: Chrome, Safari, Firefox, Arc)
 
     private static let token = try! NSRegularExpression(
-        pattern: #"<h3[^>]*>([\s\S]*?)</h3>|<a\s([^>]*)>([\s\S]*?)</a>|</dl>"#, options: [.caseInsensitive])
+        pattern: #"<h3[^>]*>([\s\S]*?)</h3>|<a\s([^>]*)>([\s\S]*?)</a>(?:\s*(?:</dt>\s*)?<dd>([^<]*))?|</dl>"#, options: [.caseInsensitive])
     private static let href = try! NSRegularExpression(pattern: #"\bhref\s*=\s*["']([^"']*)["']"#, options: [.caseInsensitive])
-    private static let addDate = try! NSRegularExpression(pattern: #"\badd_date\s*=\s*["'](\d+)["']"#, options: [.caseInsensitive])
+    private static let addDate = try! NSRegularExpression(pattern: #"\b(?:add_date|time_added)\s*=\s*["'](\d+)["']"#, options: [.caseInsensitive])
+    private static let tagList = try! NSRegularExpression(pattern: #"\btags\s*=\s*"([^"]*)""#, options: [.caseInsensitive])
     private static let tags = try! NSRegularExpression(pattern: "<[^>]*>")
     private static let entity = try! NSRegularExpression(pattern: "&(#x?[0-9a-f]+|[a-z]+);", options: [.caseInsensitive])
 
-    /// `<H3>` opens a folder, `</DL>` closes one, so a stack over those gives each link its folder trail.
+    /// An export's date, in Unix seconds or ISO 8601.
+    private static func isoDate(_ value: String?) -> String? {
+        guard let value else { return nil }
+        if let seconds = Double(value) { return Date(timeIntervalSince1970: seconds).formatted(isoMillis) }
+        return ((try? isoMillis.parse(value)) ?? (try? Date(value, strategy: .iso8601)))?.formatted(isoMillis)
+    }
+
+    private static func splitTags(_ value: String?, _ separator: Character = ",") -> [String]? {
+        var out: [String] = []
+        for tag in (value ?? "").split(separator: separator).map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+        where !tag.isEmpty && !out.contains(tag) { out.append(tag) }
+        return out.isEmpty ? nil : out
+    }
+
+    /// `<H3>` opens a folder, `</DL>` closes one, so a stack over those gives each link its folder trail. `<DD>` under a
+    /// link is its note.
     public static func bookmarks(_ html: String, source: String = "chrome") -> [ImportItem] {
         let ns = html as NSString
         var folders: [String] = []
@@ -47,15 +63,81 @@ public enum ImportParsers {
             guard isHTTP(url), !seen.contains(url) else { continue }
             seen.insert(url)
             let label = text(ns.substring(with: m.range(at: 3)))
-            let saved = first(addDate, in: attrs).flatMap(Double.init).map {
-                Date(timeIntervalSince1970: $0).formatted(isoMillis)
-            }
+            let note = m.range(at: 4).location == NSNotFound ? "" : text(ns.substring(with: m.range(at: 4)))
             let trail = folders.filter { !$0.isEmpty }.joined(separator: " / ")
             out.append(ImportItem(
                 url: url,
                 title: label.isEmpty ? titleFromURL(url) : label,
                 source: source,
-                meta: ImportMeta(folder: trail.isEmpty ? nil : trail, savedAt: saved)
+                meta: ImportMeta(folder: trail.isEmpty ? nil : trail, savedAt: isoDate(first(addDate, in: attrs))),
+                tags: splitTags(first(tagList, in: attrs).map(decode)),
+                note: note.isEmpty ? nil : note
+            ))
+            if out.count >= maxLinks { break }
+        }
+        return out
+    }
+
+    // MARK: - CSV (Raindrop, Pocket)
+
+    /// RFC 4180 rows: quoted cells may hold commas, line breaks and doubled quotes.
+    private static func csvRows(_ csv: String) -> [[String]] {
+        var rows: [[String]] = []
+        var row: [String] = []
+        var cell = ""
+        var quoted = false
+        var closing = false   // a quote inside a quoted cell: its end, unless another follows
+        for c in csv {
+            if closing {
+                closing = false
+                if c == "\"" { cell.append(c); continue }
+                quoted = false
+            }
+            if quoted {
+                if c == "\"" { closing = true } else { cell.append(c) }
+            } else if c == "\"" {
+                quoted = true
+            } else if c == "," {
+                row.append(cell)
+                cell = ""
+            } else if c.isNewline {
+                rows.append(row + [cell])
+                row = []
+                cell = ""
+            } else {
+                cell.append(c)
+            }
+        }
+        if !cell.isEmpty || !row.isEmpty { rows.append(row + [cell]) }
+        return rows
+    }
+
+    /// A read-later app's CSV: a `url` column beside a folder, tags or the date it was added. That covers Raindrop
+    /// (title, note, url, folder, tags, created) and Pocket (title, url, time_added, tags). A password manager's export
+    /// has URLs too, and Safari's zip holds one, so a file with a password column reads as empty.
+    public static func csv(_ csv: String) -> [ImportItem] {
+        let rows = csvRows(csv.hasPrefix("\u{FEFF}") ? String(csv.dropFirst()) : csv)
+        let columns = (rows.first ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+        guard columns.contains("url"), columns.contains(where: { ["folder", "tags", "time_added"].contains($0) }),
+              !columns.contains(where: { $0.contains("password") }) else { return [] }
+
+        let pocket = columns.contains("time_added")
+        var seen = Set<String>()
+        var out: [ImportItem] = []
+        for row in rows.dropFirst() {
+            func cell(_ name: String) -> String? {
+                guard let i = columns.firstIndex(of: name), i < row.count else { return nil }
+                return row[i].trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+            }
+            guard let url = cell("url"), isHTTP(url), seen.insert(url).inserted else { continue }
+            // Pocket puts the URL there when it never read the page.
+            let title = cell("title").flatMap { $0 == url ? nil : $0 }
+            // Raindrop's name for no folder, and ours for the inbox.
+            let folder = cell("folder").flatMap { $0 == "Unsorted" ? nil : $0 }
+            out.append(ImportItem(
+                url: url, title: title ?? titleFromURL(url), source: "readlater",
+                meta: ImportMeta(folder: folder, savedAt: isoDate(cell("time_added") ?? cell("created"))),
+                tags: splitTags(cell("tags"), pocket ? "|" : ","), note: cell("note")
             ))
             if out.count >= maxLinks { break }
         }
@@ -255,14 +337,14 @@ public enum ImportParsers {
     // MARK: - Dispatch and merge
 
     /// By what the file is: a zip is opened and every export-shaped file inside read, named "<zip>/<entry>" so
-    /// "Safari Export 2026-01-13.zip/Bookmarks.html" reads as Safari. `.json` is Telegram, `.txt` WhatsApp when it looks
+    /// "Safari Export 2026-01-13.zip/Bookmarks.html" reads as Safari. `.json` is Telegram, `.csv` Raindrop or Pocket, `.txt` WhatsApp when it looks
     /// like a chat and plain text otherwise, anything else bookmark HTML. Throws `.unreadable` or `.empty`.
     public static func parse(fileName: String, data: Data) throws -> [ImportItem] {
         if isZip(data) {
-            // Safari's zip also holds History.json, passwords and cards — only bookmarks are read.
+            // Safari's zip also holds History.json, passwords and cards — only bookmarks are read (`csv` refuses passwords).
             let entries = try unzip(data) {
                 $0.range(of: #"(^|/)(__MACOSX/|\._)"#, options: .regularExpression) == nil
-                    && $0.range(of: #"\.(html?|txt)$|result\.json$"#, options: [.regularExpression, .caseInsensitive]) != nil
+                    && $0.range(of: #"\.(html?|txt|csv)$|result\.json$"#, options: [.regularExpression, .caseInsensitive]) != nil
             }
             guard !entries.isEmpty else { throw Failure.unreadable }
             let items = merge(entries.map { (try? parse(fileName: fileName + "/" + $0.name, data: $0.data)) ?? [] })
@@ -273,6 +355,9 @@ public enum ImportParsers {
         let items: [ImportItem]
         if lower.hasSuffix(".json") {
             items = try telegram(data)
+        } else if lower.hasSuffix(".csv") {
+            guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else { throw Failure.unreadable }
+            items = csv(text)
         } else if lower.hasSuffix(".txt") {
             guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else { throw Failure.unreadable }
             items = lower.contains("whatsapp") || lower.hasSuffix("_chat.txt") || looksLikeWhatsApp(text) ? whatsApp(text) : plainText(text)
@@ -281,6 +366,7 @@ public enum ImportParsers {
                   html.range(of: "<a", options: .caseInsensitive) != nil || html.range(of: "<dl", options: .caseInsensitive) != nil
             else { throw Failure.unreadable }
             let source = lower.contains("safari") ? "safari"
+                : html.range(of: "<title>[^<]*(raindrop|pocket)", options: [.regularExpression, .caseInsensitive]) != nil ? "readlater"
                 : lower.range(of: "telegram|messages", options: .regularExpression) != nil ? "telegram" : "chrome"
             items = bookmarks(html, source: source)
         }

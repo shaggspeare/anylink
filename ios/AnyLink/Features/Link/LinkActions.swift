@@ -26,7 +26,10 @@ private struct LinkActions: ViewModifier {
             }
         }
         .accessibilityAction(named: link.isNote ? "Open" : "Open original") {
-            if link.isNote { router.open(.link(link.id)) } else { router.openOriginal = URL(string: link.url) }
+            if link.isNote { router.open(.link(link.id)) } else {
+                store.markOpened(link.id)
+                router.openOriginal = URL(string: link.url)
+            }
         }
         .accessibilityAction(named: link.favorite == true ? "Unfavorite" : "Favorite") { store.setFavorite(link.id, link.favorite != true) }
         .accessibilityAction(named: link.pinned == true ? "Unpin" : "Pin to top") { store.setPinned(link.id, link.pinned != true) }
@@ -51,7 +54,10 @@ struct LinkMenuItems: View {
             if link.isNote {
                 ShareLink(item: link.excerpt) { Label("Share…", systemImage: "square.and.arrow.up") }
             } else {
-                Button(link.isImage ? "Open Full Size" : "Open Original", systemImage: "arrow.up.right") { router.openOriginal = url }
+                Button(link.isImage ? "Open Full Size" : "Open Original", systemImage: "arrow.up.right") {
+                    store.markOpened(link.id)
+                    router.openOriginal = url
+                }
                 if let url = link.isImage ? LocalImages.existing(for: link) ?? url : url {
                     ShareLink(item: url) { Label("Share…", systemImage: "square.and.arrow.up") }
                 }

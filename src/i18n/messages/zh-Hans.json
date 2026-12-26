@@ -104,7 +104,6 @@
   "Couldn't delete this collection.": "无法删除此收藏集。",
   "Couldn't export your library.": "无法导出你的资料库。",
   "Couldn't move your saved items in. Reload to retry.": "无法移入你保存的项目。请重新载入以重试。",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "无法读取该文件。请选择导出文件本身——按步骤生成的 zip、HTML、result.json 或 .txt。",
   "Couldn't save the image.": "无法保存图片。",
   "Couldn't save the note.": "无法保存笔记。",
   "Couldn't save your name.": "无法保存你的名字。",
@@ -669,5 +668,17 @@
   "Your library is on your iPhone": "你的资料库在你的 iPhone 上",
   "Too many previews for now. You can still save this one, with the title guessed from the link.": "目前预览次数过多。你仍然可以用根据链接猜测的标题保存这一个。",
   "Everything you save, kept on your iPhone": "你保存的一切，都存放在 iPhone 上",
-  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink 在 iPhone 上免费。Pro 增加网页版，让两者保持同步，并更仔细地读取每个页面。"
+  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink 在 iPhone 上免费。Pro 增加网页版，让两者保持同步，并更仔细地读取每个页面。",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "无法读取该文件。请选择导出文件本身——按步骤生成的 zip、HTML、CSV、result.json 或 .txt。",
+  "Five saves": "五个收藏",
+  "Five saves to come back to": "五个值得回头看的收藏",
+  "Open one, archive one, or leave it for later": "打开、归档，或留到以后",
+  "Hide for a week": "隐藏一周",
+  "Start": "开始",
+  "That's all for now": "暂时就这些",
+  "Anything you left for later will come round again.": "留到以后的内容会再次出现。",
+  "Folders, tags and notes": "文件夹、标签和笔记",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop：打开 app.raindrop.io → Settings → Backups → Create new，然后下载 CSV。",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket：在其关闭前导出的 zip 或 CSV。",
+  "Folders help build your collections. Tags and notes stay on their links.": "文件夹有助于建立你的合集。标签和笔记会保留在各自的链接上。"
 }

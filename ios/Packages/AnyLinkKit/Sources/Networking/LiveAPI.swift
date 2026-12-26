@@ -179,6 +179,7 @@ public struct LiveAPI: AnyLinkAPI {
         if let f = patch.favorite { _ = try await action("setFavorite", [id, f]) }
         if let s = patch.size { _ = try await action("setLinkSize", [id, s.rawValue]) }
         if let c = patch.collectionId { _ = try await action("moveLinks", [[id], c]) }
+        if patch.opened { _ = try await action("markOpened", [id]) }
     }
 
     public func bulk(_ a: BulkAction, ids: [LinkItem.ID]) async throws {

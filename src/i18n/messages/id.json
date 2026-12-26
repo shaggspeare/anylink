@@ -104,7 +104,6 @@
   "Couldn't delete this collection.": "Tidak dapat menghapus koleksi ini.",
   "Couldn't export your library.": "Tidak dapat mengekspor perpustakaanmu.",
   "Couldn't move your saved items in. Reload to retry.": "Tidak dapat memindahkan item tersimpanmu. Muat ulang untuk mencoba lagi.",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "Tidak dapat membaca file itu. Pilih file ekspornya langsung — zip, HTML, result.json, atau .txt yang dihasilkan dari langkah-langkahnya.",
   "Couldn't save the image.": "Tidak dapat menyimpan gambar.",
   "Couldn't save the note.": "Tidak dapat menyimpan catatan.",
   "Couldn't save your name.": "Tidak dapat menyimpan namamu.",
@@ -669,5 +668,17 @@
   "Your library is on your iPhone": "Perpustakaanmu ada di iPhone-mu",
   "Too many previews for now. You can still save this one, with the title guessed from the link.": "Terlalu banyak pratinjau untuk saat ini. Kamu tetap bisa menyimpan yang ini, dengan judul yang ditebak dari link.",
   "Everything you save, kept on your iPhone": "Semua yang kamu simpan, ada di iPhone-mu",
-  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink gratis di iPhone-mu. Pro menambahkan web, menjaga keduanya tetap tersinkron, dan membaca setiap halaman lebih cermat."
+  "AnyLink is free on your iPhone. Pro adds the web, keeps both in sync, and reads every page more closely.": "AnyLink gratis di iPhone-mu. Pro menambahkan web, menjaga keduanya tetap tersinkron, dan membaca setiap halaman lebih cermat.",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "Tidak dapat membaca file itu. Pilih file ekspornya langsung — zip, HTML, CSV, result.json, atau .txt yang dihasilkan dari langkah-langkahnya.",
+  "Five saves": "Lima simpanan",
+  "Five saves to come back to": "Lima simpanan untuk dibuka lagi",
+  "Open one, archive one, or leave it for later": "Buka, arsipkan, atau simpan untuk nanti",
+  "Hide for a week": "Sembunyikan selama seminggu",
+  "Start": "Mulai",
+  "That's all for now": "Cukup untuk saat ini",
+  "Anything you left for later will come round again.": "Yang Anda simpan untuk nanti akan muncul lagi.",
+  "Folders, tags and notes": "Folder, tag, dan catatan",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop: buka app.raindrop.io → Settings → Backups → Create new, lalu unduh CSV-nya.",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket: zip atau CSV yang Anda ekspor sebelum layanannya ditutup.",
+  "Folders help build your collections. Tags and notes stay on their links.": "Folder membantu menyusun koleksi Anda. Tag dan catatan tetap ada di tautannya."
 }

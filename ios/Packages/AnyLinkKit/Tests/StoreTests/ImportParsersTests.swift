@@ -195,7 +195,7 @@ import Networking
         m.load(Data("<DL></DL>".utf8), named: "x.html", as: .bookmarks)
         #expect(m.fileErrors[.bookmarks] == "No links in that file. Check it's the export the steps above make.")
         m.load(Data("PK\u{3}".utf8), named: "x.json", as: .telegram)
-        #expect(m.fileErrors[.telegram] == "Couldn't read that file. Pick the export itself — the zip, HTML, result.json or .txt the steps make.")
+        #expect(m.fileErrors[.telegram] == "Couldn't read that file. Pick the export itself — the zip, HTML, CSV, result.json or .txt the steps make.")
         m.loadText("no links here")
         #expect(m.fileErrors[.text] != nil && m.files[.text] == nil)
         m.loadText("https://example.com/pasted-thing")
@@ -259,5 +259,52 @@ import Networking
         let elapsed = ContinuousClock.now - start
         #expect(checked == 1284)
         #expect(elapsed < .seconds(5))   // spec: ~3 s
+    }
+
+    static let raindrop = "id,title,note,excerpt,url,folder,tags,created,cover,highlights,favorite\r\n"
+        + "1,\"Borrow checker, explained\",\"Read \"\"twice\"\"\nbefore Monday\",,https://example.com/borrow,Dev / Rust,\"rust, memory\",2024-01-05T10:20:30.000Z,,,false\r\n"
+        + "2,Loose one,,,https://example.com/loose,Unsorted,,2024-01-06T00:00:00.000Z,,,false\r\n"
+        + "3,Again,,,https://example.com/loose,Unsorted,,,,,false\r\n"
+
+    @Test func raindropCSVKeepsFolderTagsNoteAndDate() {
+        #expect(ImportParsers.csv(Self.raindrop) == [
+            ImportItem(url: "https://example.com/borrow", title: "Borrow checker, explained", source: "readlater",
+                       meta: ImportMeta(folder: "Dev / Rust", savedAt: "2024-01-05T10:20:30.000Z"),
+                       tags: ["rust", "memory"], note: "Read \"twice\"\nbefore Monday"),
+            ImportItem(url: "https://example.com/loose", title: "Loose one", source: "readlater",
+                       meta: ImportMeta(savedAt: "2024-01-06T00:00:00.000Z")),
+        ])
+    }
+
+    @Test func pocketCSVSplitsTagsOnPipes() throws {
+        let csv = "title,url,time_added,tags,status\nhttps://example.com/some-post,https://example.com/some-post,1700000000,food|slow, later,unread"
+        let link = try #require(try ImportParsers.parse(fileName: "part_000000.csv", data: Data(csv.utf8)).first)
+        #expect(link.title == "Some post")
+        #expect(link.meta.savedAt == "2023-11-14T22:13:20.000Z")
+        #expect(link.tags == ["food", "slow"])
+    }
+
+    @Test func passwordExportsAreNeverRead() {
+        #expect(ImportParsers.csv("Title,URL,Username,Password,Notes,Tags\nBank,https://bank.example,me,hunter2,,x").isEmpty)
+        #expect(ImportParsers.csv("name,url\nA,https://example.com").isEmpty)
+        #expect(ImportParsers.csv("").isEmpty)
+    }
+
+    @Test func bookmarkTagsNoteAndPocketDate() throws {
+        let html = """
+        <title>Raindrop.io Bookmarks</title><DL><p>
+        <DT><A HREF="https://example.com/a" ADD_DATE="1700000000" TAGS="r&amp;d,to read">A</A>
+        <DD>Ask Ann about this
+        <DT><A HREF="https://example.com/b" time_added="1700000000" tags="">B</A>
+        </DL>
+        """
+        let links = try ImportParsers.parse(fileName: "export.html", data: Data(html.utf8))
+        #expect(links.map(\.source) == ["readlater", "readlater"])
+        #expect(links.map(\.tags) == [["r&d", "to read"], nil])
+        #expect(links.map(\.note) == ["Ask Ann about this", nil])
+        #expect(links.map(\.meta.savedAt) == ["2023-11-14T22:13:20.000Z", "2023-11-14T22:13:20.000Z"])
+
+        let saved = LibraryRules.imported(links, existing: [], inbox: "unsorted")
+        #expect(saved[0].tags == ["r&d", "to read"] && saved[0].note == "Ask Ann about this")
     }
 }

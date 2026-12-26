@@ -227,6 +227,7 @@ public actor MockAPI: AnyLinkAPI {
         if let f = patch.favorite { links[i].favorite = f }
         if let s = patch.size { links[i].size = s }
         if let c = patch.collectionId { links[i].collectionId = c }
+        if patch.opened, links[i].openedAt == nil { links[i].openedAt = Date().formatted(.iso8601) }
     }
 
     public func bulk(_ action: BulkAction, ids: [LinkItem.ID]) async throws {
