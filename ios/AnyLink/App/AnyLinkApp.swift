@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import DesignSystem
 import Store
 
@@ -27,6 +28,9 @@ struct AnyLinkApp: App {
         _env = State(initialValue: .make(LibraryMode(signedIn: defaults.bool(forKey: "signedIn"), plan: defaults.string(forKey: "plan"))))
         _pro = State(initialValue: .app())
         AppTips.configure()
+        UNUserNotificationCenter.current().delegate = NotificationTaps.shared
+        // Again at each launch, in case the app's language changed.
+        if defaults.bool(forKey: FiveReminder.onKey) { FiveReminder.schedule() }
     }
 
     var body: some Scene {

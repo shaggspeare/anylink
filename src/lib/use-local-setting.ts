@@ -2,6 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
+/** When the library's "Five saves" card was last finished or closed, in Unix milliseconds. */
+export const FIVE_HIDDEN_KEY = "anylink:five-hidden";
+
 const listeners = new Set<() => void>();
 
 /** A preference kept in localStorage, shared live by every component that reads it.

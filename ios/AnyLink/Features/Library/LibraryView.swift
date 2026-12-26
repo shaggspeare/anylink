@@ -67,6 +67,7 @@ struct LibraryView: View {
         if scope == .all && unsorted > 0 && !router.isSelecting {
             UnsortedBanner(count: unsorted, framed: layout == .tiles) { router.open(.triage) }   // no tip: the banner already says what Sort does
         }
+        if scope == .all && !router.isSelecting { FiveBanner(framed: layout == .tiles) }
     }
 
     // MARK: - Tiles

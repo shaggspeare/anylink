@@ -449,6 +449,11 @@ struct ImportSource: Identifiable {
                      subtitle: String(localized: "Notes, an email, a list — every link gets picked out"),
                      steps: [String(localized: "Copy the text in Notes, Mail or anywhere else"), String(localized: "Tap Paste below")],
                      note: String(localized: "Only links starting with http or www are picked out. The line each one is on is kept as context."), onPhone: true),
+        ImportSource(source: .readLater, icon: "tray.and.arrow.down", name: "Raindrop, Pocket", blurb: String(localized: "Folders, tags and notes"),
+                     subtitle: String(localized: "The CSV or HTML either one exports"),
+                     steps: [String(localized: "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV"),
+                             String(localized: "Pocket: the zip or CSV you exported before it closed"), String(localized: "Choose that file below")],
+                     note: String(localized: "Folders help build your collections. Tags and notes stay on their links."), onPhone: true),
         ImportSource(source: .bookmarks, icon: "book", name: "Chrome, Firefox, Edge", blurb: String(localized: "HTML bookmarks file"),
                      subtitle: String(localized: "Any browser's HTML bookmarks export"),
                      steps: [String(localized: "Open the bookmark manager"), String(localized: "Export bookmarks → HTML file"), String(localized: "AirDrop it to this iPhone, or save it to iCloud Drive")],
@@ -530,7 +535,7 @@ private struct SourceSheet: View {
             }
             .padding(.horizontal, 24).padding(.bottom, 8)
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.html, .json, .zip, .plainText], allowsMultipleSelection: true) { result in
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.html, .json, .zip, .plainText, .commaSeparatedText], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
             for url in urls {
                 let scoped = url.startAccessingSecurityScopedResource()

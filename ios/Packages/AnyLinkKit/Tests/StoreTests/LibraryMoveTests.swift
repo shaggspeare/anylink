@@ -42,12 +42,12 @@ import Fixtures
 
     @Test func mergeIsTheServersRule() {
         var web = link("web", url: "https://e.com", second: 50, tags: ["x", "y"])
-        web.note = "web"; web.favorite = true; web.highlights = [Highlight(id: "1", quote: "one")]
+        web.note = "web"; web.favorite = true; web.openedAt = "2026-02-02T00:00:00Z"; web.highlights = [Highlight(id: "1", quote: "one")]
         var phone = link("phone", url: "https://e.com", second: 10, tags: ["y", "z"])
         phone.note = "phone"; phone.pinned = true; phone.highlights = [Highlight(id: "2", quote: "one"), Highlight(id: "3", quote: "two")]
         let m = LibraryRules.merge(web, phone)
         #expect(m.id == "web" && m.tags == ["x", "y", "z"] && m.highlights?.map(\.quote) == ["one", "two"])
-        #expect(m.note == "web\n\nphone" && m.createdAt == phone.createdAt && m.pinned == true && m.favorite == true)
+        #expect(m.note == "web\n\nphone" && m.createdAt == phone.createdAt && m.pinned == true && m.favorite == true && m.openedAt == web.openedAt)
         #expect(LibraryRules.merge(m, phone) == m, "merging again changes nothing")
     }
 

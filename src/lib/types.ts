@@ -84,7 +84,7 @@ export type LinkItem = {
   position?: number;
   status: LinkStatus;
   createdAt: string;
-  /** 'manual' | 'chrome' | 'safari' | 'telegram' | 'whatsapp' | 'text' — where the link entered the library. */
+  /** 'manual' | 'chrome' | 'safari' | 'telegram' | 'whatsapp' | 'text' | 'readlater' — where the link entered the library. */
   source?: string;
   /** What the export file knew: bookmark folder, Telegram message text, saved date. */
   importMeta?: ImportMeta;
@@ -96,6 +96,8 @@ export type LinkItem = {
   httpStatus?: number;
   archived?: boolean;
   deleted?: boolean;
+  /** When it was first opened, here or on the iPhone. Links opened before this was kept have none. */
+  openedAt?: string;
   highlights?: Highlight[];
   product?: ProductDetails;
   templateData?: TemplateData;

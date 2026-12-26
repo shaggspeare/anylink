@@ -104,7 +104,6 @@
   "Couldn't delete this collection.": "このコレクションを削除できませんでした。",
   "Couldn't export your library.": "ライブラリを書き出せませんでした。",
   "Couldn't move your saved items in. Reload to retry.": "保存した項目を移動できませんでした。再読み込みしてやり直してください。",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "そのファイルを読み込めませんでした。手順で作成される書き出しファイル（zip、HTML、result.json、.txt）そのものを選択してください。",
   "Couldn't save the image.": "画像を保存できませんでした。",
   "Couldn't save the note.": "メモを保存できませんでした。",
   "Couldn't save your name.": "名前を保存できませんでした。",
@@ -673,5 +672,17 @@
   "Blog": "ブログ",
   "Keep reading": "続けて読む",
   "Guides to saving links, finding them again and moving them between apps.": "リンクを保存し、あとで見つけ、アプリ間で移すためのガイド。",
-  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "App Storeではまだ公開されていません。バージョン1.0はAppleの審査待ちです。"
+  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "App Storeではまだ公開されていません。バージョン1.0はAppleの審査待ちです。",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "そのファイルを読み込めませんでした。手順で作成される書き出しファイル（zip、HTML、CSV、result.json、.txt）そのものを選択してください。",
+  "Five saves": "5 つの保存",
+  "Five saves to come back to": "もう一度見たい 5 つの保存",
+  "Open one, archive one, or leave it for later": "開く、アーカイブする、またはあとに回す",
+  "Hide for a week": "1 週間非表示",
+  "Start": "始める",
+  "That's all for now": "今回はここまで",
+  "Anything you left for later will come round again.": "あとに回したものは、また表示されます。",
+  "Folders, tags and notes": "フォルダ、タグ、メモ",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop：app.raindrop.io → Settings → Backups → Create new を開き、CSV をダウンロードします。",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket：サービス終了前に書き出した zip または CSV。",
+  "Folders help build your collections. Tags and notes stay on their links.": "フォルダはコレクション作りに使われます。タグとメモは各リンクに残ります。"
 }

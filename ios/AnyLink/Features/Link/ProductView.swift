@@ -31,7 +31,10 @@ struct LinkDetailView: View {
         // last card, no frame of its GIF.
         .id(id)
         // Saved without its AI step: on Pro, the summary and tags arrive now.
-        .task(id: id) { await store.enrichIfPending(id) }
+        .task(id: id) {
+            store.markOpened(id)
+            await store.enrichIfPending(id)
+        }
     }
 }
 

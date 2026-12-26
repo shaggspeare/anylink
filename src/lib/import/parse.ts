@@ -10,8 +10,8 @@ import { isZip, unzip } from "./unzip.ts";
  * recover from it differently, a token scan doesn't have to. */
 
 /** "chrome" is any browser's bookmark HTML; Safari's gets its own name because it comes
- * from the phone, not a computer. */
-export type ImportSource = "chrome" | "safari" | "telegram" | "whatsapp" | "text";
+ * from the phone, not a computer. "readlater" is Raindrop's or Pocket's export. */
+export type ImportSource = "chrome" | "safari" | "telegram" | "whatsapp" | "text" | "readlater";
 
 export type ImportedLink = {
   url: string;
@@ -27,6 +27,9 @@ export type ImportedLink = {
     /** The message (Telegram, WhatsApp) or line of text the link was in, minus the URL. */
     context?: string;
   };
+  /** The user's own tags and note, where the export has them. They land on the link itself. */
+  tags?: string[];
+  note?: string;
 };
 
 /** One import can't be allowed to run the browser out of memory on a pathological
@@ -67,11 +70,25 @@ function text(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
 }
 
-// A folder heading, a link, or the close of a folder's list — the only three tokens
-// that move the parser. Everything else in the file is ignorable chrome.
-const BOOKMARK_TOKEN = /<h3[^>]*>([\s\S]*?)<\/h3>|<a\s([^>]*)>([\s\S]*?)<\/a>|<\/dl>/gi;
+/** An export's date, in Unix seconds or ISO 8601. */
+function isoDate(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const date = new Date(/^\d+$/.test(value) ? Number(value) * 1000 : value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+function splitTags(value: string | undefined, separator = ","): string[] | undefined {
+  const tags = [...new Set((value ?? "").split(separator).map((t) => t.trim()).filter(Boolean))];
+  return tags.length ? tags : undefined;
+}
+
+// A folder heading, a link (with the note under it), or the close of a folder's list — the
+// only three tokens that move the parser. Everything else in the file is ignorable chrome.
+const BOOKMARK_TOKEN =
+  /<h3[^>]*>([\s\S]*?)<\/h3>|<a\s([^>]*)>([\s\S]*?)<\/a>(?:\s*(?:<\/dt>\s*)?<dd>([^<]*))?|<\/dl>/gi;
 const HREF = /\bhref\s*=\s*["']([^"']*)["']/i;
-const ADD_DATE = /\badd_date\s*=\s*["'](\d+)["']/i;
+const ADD_DATE = /\b(?:add_date|time_added)\s*=\s*["'](\d+)["']/i;
+const TAGS = /\btags\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
 
 /** Netscape bookmark HTML — what Chrome, Firefox, Safari and Edge all export.
  * `<H3>` opens a folder, `</DL>` closes one, so a stack over those two gives each
@@ -83,7 +100,7 @@ export function parseBookmarks(html: string, source: ImportSource = "chrome"): I
   const links: ImportedLink[] = [];
 
   for (const match of html.matchAll(BOOKMARK_TOKEN)) {
-    const [token, heading, attrs, label] = match;
+    const [token, heading, attrs, label, note] = match;
 
     if (heading !== undefined) {
       folders.push(text(heading));
@@ -99,7 +116,7 @@ export function parseBookmarks(html: string, source: ImportSource = "chrome"): I
     if (!isHttpUrl(url) || seen.has(url)) continue;
     seen.add(url);
 
-    const addDate = attrs.match(ADD_DATE)?.[1];
+    const tags = attrs.match(TAGS);
     links.push({
       url,
       title: text(label) || titleFromUrl(url),
@@ -108,12 +125,79 @@ export function parseBookmarks(html: string, source: ImportSource = "chrome"): I
         // An unnamed folder still has to occupy the stack so its `</DL>` pops the
         // right level — it just contributes nothing to the trail.
         folder: folders.filter(Boolean).join(" / ") || undefined,
-        savedAt: addDate ? new Date(Number(addDate) * 1000).toISOString() : undefined,
+        savedAt: isoDate(attrs.match(ADD_DATE)?.[1]),
       },
+      tags: splitTags(decodeEntities(tags?.[1] ?? tags?.[2] ?? "")),
+      note: text(note ?? "") || undefined,
     });
     if (links.length >= MAX_LINKS) break;
   }
 
+  return links;
+}
+
+// ——— CSV: Raindrop and Pocket
+
+/** RFC 4180 rows: quoted cells may hold commas, line breaks and doubled quotes. */
+function csvRows(csv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < csv.length; i++) {
+    const c = csv[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (csv[i + 1] === '"') cell += csv[++i];
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n") {
+      rows.push([...row, cell]);
+      row = [];
+      cell = "";
+    } else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) rows.push([...row, cell]);
+  return rows;
+}
+
+/** A read-later app's CSV: a `url` column beside a folder, tags or the date it was added. That covers Raindrop
+ * (title, note, url, folder, tags, created) and Pocket (title, url, time_added, tags). A password manager's export
+ * has URLs too, and Safari's zip holds one, so a file with a password column reads as empty. */
+export function parseCsv(csv: string): ImportedLink[] {
+  const [header = [], ...rows] = csvRows(csv);
+  const columns = header.map((name) => name.trim().toLowerCase());
+  const known = ["folder", "tags", "time_added"].some((name) => columns.includes(name));
+  if (!columns.includes("url") || !known || columns.some((name) => name.includes("password"))) return [];
+
+  const pocket = columns.includes("time_added");
+  const seen = new Set<string>();
+  const links: ImportedLink[] = [];
+  for (const row of rows) {
+    const cell = (name: string) => row[columns.indexOf(name)]?.trim() || undefined;
+    const url = cell("url") ?? "";
+    if (!isHttpUrl(url) || seen.has(url)) continue;
+    seen.add(url);
+    const title = cell("title");
+    const folder = cell("folder");
+    links.push({
+      url,
+      // Pocket puts the URL there when it never read the page.
+      title: title && title !== url ? title : titleFromUrl(url),
+      source: "readlater",
+      meta: {
+        // Raindrop's name for no folder, and ours for the inbox.
+        folder: folder === "Unsorted" ? undefined : folder,
+        savedAt: isoDate(cell("time_added") ?? cell("created")),
+      },
+      tags: splitTags(cell("tags"), pocket ? "|" : ","),
+      note: cell("note"),
+    });
+    if (links.length >= MAX_LINKS) break;
+  }
   return links;
 }
 
@@ -292,24 +376,31 @@ export function parseWhatsApp(text: string): ImportedLink[] {
  * "<zip>/<entry>", so "Safari Export 2026-01-13.zip/Bookmarks.html" reads as Safari. */
 export function parseImportFile(fileName: string, contents: string): ImportedLink[] {
   if (/\.json$/i.test(fileName)) return parseTelegram(contents);
+  if (/\.csv$/i.test(fileName)) return parseCsv(contents);
   if (/\.txt$/i.test(fileName)) {
     return /whatsapp|_chat\.txt$/i.test(fileName) || looksLikeWhatsApp(contents)
       ? parseWhatsApp(contents)
       : parseText(contents);
   }
   // A Telegram HTML export is anchors in a file, same as a bookmarks one.
-  const source = /safari/i.test(fileName) ? "safari" : /telegram|messages/i.test(fileName) ? "telegram" : "chrome";
+  const source = /safari/i.test(fileName)
+    ? "safari"
+    : /<title>[^<]*(raindrop|pocket)/i.test(contents)
+      ? "readlater"
+      : /telegram|messages/i.test(fileName)
+        ? "telegram"
+        : "chrome";
   return parseBookmarks(contents, source);
 }
 
-/** Same, from raw bytes: a zip (Safari, WhatsApp on iPhone) is opened and every
+/** Same, from raw bytes: a zip (Safari, WhatsApp on iPhone, Pocket) is opened and every
  * export-shaped file inside it read. Throws on a file it can't make sense of. */
 export async function parseImportBytes(fileName: string, bytes: Uint8Array): Promise<ImportedLink[]> {
   if (!isZip(bytes)) return parseImportFile(fileName, new TextDecoder().decode(bytes));
   const entries = await unzip(
     bytes,
-    // Safari's zip also holds History.json, passwords and cards — only bookmarks are read.
-    (name) => !/(^|\/)(__MACOSX\/|\._)/.test(name) && /\.(html?|txt)$|result\.json$/i.test(name)
+    // Safari's zip also holds History.json, passwords and cards — only bookmarks are read (parseCsv refuses passwords).
+    (name) => !/(^|\/)(__MACOSX\/|\._)/.test(name) && /\.(html?|txt|csv)$|result\.json$/i.test(name)
   );
   const decoder = new TextDecoder();
   return mergeImports(entries.map((e) => parseImportFile(`${fileName}/${e.name}`, decoder.decode(e.data))));

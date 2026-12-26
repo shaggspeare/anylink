@@ -281,6 +281,32 @@ final class AnyLinkUITests: XCTestCase {
         XCTAssertTrue(app.buttons["artemis"].exists)
     }
 
+    // MARK: - Five saves (S21)
+
+    @MainActor
+    func testFiveSavesOpenArchiveAndLater() throws {
+        let app = launch(["-five.hiddenAt", "0", "-five.reminder", "NO"])
+        let start = app.buttons["five-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        XCTAssertTrue(app.staticTexts["Five saves, 1 of 5"].waitForExistence(timeout: 3))
+
+        // Opening one keeps its place; there's nothing left to put off.
+        app.buttons["Open"].tap()
+        XCTAssertTrue(app.buttons["Open ↗"].waitForExistence(timeout: 3))
+        app.navigationBars.buttons.firstMatch.tap()
+        let next = app.buttons["Next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 3))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["Five saves, 2 of 5"].waitForExistence(timeout: 3))
+
+        app.buttons["Archive"].tap()
+        XCTAssertTrue(app.staticTexts["Five saves, 3 of 5"].waitForExistence(timeout: 3))
+        for _ in 3...5 { app.buttons["Later"].tap() }
+        XCTAssertTrue(app.staticTexts["That's all for now"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Remind me every week"].exists)
+    }
+
     // MARK: - Triage (S14)
 
     @MainActor

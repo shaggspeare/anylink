@@ -30,6 +30,8 @@ struct RouteView: View {
             TrashView()
         case .triage:
             TriageView(store: store)
+        case .five:
+            FiveView(store: store)
         case .shared(let token):
             SharedCollectionView(token: token)
         }

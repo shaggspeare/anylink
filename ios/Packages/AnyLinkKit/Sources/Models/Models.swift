@@ -158,9 +158,11 @@ public struct LinkItem: Codable, Identifiable, Hashable, Sendable {
     public var aiPending: Bool?
     /// The id it had in a local library before the upgrade uploaded it. Set by the server.
     public var clientId: String?
+    /// When it was first opened, here or on the web. Links opened before this was kept have none.
+    public var openedAt: String?
 
-    public init(id: String, url: String, domain: String, title: String, excerpt: String, articleText: [String]? = nil, heroImage: String? = nil, tint: String, stripe: String, initial: String, contentType: ContentType, readingTimeMinutes: Int? = nil, collectionId: String, tags: [String], size: CardSize, position: Int? = nil, status: LinkStatus, createdAt: String, source: String? = nil, importMeta: ImportMeta? = nil, note: String? = nil, favorite: Bool? = nil, pinned: Bool? = nil, httpStatus: Int? = nil, archived: Bool? = nil, deleted: Bool? = nil, highlights: [Highlight]? = nil, product: ProductDetails? = nil, templateData: TemplateData? = nil, aiPending: Bool? = nil, clientId: String? = nil) {
-        self.id = id; self.url = url; self.domain = domain; self.title = title; self.excerpt = excerpt; self.articleText = articleText; self.heroImage = heroImage; self.tint = tint; self.stripe = stripe; self.initial = initial; self.contentType = contentType; self.readingTimeMinutes = readingTimeMinutes; self.collectionId = collectionId; self.tags = tags; self.size = size; self.position = position; self.status = status; self.createdAt = createdAt; self.source = source; self.importMeta = importMeta; self.note = note; self.favorite = favorite; self.pinned = pinned; self.httpStatus = httpStatus; self.archived = archived; self.deleted = deleted; self.highlights = highlights; self.product = product; self.templateData = templateData; self.aiPending = aiPending; self.clientId = clientId
+    public init(id: String, url: String, domain: String, title: String, excerpt: String, articleText: [String]? = nil, heroImage: String? = nil, tint: String, stripe: String, initial: String, contentType: ContentType, readingTimeMinutes: Int? = nil, collectionId: String, tags: [String], size: CardSize, position: Int? = nil, status: LinkStatus, createdAt: String, source: String? = nil, importMeta: ImportMeta? = nil, note: String? = nil, favorite: Bool? = nil, pinned: Bool? = nil, httpStatus: Int? = nil, archived: Bool? = nil, deleted: Bool? = nil, highlights: [Highlight]? = nil, product: ProductDetails? = nil, templateData: TemplateData? = nil, aiPending: Bool? = nil, clientId: String? = nil, openedAt: String? = nil) {
+        self.id = id; self.url = url; self.domain = domain; self.title = title; self.excerpt = excerpt; self.articleText = articleText; self.heroImage = heroImage; self.tint = tint; self.stripe = stripe; self.initial = initial; self.contentType = contentType; self.readingTimeMinutes = readingTimeMinutes; self.collectionId = collectionId; self.tags = tags; self.size = size; self.position = position; self.status = status; self.createdAt = createdAt; self.source = source; self.importMeta = importMeta; self.note = note; self.favorite = favorite; self.pinned = pinned; self.httpStatus = httpStatus; self.archived = archived; self.deleted = deleted; self.highlights = highlights; self.product = product; self.templateData = templateData; self.aiPending = aiPending; self.clientId = clientId; self.openedAt = openedAt
     }
 }
 
@@ -360,8 +362,10 @@ public struct LinkPatch: Sendable {
     public var pinned: Bool?
     public var size: CardSize?
     public var collectionId: String?
-    public init(note: String? = nil, favorite: Bool? = nil, pinned: Bool? = nil, size: CardSize? = nil, collectionId: String? = nil) {
-        self.note = note; self.favorite = favorite; self.pinned = pinned; self.size = size; self.collectionId = collectionId
+    /// Opened for the first time.
+    public var opened: Bool
+    public init(note: String? = nil, favorite: Bool? = nil, pinned: Bool? = nil, size: CardSize? = nil, collectionId: String? = nil, opened: Bool = false) {
+        self.note = note; self.favorite = favorite; self.pinned = pinned; self.size = size; self.collectionId = collectionId; self.opened = opened
     }
 }
 
@@ -437,10 +441,13 @@ public struct LibraryUpload: Encodable, Sendable {
 public struct ImportItem: Codable, Hashable, Sendable {
     public var url: String
     public var title: String
-    public var source: String          // "chrome" | "safari" | "telegram" | "whatsapp" | "text"
+    public var source: String          // "chrome" | "safari" | "telegram" | "whatsapp" | "text" | "readlater"
     public var meta: ImportMeta
-    public init(url: String, title: String, source: String, meta: ImportMeta = ImportMeta()) {
-        self.url = url; self.title = title; self.source = source; self.meta = meta
+    /// The user's own tags and note, where the export has them. They land on the link itself.
+    public var tags: [String]?
+    public var note: String?
+    public init(url: String, title: String, source: String, meta: ImportMeta = ImportMeta(), tags: [String]? = nil, note: String? = nil) {
+        self.url = url; self.title = title; self.source = source; self.meta = meta; self.tags = tags; self.note = note
     }
 }
 

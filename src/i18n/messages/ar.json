@@ -111,7 +111,6 @@
   "Couldn't delete this collection.": "تعذّر حذف هذه المجموعة.",
   "Couldn't export your library.": "تعذّر تصدير مكتبتك.",
   "Couldn't move your saved items in. Reload to retry.": "تعذّر نقل عناصرك المحفوظة. أعد التحميل للمحاولة مجددًا.",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "تعذّرت قراءة هذا الملف. اختر ملف التصدير نفسه — ملف zip أو HTML أو result.json أو ‎.txt الناتج عن الخطوات.",
   "Couldn't save the image.": "تعذّر حفظ الصورة.",
   "Couldn't save the note.": "تعذّر حفظ الملاحظة.",
   "Couldn't save your name.": "تعذّر حفظ اسمك.",
@@ -834,5 +833,17 @@
   "Blog": "المدونة",
   "Keep reading": "تابع القراءة",
   "Guides to saving links, finding them again and moving them between apps.": "أدلة لحفظ الروابط والعثور عليها مجددًا ونقلها بين التطبيقات.",
-  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "لم يتوفر على App Store بعد: الإصدار 1.0 في انتظار مراجعة Apple."
+  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "لم يتوفر على App Store بعد: الإصدار 1.0 في انتظار مراجعة Apple.",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "تعذّرت قراءة هذا الملف. اختر ملف التصدير نفسه — ملف zip أو HTML أو CSV أو result.json أو ‎.txt الناتج عن الخطوات.",
+  "Five saves": "خمسة روابط",
+  "Five saves to come back to": "خمسة روابط تستحق العودة إليها",
+  "Open one, archive one, or leave it for later": "افتح رابطًا أو أرشفه أو اتركه لوقت لاحق",
+  "Hide for a week": "إخفاء لمدة أسبوع",
+  "Start": "ابدأ",
+  "That's all for now": "هذا كل شيء الآن",
+  "Anything you left for later will come round again.": "ما تركته لوقت لاحق سيظهر مجددًا.",
+  "Folders, tags and notes": "المجلدات والوسوم والملاحظات",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop: افتح app.raindrop.io ← Settings ← Backups ← Create new، ثم نزّل ملف CSV.",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket: ملف zip أو CSV الذي صدّرته قبل إغلاقه.",
+  "Folders help build your collections. Tags and notes stay on their links.": "تساعد المجلدات في بناء مجموعاتك، وتبقى الوسوم والملاحظات على روابطها."
 }

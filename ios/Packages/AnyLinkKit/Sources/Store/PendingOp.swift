@@ -13,6 +13,7 @@ public enum PendingOp: Codable, Sendable, Equatable {
     case patch(LinkItem.ID, note: String?, favorite: Bool?)
     case noteText(LinkItem.ID, String)
     case pin(LinkItem.ID, Bool)
+    case opened(LinkItem.ID)
     case highlight(LinkItem.ID, quote: String)
     case rename(LinkCollection.ID, name: String)
     case priceAlert(LinkItem.ID, threshold: Double, currency: String)
@@ -23,7 +24,7 @@ public enum PendingOp: Codable, Sendable, Equatable {
         switch self {
         case .move(let ids, _), .tag(let ids, _), .archive(let ids), .trash(let ids), .restore(let ids), .purge(let ids):
             return ids
-        case .patch(let id, _, _), .noteText(let id, _), .pin(let id, _), .highlight(let id, _), .priceAlert(let id, _, _):
+        case .patch(let id, _, _), .noteText(let id, _), .pin(let id, _), .opened(let id), .highlight(let id, _), .priceAlert(let id, _, _):
             return [id]
         case .dissolve(_, let members, _): return members
         case .rename: return []
@@ -47,6 +48,7 @@ public enum PendingOp: Codable, Sendable, Equatable {
         case .patch(let id, let note, let fav): return swap(id).map { .patch($0, note: note, favorite: fav) }
         case .noteText(let id, let text): return swap(id).map { .noteText($0, text) }
         case .pin(let id, let pinned): return swap(id).map { .pin($0, pinned) }
+        case .opened(let id): return swap(id).map { .opened($0) }
         case .highlight(let id, let quote): return swap(id).map { .highlight($0, quote: quote) }
         case .priceAlert(let id, let t, let c): return swap(id).map { .priceAlert($0, threshold: t, currency: c) }
         case .dissolve(let id, let members, let inbox): return .dissolve(id, members: members.compactMap(swap), inbox: inbox)
@@ -65,6 +67,7 @@ public enum PendingOp: Codable, Sendable, Equatable {
         case .patch(let id, let note, let fav): try await api.updateLink(id, LinkPatch(note: note, favorite: fav))
         case .noteText(let id, let text): try await api.setNoteText(id, text)
         case .pin(let id, let pinned): try await api.updateLink(id, LinkPatch(pinned: pinned))
+        case .opened(let id): try await api.updateLink(id, LinkPatch(opened: true))
         case .highlight(let id, let quote): try await api.addHighlight(id, quote: quote)
         case .rename(let id, let name): try await api.updateCollection(id, name: name)
         case .priceAlert(let id, let t, let c): try await api.setPriceAlert(id, threshold: t, currency: c)

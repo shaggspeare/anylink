@@ -10,6 +10,8 @@ public enum Route: Hashable, Sendable {
     case collection(LinkCollection.ID)
     case filter(Query, title: String)
     case triage
+    /// Five saves (S21).
+    case five
     case trash
     /// A shared collection someone sent: `https://<web>/s/<token>`.
     case shared(token: String)
@@ -17,7 +19,7 @@ public enum Route: Hashable, Sendable {
     /// Screens with their own bottom toolbar (or none) hide the tab bar.
     public var hidesTabBar: Bool {
         switch self {
-        case .link, .triage: true
+        case .link, .triage, .five: true
         default: false
         }
     }
@@ -107,7 +109,7 @@ public final class Router {
         if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
     }
 
-    /// `anylink://add?url=…`, `anylink://triage` and `anylink://link/{id}`, plus universal `https://<web>/links/{id}`
+    /// `anylink://add?url=…`, `anylink://triage`, `anylink://five` and `anylink://link/{id}`, plus universal `https://<web>/links/{id}`
     /// and `https://<web>/s/{token}` (a shared collection).
     @discardableResult
     public func handle(_ url: URL) -> Bool {
@@ -117,10 +119,10 @@ public final class Router {
             sheet = .addLink(prefill: raw.flatMap(URL.init(string:)))
             return true
         }
-        if url.scheme == "anylink", url.host() == "triage" {
+        if url.scheme == "anylink", let screen: Route = ["triage": .triage, "five": .five][url.host() ?? ""] {
             sheet = nil
             tab = .library
-            library = [.triage]
+            library = [screen]
             return true
         }
         // `anylink://s/{token}` too: the shared web page's "Open in app", for browsers that won't hand over the https link.

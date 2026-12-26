@@ -146,6 +146,7 @@ public final class LocalAPI: AnyLinkAPI {
             if let favorite = patch.favorite { link.favorite = favorite }
             if let size = patch.size { link.size = size }
             if let c = patch.collectionId { link.collectionId = c }
+            if patch.opened, link.openedAt == nil { link.openedAt = Date().formatted(.iso8601) }
         }
     }
 

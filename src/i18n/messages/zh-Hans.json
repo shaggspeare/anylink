@@ -104,7 +104,6 @@
   "Couldn't delete this collection.": "无法删除此收藏集。",
   "Couldn't export your library.": "无法导出你的资料库。",
   "Couldn't move your saved items in. Reload to retry.": "无法移入你保存的项目。请重新载入以重试。",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "无法读取该文件。请选择导出文件本身——按步骤生成的 zip、HTML、result.json 或 .txt。",
   "Couldn't save the image.": "无法保存图片。",
   "Couldn't save the note.": "无法保存笔记。",
   "Couldn't save your name.": "无法保存你的名字。",
@@ -673,5 +672,17 @@
   "Blog": "博客",
   "Keep reading": "继续阅读",
   "Guides to saving links, finding them again and moving them between apps.": "教你保存链接、重新找到它们，并在不同 App 之间迁移。",
-  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "它还没有上架 App Store：1.0 版正在等待 Apple 审核。"
+  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "它还没有上架 App Store：1.0 版正在等待 Apple 审核。",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "无法读取该文件。请选择导出文件本身——按步骤生成的 zip、HTML、CSV、result.json 或 .txt。",
+  "Five saves": "五个收藏",
+  "Five saves to come back to": "五个值得回头看的收藏",
+  "Open one, archive one, or leave it for later": "打开、归档，或留到以后",
+  "Hide for a week": "隐藏一周",
+  "Start": "开始",
+  "That's all for now": "暂时就这些",
+  "Anything you left for later will come round again.": "留到以后的内容会再次出现。",
+  "Folders, tags and notes": "文件夹、标签和笔记",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop：打开 app.raindrop.io → Settings → Backups → Create new，然后下载 CSV。",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket：在其关闭前导出的 zip 或 CSV。",
+  "Folders help build your collections. Tags and notes stay on their links.": "文件夹有助于建立你的合集。标签和笔记会保留在各自的链接上。"
 }

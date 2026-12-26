@@ -60,7 +60,7 @@ export function Card({
 }) {
   const router = useRouter();
   const t = useT();
-  const { setLinkSize, setFavorite, setPinned, deleteLinks, demo } = useLibrary();
+  const { setLinkSize, setFavorite, setPinned, deleteLinks, markOpened, demo } = useLibrary();
   const cardRef = useRef<HTMLDivElement>(null);
   const [resizing, setResizing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -297,7 +297,10 @@ export function Card({
                 href={link.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  markOpened(link.id);
+                }}
                 data-tour="card-open"
                 title={t("Open {domain} in a new tab", { domain: link.domain })}
                 aria-label={t("Open {domain} in a new tab", { domain: link.domain })}

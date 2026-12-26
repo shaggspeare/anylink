@@ -109,7 +109,6 @@
  "Couldn't delete this collection.": "Не вдалося видалити цю колекцію.",
  "Couldn't export your library.": "Не вдалося експортувати бібліотеку.",
  "Couldn't move your saved items in. Reload to retry.": "Не вдалося перенести збережене. Перезавантажте сторінку, щоб спробувати ще раз.",
- "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "Не вдалося прочитати файл. Виберіть сам експорт — zip, HTML, result.json або .txt, які дають ці кроки.",
  "Couldn't save the image.": "Не вдалося зберегти зображення.",
  "Couldn't save the note.": "Не вдалося зберегти нотатку.",
  "Couldn't save your name.": "Не вдалося зберегти ім’я.",
@@ -788,5 +787,17 @@
  "Blog": "Блог",
  "Keep reading": "Читайте також",
  "Guides to saving links, finding them again and moving them between apps.": "Поради, як зберігати посилання, знаходити їх знову й переносити між застосунками.",
- "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "Його ще немає в App Store: версія 1.0 чекає на перевірку Apple."
+ "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "Його ще немає в App Store: версія 1.0 чекає на перевірку Apple.",
+ "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "Не вдалося прочитати файл. Виберіть сам експорт — zip, HTML, CSV, result.json або .txt, які дають ці кроки.",
+ "Five saves": "П’ять посилань",
+ "Five saves to come back to": "П’ять посилань, до яких варто повернутися",
+ "Open one, archive one, or leave it for later": "Відкрийте, архівуйте або залиште на потім",
+ "Hide for a week": "Сховати на тиждень",
+ "Start": "Почати",
+ "That's all for now": "На сьогодні все",
+ "Anything you left for later will come round again.": "Те, що ви відклали, ще з’явиться тут.",
+ "Folders, tags and notes": "Папки, теги й нотатки",
+ "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop: відкрийте app.raindrop.io → Settings → Backups → Create new і завантажте CSV.",
+ "Pocket: the zip or CSV you exported before it closed.": "Pocket: zip або CSV, який ви експортували до його закриття.",
+ "Folders help build your collections. Tags and notes stay on their links.": "Папки допомагають створити ваші колекції. Теги й нотатки залишаються при посиланнях."
 }

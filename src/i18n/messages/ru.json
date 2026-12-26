@@ -109,7 +109,6 @@
  "Couldn't delete this collection.": "Не удалось удалить эту коллекцию.",
  "Couldn't export your library.": "Не удалось экспортировать библиотеку.",
  "Couldn't move your saved items in. Reload to retry.": "Не удалось перенести сохранённое. Перезагрузите страницу, чтобы попробовать снова.",
- "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "Не удалось прочитать файл. Выберите сам экспорт — zip, HTML, result.json или .txt, которые получаются по этим шагам.",
  "Couldn't save the image.": "Не удалось сохранить изображение.",
  "Couldn't save the note.": "Не удалось сохранить заметку.",
  "Couldn't save your name.": "Не удалось сохранить имя.",
@@ -788,5 +787,17 @@
  "Blog": "Блог",
  "Keep reading": "Читайте также",
  "Guides to saving links, finding them again and moving them between apps.": "Советы, как сохранять ссылки, находить их снова и переносить между приложениями.",
- "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "Его ещё нет в App Store: версия 1.0 ждёт проверки Apple."
+ "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "Его ещё нет в App Store: версия 1.0 ждёт проверки Apple.",
+ "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "Не удалось прочитать файл. Выберите сам экспорт — zip, HTML, CSV, result.json или .txt, которые получаются по этим шагам.",
+ "Five saves": "Пять ссылок",
+ "Five saves to come back to": "Пять ссылок, к которым стоит вернуться",
+ "Open one, archive one, or leave it for later": "Откройте, архивируйте или оставьте на потом",
+ "Hide for a week": "Скрыть на неделю",
+ "Start": "Начать",
+ "That's all for now": "На сегодня всё",
+ "Anything you left for later will come round again.": "То, что вы отложили, ещё появится здесь.",
+ "Folders, tags and notes": "Папки, теги и заметки",
+ "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop: откройте app.raindrop.io → Settings → Backups → Create new и скачайте CSV.",
+ "Pocket: the zip or CSV you exported before it closed.": "Pocket: zip или CSV, который вы экспортировали до его закрытия.",
+ "Folders help build your collections. Tags and notes stay on their links.": "Папки помогают собрать ваши коллекции. Теги и заметки остаются при ссылках."
 }

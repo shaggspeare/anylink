@@ -107,6 +107,7 @@ struct SettingsView: View {
                 Text("To save from Safari, tap Share, scroll the app row, tap More and pin AnyLink.")
                     .foregroundStyle(AL.ink.opacity(AL.Ink.a60))
             }
+            FiveReminderSection()
             Section {
                 Toggle(isOn: Binding(get: { store.aiConsent == true }, set: { on in Task { await store.setAIConsent(on) } })) {
                     Text("Summaries, tags and grouping").fixedSize(horizontal: false, vertical: true)

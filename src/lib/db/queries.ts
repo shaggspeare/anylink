@@ -188,6 +188,7 @@ export function toLinkItem(
     httpStatus: row.httpStatus ?? undefined,
     archived: row.archivedAt !== null,
     deleted: row.deletedAt !== null,
+    openedAt: row.openedAt?.toISOString(),
     highlights: extra.highlights,
     product: product
       ? {

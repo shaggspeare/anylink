@@ -108,7 +108,6 @@
   "Couldn't delete this collection.": "No se pudo eliminar esta colección.",
   "Couldn't export your library.": "No se pudo exportar tu biblioteca.",
   "Couldn't move your saved items in. Reload to retry.": "No se pudieron mover tus elementos guardados. Recarga para reintentar.",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "No se pudo leer ese archivo. Elige la exportación en sí: el zip, HTML, result.json o .txt que generan los pasos.",
   "Couldn't save the image.": "No se pudo guardar la imagen.",
   "Couldn't save the note.": "No se pudo guardar la nota.",
   "Couldn't save your name.": "No se pudo guardar tu nombre.",
@@ -765,5 +764,17 @@
   "Blog": "Blog",
   "Keep reading": "Sigue leyendo",
   "Guides to saving links, finding them again and moving them between apps.": "Guías para guardar enlaces, volver a encontrarlos y pasarlos de una app a otra.",
-  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "Todavía no está en el App Store: la versión 1.0 está pendiente de la revisión de Apple."
+  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "Todavía no está en el App Store: la versión 1.0 está pendiente de la revisión de Apple.",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "No se pudo leer ese archivo. Elige la exportación en sí: el zip, HTML, CSV, result.json o .txt que generan los pasos.",
+  "Five saves": "Cinco enlaces",
+  "Five saves to come back to": "Cinco enlaces a los que volver",
+  "Open one, archive one, or leave it for later": "Abre, archiva o deja para después",
+  "Hide for a week": "Ocultar durante una semana",
+  "Start": "Empezar",
+  "That's all for now": "Eso es todo por ahora",
+  "Anything you left for later will come round again.": "Lo que dejaste para después volverá a aparecer.",
+  "Folders, tags and notes": "Carpetas, etiquetas y notas",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop: abre app.raindrop.io → Settings → Backups → Create new y descarga el CSV.",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket: el zip o CSV que exportaste antes de su cierre.",
+  "Folders help build your collections. Tags and notes stay on their links.": "Las carpetas ayudan a crear tus colecciones. Las etiquetas y notas se quedan en sus enlaces."
 }

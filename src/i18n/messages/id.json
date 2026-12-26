@@ -104,7 +104,6 @@
   "Couldn't delete this collection.": "Tidak dapat menghapus koleksi ini.",
   "Couldn't export your library.": "Tidak dapat mengekspor perpustakaanmu.",
   "Couldn't move your saved items in. Reload to retry.": "Tidak dapat memindahkan item tersimpanmu. Muat ulang untuk mencoba lagi.",
-  "Couldn't read that file. Choose the export itself — the zip, HTML, result.json or .txt the steps make.": "Tidak dapat membaca file itu. Pilih file ekspornya langsung — zip, HTML, result.json, atau .txt yang dihasilkan dari langkah-langkahnya.",
   "Couldn't save the image.": "Tidak dapat menyimpan gambar.",
   "Couldn't save the note.": "Tidak dapat menyimpan catatan.",
   "Couldn't save your name.": "Tidak dapat menyimpan namamu.",
@@ -673,5 +672,17 @@
   "Blog": "Blog",
   "Keep reading": "Baca juga",
   "Guides to saving links, finding them again and moving them between apps.": "Panduan menyimpan tautan, menemukannya lagi, dan memindahkannya antaraplikasi.",
-  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "Aplikasi ini belum ada di App Store: versi 1.0 masih menunggu peninjauan Apple."
+  "It isn't on the App Store yet: version 1.0 is waiting for Apple's review.": "Aplikasi ini belum ada di App Store: versi 1.0 masih menunggu peninjauan Apple.",
+  "Couldn't read that file. Choose the export itself — the zip, HTML, CSV, result.json or .txt the steps make.": "Tidak dapat membaca file itu. Pilih file ekspornya langsung — zip, HTML, CSV, result.json, atau .txt yang dihasilkan dari langkah-langkahnya.",
+  "Five saves": "Lima simpanan",
+  "Five saves to come back to": "Lima simpanan untuk dibuka lagi",
+  "Open one, archive one, or leave it for later": "Buka, arsipkan, atau simpan untuk nanti",
+  "Hide for a week": "Sembunyikan selama seminggu",
+  "Start": "Mulai",
+  "That's all for now": "Cukup untuk saat ini",
+  "Anything you left for later will come round again.": "Yang Anda simpan untuk nanti akan muncul lagi.",
+  "Folders, tags and notes": "Folder, tag, dan catatan",
+  "Raindrop: open app.raindrop.io → Settings → Backups → Create new, then download the CSV.": "Raindrop: buka app.raindrop.io → Settings → Backups → Create new, lalu unduh CSV-nya.",
+  "Pocket: the zip or CSV you exported before it closed.": "Pocket: zip atau CSV yang Anda ekspor sebelum layanannya ditutup.",
+  "Folders help build your collections. Tags and notes stay on their links.": "Folder membantu menyusun koleksi Anda. Tag dan catatan tetap ada di tautannya."
 }

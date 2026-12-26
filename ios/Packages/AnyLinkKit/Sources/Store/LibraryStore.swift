@@ -383,7 +383,7 @@ public final class LibraryStore {
             if let edited = links.removeValue(forKey: temp.id), edited != temp {
                 saved.collectionId = edited.collectionId; saved.tags = edited.tags; saved.size = edited.size
                 saved.note = edited.note; saved.favorite = edited.favorite; saved.pinned = edited.pinned
-                saved.archived = edited.archived; saved.deleted = edited.deleted; saved.highlights = edited.highlights
+                saved.archived = edited.archived; saved.deleted = edited.deleted; saved.highlights = edited.highlights; saved.openedAt = edited.openedAt
             }
             savedAs[temp.id] = saved.id
             links[saved.id] = saved
@@ -492,6 +492,13 @@ public final class LibraryStore {
         let before = change([id]) { $0.favorite = on }
         sync(.patch(id, note: nil, favorite: on)) { [weak self] in self?.put(before) }
         toasts.show(on ? String(localized: "Added to favorites") : String(localized: "Removed from favorites"))
+    }
+
+    /// They opened it, its page here or the original. Only the first time counts.
+    public func markOpened(_ id: LinkItem.ID) {
+        guard let link = link(id), link.openedAt == nil else { return }
+        change([id]) { $0.openedAt = Date().formatted(.iso8601) }
+        sync(.opened(id)) { [weak self] in self?.change([id]) { $0.openedAt = nil } }
     }
 
     public func setNote(_ id: LinkItem.ID, _ text: String) {

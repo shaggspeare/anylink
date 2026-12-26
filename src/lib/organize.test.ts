@@ -1,7 +1,7 @@
 // Run: node --test src/lib/organize.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { moveBefore, sortLinks, suggestCollection, suggestTags, suggestThemes } from "./organize.ts";
+import { moveBefore, pickFive, sortLinks, suggestCollection, suggestTags, suggestThemes } from "./organize.ts";
 import type { Collection, LinkItem } from "./types.ts";
 
 function link(partial: Partial<LinkItem> & { id: string }): LinkItem {
@@ -97,3 +97,21 @@ for (const sort of ["newest", "oldest", "title", "site", "manual"] as const) {
     assert.equal(pinned[0].id, "a");
   });
 }
+
+test("five saves: the two newest, then older ones that change by the week", () => {
+  const unopened = Array.from({ length: 12 }, (_, i) =>
+    link({ id: `${i}-save`, createdAt: `2026-01-${String(28 - i).padStart(2, "0")}T00:00:00.000Z` })
+  );
+  const skipped = [
+    link({ id: "opened", openedAt: "2026-02-02T00:00:00.000Z", createdAt: "2026-03-01T00:00:00.000Z" }),
+    link({ id: "archived", archived: true, createdAt: "2026-03-01T00:00:00.000Z" }),
+    link({ id: "note", contentType: "note", url: "", createdAt: "2026-03-01T00:00:00.000Z" }),
+    link({ id: "dead", httpStatus: 404, createdAt: "2026-03-01T00:00:00.000Z" }),
+  ];
+  const week = (n: number) => pickFive([...skipped, ...unopened], n * 604_800_000).map((l) => l.id);
+  // FiveModelTests on iOS expects the same ids.
+  assert.deepEqual(week(2973), ["0-save", "1-save", "10-save", "2-save", "5-save"]);
+  assert.deepEqual(week(2973.9), week(2973));
+  assert.notDeepEqual(week(2974), week(2973));
+  assert.equal(pickFive(unopened.slice(0, 3), 0).length, 3);
+});

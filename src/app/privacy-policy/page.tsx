@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 // TODO: when iCloud sync comes back, restore the iCloud text from the November 15, 2026 version in git history.
-const UPDATED = "December 25, 2026";
+const UPDATED = "December 26, 2026";
 const CONTACT = "privacy@anylink.space";
 
 /** Plain, specific and true to the code: Google's OAuth review and the App Store both read it. */
@@ -69,7 +69,7 @@ export default function PrivacyPolicyPage() {
             what you put in it:
           </P>
           <Ul>
-            <li>the links (URLs) you save, and the collections, tags, notes, highlights, favorites and pins you add to them;</li>
+            <li>the links (URLs) you save, and the collections, tags, notes, highlights, favorites and pins you add to them, and when you first open each one;</li>
             <li>text notes you write;</li>
             <li>images you upload or share to AnyLink, with their captions;</li>
             <li>

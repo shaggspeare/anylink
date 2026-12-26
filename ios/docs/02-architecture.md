@@ -133,7 +133,7 @@ enum Route: Hashable {
     case link(LinkItem.ID)                 // reader or product, chosen by contentType
     case collection(LinkCollection.ID)
     case filter(Query, title: String)      // built-in filter, tag, custom filter or "show all matches"
-    case triage
+    case triage, five
     case trash
     case settings
 }
@@ -143,7 +143,7 @@ enum Route: Hashable {
   the confirm dialog and `isSelecting`.
 - Tapping the active tab pops to the root; tapping it again scrolls to the top.
 - Deep links (`anylink://add?url=`, universal links `/links/{id}`) resolve through `Router.handle(_ url:)`.
-- The tab bar and accessory are hidden on `.link`, `.triage` and `.settings`. Those screens have their own bottom
+- The tab bar and accessory are hidden on `.link`, `.triage`, `.five` and `.settings`. Those screens have their own bottom
   toolbar or none.
 
 ## Networking
