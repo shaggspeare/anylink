@@ -7085,7 +7085,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ブラウザのブックマークや Telegram の保存したメッセージ。"
+            "value": "ブラウザのブックマークや Telegram の保存用メッセージ。"
           }
         },
         "fr": {
@@ -7127,7 +7127,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浏览器书签或 Telegram 收藏夹。"
+            "value": "浏览器书签或 Telegram“我的收藏”。"
           }
         },
         "pl": {
@@ -32136,7 +32136,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存済みメッセージ"
+            "value": "保存用メッセージ"
           }
         },
         "fr": {
@@ -32148,7 +32148,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gespeicherte Nachrichten"
+            "value": "Gespeichertes"
           }
         },
         "it": {
@@ -32160,7 +32160,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "저장된 메시지"
+            "value": "저장한 메시지"
           }
         },
         "id": {
@@ -32178,7 +32178,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收藏夹消息"
+            "value": "我的收藏"
           }
         },
         "pl": {
@@ -32219,19 +32219,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存済みメッセージ → ⋮ → チャット履歴をエクスポート"
+            "value": "保存用メッセージ → ⋮ → チャット履歴を出力"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Messages enregistrés → ⋮ → Exporter l’historique de la discussion"
+            "value": "Messages enregistrés → ⋮ → Exporter l’historique"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gespeicherte Nachrichten → ⋮ → Chatverlauf exportieren"
+            "value": "Gespeichertes → ⋮ → Chatverlauf exportieren"
           }
         },
         "it": {
@@ -32243,25 +32243,25 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "저장된 메시지 → ⋮ → 채팅 기록 내보내기"
+            "value": "저장한 메시지 → ⋮ → 대화 내역 내보내기"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pesan Tersimpan → ⋮ → Ekspor riwayat chat"
+            "value": "Pesan Tersimpan → ⋮ → Ekspor riwayat percakapan"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الرسائل المحفوظة ← ⋮ ← تصدير سجل الدردشة"
+            "value": "الرسائل المحفوظة ← ⋮ ← تصدير سجل المحادثة"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收藏夹消息 → ⋮ → 导出聊天记录"
+            "value": "我的收藏 → ⋮ → 导出历史记录"
           }
         },
         "pl": {
@@ -32273,13 +32273,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mensajes guardados → ⋮ → Exportar historial del chat"
+            "value": "Mensajes guardados → ⋮ → Exportar chat"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mensagens Salvas → ⋮ → Exportar histórico da conversa"
+            "value": "Mensagens Salvas → ⋮ → Exportar histórico do chat"
           }
         }
       }
@@ -32302,7 +32302,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存したメッセージ（本文もコンテキストとして残ります）"
+            "value": "保存用メッセージ（本文もコンテキストとして残ります）"
           }
         },
         "fr": {
@@ -32344,7 +32344,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收藏夹，消息文字会作为上下文保留"
+            "value": "我的收藏，消息文字会作为上下文保留"
           }
         },
         "pl": {
@@ -38289,7 +38289,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone 版 Telegram も Mac App Store 版「Telegram」も書き出しできません。使えるのは Telegram Desktop だけです。新しくログインした場合、スマホでリクエストを承認しないと、書き出しまで 24 時間かかります。読み取るのは保存したメッセージだけです。"
+            "value": "iPhone 版 Telegram も Mac App Store 版「Telegram」も書き出しできません。使えるのは Telegram Desktop だけです。新しくログインした場合、スマホでリクエストを承認しないと、書き出しまで 24 時間かかります。読み取るのは保存用メッセージだけです。"
           }
         },
         "fr": {
@@ -38331,7 +38331,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone 版 Telegram 不能导出，Mac App Store 的“Telegram”也不行 — 只有 Telegram Desktop 可以。在电脑上新登录后需等待 24 小时才能导出，除非你在手机上批准请求。只会读取收藏夹。"
+            "value": "iPhone 版 Telegram 不能导出，Mac App Store 的“Telegram”也不行 — 只有 Telegram Desktop 可以。在电脑上新登录后需等待 24 小时才能导出，除非你在手机上批准请求。只会读取“我的收藏”。"
           }
         },
         "pl": {
@@ -42601,19 +42601,19 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зніміть позначки з фото й файлів, формат: Machine-readable JSON"
+            "value": "Зніміть позначки з фото й файлів, формат: JSON (зручний для програм)"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Снимите отметки с фото и файлов, формат: Machine-readable JSON"
+            "value": "Снимите отметки с фото и файлов, формат: Машиночитаемый JSON"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "写真とファイルのチェックを外し、形式は「Machine-readable JSON」にします"
+            "value": "写真とファイルのチェックを外し、形式は「JSON形式」にします"
           }
         },
         "fr": {
@@ -42625,55 +42625,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fotos und Dateien abwählen, Format: Maschinenlesbares JSON"
+            "value": "Fotos und Dateien abwählen, „JSON-Format (ideal für Entwickler)“ wählen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deseleziona foto e file, formato: JSON leggibile dalla macchina"
+            "value": "Deseleziona foto e file, formato: JSON per i computer"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "사진과 파일 체크를 해제하고, 형식은 Machine-readable JSON으로 합니다"
+            "value": "사진과 파일 체크를 해제하고, 형식은 ‘컴퓨터가 읽을 수 있는 JSON’으로 합니다"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus centang foto dan file, format: Machine-readable JSON"
+            "value": "Hapus centang foto dan file, lalu pilih “JSON, yang dapat dibaca mesin”"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ألغِ تحديد الصور والملفات، والصيغة: Machine-readable JSON"
+            "value": "ألغِ تحديد الصور والملفات، ثم اختر «صيغة JSON للآلات»"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "取消勾选照片和文件，格式选择 Machine-readable JSON"
+            "value": "取消勾选照片和文件，格式选择“机器可读的 JSON”"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odznacz zdjęcia i pliki, format: Machine-readable JSON"
+            "value": "Odznacz zdjęcia i pliki, format: Maszynowy – JSON"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desmarca fotos y archivos; formato: JSON legible por máquina"
+            "value": "Desmarca fotos y archivos; formato: JSON legible por máquinas"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desmarque fotos e arquivos, formato: JSON legível por máquina"
+            "value": "Desmarque fotos e arquivos, formato: JSON para leitura por máquinas"
           }
         }
       }
