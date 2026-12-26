@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { Availability } from "./availability";
+import { Availability } from "../availability";
+
+export const title = "The best app to save links on iPhone: 7 options compared";
+export const metaTitle = "Best App to Save Links on iPhone (2026): 7 Compared";
+export const description =
+  "Raindrop.io, GoodLinks, Instapaper, Plinky, Later, Tuckii and AnyLink compared: which need an account, what's free, what they cost and who each one suits.";
 
 export default function Body() {
   return (

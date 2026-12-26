@@ -114,8 +114,8 @@ many installs. AnyLink should choose questions where the answer leads to somethi
 | `sitemap.xml`, `robots.txt` | 404 on the live site | Both |
 | Metadata | Title and description | Plus canonical and Open Graph on articles |
 | Structured data | None | Article |
-| Language | 14, picked by cookie or browser, all on one URL | Unchanged |
-| hreflang | None | Unchanged |
+| Language | 14, picked by cookie or browser, all on one URL | The blog has one URL per language; the rest is unchanged |
+| hreflang | None | On blog pages |
 
 **What AnyLink really does**, from the code and `docs/adr/0003`:
 
@@ -224,13 +224,12 @@ AnyLink has nothing to offer the reader, and download guides raise copyright que
 
 ## Before this ships
 
-- [ ] The English drafts are approved.
-- [ ] The three articles are translated into the 13 other languages. **None is.**
-- [ ] The three new interface strings ("Blog", "Keep reading" and the blog's description) are translated. Until then,
-      `npm run i18n:check` reports 3 missing per language.
-- [ ] Languages get their own URLs, such as `/uk/blog/<slug>`, with hreflang. Today one URL changes language with the visitor,
-      and Google generally sees only the English one, so translations on the same URL wouldn't be found. This is the main
-      piece of engineering left.
+- [x] The English drafts are approved (26 Dec 2026).
+- [x] The three articles and the interface strings are translated into the 13 other languages. `articles.test.ts` compares each
+      translation's structure and links with the English article.
+- [x] Each language has its own URL, such as `/uk/blog/<slug>`, with hreflang and sitemap entries. `/blog` is English and `x-default`.
+- [ ] A native speaker reads each translation. They were written by AI and nobody has checked them. Menu names come from Telegram's
+      and WhatsApp's own translations, except WhatsApp's in Japanese and Korean, where its help pages are in English.
 - [ ] `published` and `updated` in `src/content/blog/index.ts` are set to the real day, and prices are checked again.
 - [ ] 1.0 is approved and `APP_STORE_URL` is set. Publishing earlier works, but sends readers to a page with nothing to download.
 - [ ] The sitemap is submitted in Google Search Console, so the first results show which queries are real.

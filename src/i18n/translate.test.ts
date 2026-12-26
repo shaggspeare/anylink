@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeT } from "./translate.ts";
-import { matchLocale } from "./locales.ts";
+import { blogLocale, matchLocale } from "./locales.ts";
 
 test("falls back to the English key, plural in the key", () => {
   const t = makeT({});
@@ -24,4 +24,11 @@ test("matches Accept-Language", () => {
   assert.equal(matchLocale("pt-PT"), "pt-BR");
   assert.equal(matchLocale("nl,fr;q=0.5"), "fr");
   assert.equal(matchLocale(null), "en");
+});
+
+test("reads the language in a blog address", () => {
+  assert.deepEqual(blogLocale("/blog"), { locale: "en", path: "/blog" });
+  assert.deepEqual(blogLocale("/uk/blog/a-b"), { locale: "uk", path: "/blog/a-b" });
+  assert.deepEqual(blogLocale("/zh-Hans/blog"), { locale: "zh-Hans", path: "/blog" });
+  for (const p of ["/", "/en/blog", "/xx/blog", "/uk", "/uk/settings", "/blogs", "/a/uk/blog"]) assert.equal(blogLocale(p), null);
 });

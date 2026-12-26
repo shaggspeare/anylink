@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { Availability } from "./availability";
+import { Availability } from "../availability";
+
+export const title = "How to organize Telegram Saved Messages, and get your links out";
+export const metaTitle = "Organize Telegram Saved Messages & Export Your Links";
+export const description =
+  "Sort Telegram Saved Messages with chats, tags and the links tab, then export every link you saved with Telegram Desktop. Steps, limits and the 24-hour wait.";
 
 export default function Body() {
   return (

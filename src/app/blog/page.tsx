@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { PostList } from "@/components/post-list";
-import { POSTS } from "@/content/blog";
-import { getT } from "@/i18n/server";
+import { alternates, POSTS } from "@/content/blog";
+import { localePath } from "@/i18n/locales";
+import { getLocale, getT } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: `${t("Blog")} — AnyLink`,
     description: t("Guides to saving links, finding them again and moving them between apps."),
-    alternates: { canonical: "/blog" },
+    alternates: { canonical: localePath(await getLocale(), "/blog"), languages: alternates("/blog") },
   };
 }
 

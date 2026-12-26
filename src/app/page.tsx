@@ -14,6 +14,7 @@ import { TourButton } from "@/components/tour";
 import { APP_STORE_URL, PRO_BENEFITS } from "@/lib/pro";
 import { PRO_FOR_EVERYONE } from "@/lib/plan";
 import { linkCount } from "@/lib/format";
+import { localePath } from "@/i18n/locales";
 import { getLocale, getT } from "@/i18n/server";
 import { msg } from "@/i18n/translate";
 import appIcon from "../../public/images/landing/app-icon.webp";
@@ -564,7 +565,7 @@ export default async function LandingPage() {
                 {t(n.label)}
               </a>
             ))}
-            <Link href="/blog">{t("Blog")}</Link>
+            <Link href={localePath(locale, "/blog")}>{t("Blog")}</Link>
             <Link href="/privacy-policy">{t("Privacy Policy")}</Link>
           </nav>
           <span>© {new Date().getFullYear()} AnyLink</span>

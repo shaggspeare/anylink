@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { Availability } from "./availability";
+import { Availability } from "../availability";
+
+export const title = "How to find every link in a WhatsApp chat, and save them all";
+export const metaTitle = "Find All Links in a WhatsApp Chat (and Export Them)";
+export const description =
+  "See every link shared in a WhatsApp chat on iPhone, search links across all chats, and export a chat to pull the links out. Plus why Export Chat can be blocked.";
 
 export default function Body() {
   return (

@@ -1,9 +1,11 @@
 import { cookies, headers } from "next/headers";
-import { isLocale, LOCALE_COOKIE, matchLocale, type Locale } from "./locales";
+import { isLocale, LOCALE_COOKIE, LOCALE_HEADER, matchLocale, type Locale } from "./locales";
 import { makeT, type Messages } from "./translate";
 
-/** The visitor's pick in Settings, else their browser's language. */
+/** The language in the address (blog only), else the visitor's pick in Settings, else their browser's language. */
 export async function getLocale(): Promise<Locale> {
+  const named = (await headers()).get(LOCALE_HEADER) ?? undefined;
+  if (isLocale(named)) return named;
   const picked = (await cookies()).get(LOCALE_COOKIE)?.value;
   return isLocale(picked) ? picked : matchLocale((await headers()).get("accept-language"));
 }

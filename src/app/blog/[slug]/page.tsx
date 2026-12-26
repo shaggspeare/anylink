@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PostList } from "@/components/post-list";
-import { findPost, POSTS, SITE } from "@/content/blog";
+import { alternates, findPost, getArticle, POSTS, SITE } from "@/content/blog";
+import { localePath } from "@/i18n/locales";
 import { getLocale, getT } from "@/i18n/server";
 import { APP_STORE_URL } from "@/lib/pro";
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = findPost((await params).slug);
   if (!post) return {};
-  const { metaTitle: title, description, published, updated } = post;
-  const url = `/blog/${post.slug}`;
+  const locale = await getLocale();
+  const { metaTitle: title, description } = await getArticle(locale, post.slug);
+  const { published, updated } = post;
+  const path = `/blog/${post.slug}`;
+  const url = localePath(locale, path);
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: alternates(path) },
     openGraph: { type: "article", siteName: "AnyLink", title, description, url, publishedTime: published, modifiedTime: updated },
   };
 }
@@ -23,26 +27,27 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   if (!post) notFound();
   const t = await getT();
   const locale = await getLocale();
+  const { title, description, default: Body } = await getArticle(locale, post.slug);
   const publisher = { "@type": "Organization", name: "AnyLink", url: SITE, logo: `${SITE}/images/logo.png` };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: post.title,
-    description: post.description,
+    headline: title,
+    description,
     datePublished: post.published,
     dateModified: post.updated,
-    inLanguage: "en",
-    mainEntityOfPage: `${SITE}/blog/${post.slug}`,
+    inLanguage: locale,
+    mainEntityOfPage: SITE + localePath(locale, `/blog/${post.slug}`),
     author: publisher,
     publisher,
   };
   return (
     <main className="flex flex-col gap-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <article lang="en" dir="ltr" className="flex flex-col gap-8">
+      <article className="flex flex-col gap-8">
         <header className="flex flex-col gap-3">
-          <h1 className="text-hero text-[40px] leading-[1.08] text-balance">{post.title}</h1>
-          <p className="text-meta text-ink/55" lang={locale} dir="auto">
+          <h1 className="text-hero text-[40px] leading-[1.08] text-balance">{title}</h1>
+          <p className="text-meta text-ink/55">
             <time dateTime={post.updated}>
               {new Date(post.updated).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" })}
             </time>
@@ -51,7 +56,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           </p>
         </header>
         <div className="post">
-          <post.Body />
+          <Body />
         </div>
       </article>
 
